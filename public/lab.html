@@ -283,6 +283,35 @@ a.sl{font-weight:600;font-size:.78rem;margin-left:6px;color:inherit;opacity:.8}
 .rts{margin:4px 0 6px;font-weight:600}
 .rts .str{font-size:1.15em;margin:0 4px 0 0}
 #twp .bwi{align-items:flex-start}
+/* LAB: the tools card on narrow screens */
+body.tlm #tlp{display:none!important}
+#tcb[hidden],#tcd[hidden],#tcp[hidden],#tcq[hidden],#tce[hidden]{display:none}
+#tcd{position:absolute;z-index:30;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--cell);color:var(--fg);border:2px solid var(--bd);border-radius:14px}
+#tcd .tcm{flex:1;display:flex;gap:6px;min-height:0}
+#tct{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:none;border:0;border-radius:10px;padding:4px 4px 2px;margin:0;font:inherit;color:inherit;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
+#tct:focus-visible{outline:3px solid var(--sel);outline-offset:-3px}
+#tcn{font-size:1.05rem;line-height:1.25}
+#tcn.terr::after{content:" ●";color:var(--rd)}
+#tcs{display:block;font-size:.9rem;line-height:1.35;margin-top:4px;opacity:.85}
+#tcy{display:block;margin-top:auto;padding-top:6px;font-style:normal;font-weight:700;font-size:.9rem;line-height:1.3;min-height:1.3em}
+#tcy.bad{color:var(--rd)}
+.tcr{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+#tcd .n,#tcb{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#tcx{padding:4px 11px}
+#tce{padding:4px 11px}
+.tcv{display:flex;align-items:center;justify-content:space-between;height:36px;flex:none}
+.tcv.one{justify-content:center}
+.tcv .n{min-width:70px;height:36px;box-sizing:border-box;font-size:1.35rem;line-height:1;padding:0 0 3px}
+#tcc{font-weight:700;font-size:.9rem;opacity:.8;padding:6px 0}
+#tcd.on{background:#ffe680;border-color:#c99700;color:#18222c}
+#tcd.on #tcs{opacity:.9}
+#tcd.on #tcx,#tcd.on #tce{background:#ffe680;border-color:#a07a00;color:#18222c}
+#tcd.on #tcy.bad{color:#a01a12}
+#tcd.cho{border-color:var(--sel)}
+.tcz,body.tlm .tcw{display:none}
+body.tlm .tcz{display:block}
+#tlg2{margin-left:4px}
+@media (pointer:coarse){#twc{font-size:16px}} /* phones zoom into text fields with smaller text */
 .c.ty{color:#ffe11a;text-shadow:1.5px 0 #111,-1.5px 0 #111,0 1.5px #111,0 -1.5px #111,1.5px 1.5px #111,-1.5px 1.5px #111,1.5px -1.5px #111,-1.5px -1.5px #111,0 0 3px #111}
 </style></head><body>
 <div hidden><select id="size" title="Board size"><option value="7" selected>7×7</option><option value="8">8×8</option><option value="9">9×9</option></select><select id="mode" title="Opponent (the computer plays Blue)"><option value="0">Two players</option><option value="1">Computer: Archie</option><option value="2">Computer: Bruno</option><option value="3">Computer: Cal</option><option value="4">Computer: Dana</option><option value="5">Computer: Edgar</option><option value="6">Computer: Fern</option><option value="8">Computer: Tutorial</option><option value="9">Computer: your bot</option></select></div>
@@ -316,11 +345,11 @@ a.sl{font-weight:600;font-size:.78rem;margin-left:6px;color:inherit;opacity:.8}
 
 
 
-<button class="n sw" id="new"><span>New game</span><span>Creating board...</span></button><button class="n ar" id="undo" disabled aria-label="Undo" title="Undo">↶</button><button class="n ar" id="redo" disabled aria-label="Redo" title="Redo">↷</button></div>
+<button class="n sw" id="new"><span>New game</span><span>Creating board...</span></button><button class="n ar" id="undo" disabled aria-label="Undo" title="Undo">↶</button><button class="n ar" id="redo" disabled aria-label="Redo" title="Redo">↷</button><button class="n" id="tcb" hidden>Tools</button></div>
 <div id="status" hidden></div><div id="rmz" hidden><span id="rmt"></span><button class="n" id="rmb">Rematch</button></div><div id="lamps" hidden title="Setup swap: once in a row you may make a swap that claims no tile. Your next swap must claim one, or you lose."></div><div id="info"></div><div id="cbw" hidden role="alert"><p>The bot you are playing against is taking a long time to decide its next move.</p><button class="n" id="cbws">Stop the game</button></div>
 <button class="swb" id="swt" hidden disabled aria-label="Confirm swap" title="Confirm swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-<div id="tch"></div><div id="wrap"><div id="bd"><div id="grid"></div><svg id="ov"></svg><button class="swb" id="swl" hidden disabled aria-label="Confirm swap" title="Confirm swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="swb" id="swr" hidden disabled aria-label="Confirm swap" title="Confirm swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
-<div id="bt"><p class="rl hl" aria-live="polite"><a href="#" id="hint">Give me a hint</a></p><p class="rl"><a href="#" id="rl">How to play</a></p><div class="tools"><button class="n ar" id="log" aria-label="Game log" title="Export the game log">📋</button><button class="n ar" id="clr" aria-label="Change colour scheme" title="Change colour scheme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="6.6" fill="#ff2d3d" style="mix-blend-mode:multiply"/><circle cx="15" cy="9" r="6.6" fill="#22c55e" style="mix-blend-mode:multiply"/><circle cx="12" cy="15" r="6.6" fill="#2f5bff" style="mix-blend-mode:multiply"/></svg></button></div></div>
+<div id="tcd" hidden role="region" aria-label="Tools"><div class="tcm"><button type="button" id="tct" aria-pressed="false"><b id="tcn"></b><span id="tcs"></span><i id="tcy"></i></button><div class="tcr"><button class="n" id="tcx" aria-label="Close the tools">✕</button><button class="n" id="tce" hidden aria-label="Edit this tool" title="Edit this tool">✎</button></div></div><div class="tcv"><button class="n" id="tcp" aria-label="Previous tool">‹</button><span id="tcc"></span><button class="n" id="tcq" aria-label="Next tool">›</button></div></div><div id="tch"></div><div id="wrap"><div id="bd"><div id="grid"></div><svg id="ov"></svg><button class="swb" id="swl" hidden disabled aria-label="Confirm swap" title="Confirm swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="swb" id="swr" hidden disabled aria-label="Confirm swap" title="Confirm swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+<div id="bt"><p class="rl hl" aria-live="polite"><a href="#" id="hint">Give me a hint</a></p><p class="rl"><a href="#" id="rl">How to play</a></p><p class="rl" hidden><a href="#" id="tlg2">Tool log</a></p><div class="tools"><button class="n ar" id="log" aria-label="Game log" title="Export the game log">📋</button><button class="n ar" id="clr" aria-label="Change colour scheme" title="Change colour scheme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="6.6" fill="#ff2d3d" style="mix-blend-mode:multiply"/><circle cx="15" cy="9" r="6.6" fill="#22c55e" style="mix-blend-mode:multiply"/><circle cx="12" cy="15" r="6.6" fill="#2f5bff" style="mix-blend-mode:multiply"/></svg></button></div></div>
 <aside id="tlp" hidden><h2>Tools</h2><div id="tll"></div><p class="tlf"><a href="#" id="tlg">Download tool log</a></p></aside><div id="res" hidden></div>
 <div id="logp" hidden><textarea id="logt" readonly rows="12"></textarea><button class="n" id="logc">Copy</button></div>
 </div>
@@ -1774,21 +1803,27 @@ const TL_ME=1,TL_OPP=2;
 const TOOLS=[
  {id:'danger',name:'Am I in danger?',inp:0,fill:true,
   desc:'Shows every tile the opponent would claim with a swap that wins the game for them on this board, by connecting two sides or by claiming the last tile. Nothing lit: no swap wins for them right now.',
+  sd:'Lights up the tiles your opponent could claim with a winning swap.',
   code:'danger'},
  {id:'most',name:'My swap with the most tiles',inp:0,
   desc:'Shows the two tiles of your swap that claims the most new tiles. Nothing lit: no swap claims a tile.',
+  sd:'Lights up the two tiles of your swap that claims the most new tiles.',
   code:'most'},
  {id:'connect',name:'Could be connected',inp:1,any:true,
   desc:'Click any tile. Shows the tiles up to 4 steps away (up, down, left or right, turns allowed) whose number differs from it by exactly the number of steps, so roads stepping by 1 could connect the two. Opponent roads and locked tiles with the wrong number block the way.',
+  sd:'Lights up the tiles up to 4 steps away that a road stepping by 1 could connect with your tile.',
   code:'connect'},
  {id:'sim',name:'Simulate swap',inp:2,fill:true,
   desc:'Click two free tiles. Shows the tiles that swap would claim for you. Nothing lit: the swap claims nothing.',
+  sd:'Lights up the tiles that a swap of the two tiles would claim for you.',
   code:'sim'},
  {id:'partner',name:'Partner finder',inp:1,
   desc:'Click a free tile. Shows every free tile that, swapped with it, would claim at least one tile for you. Nothing lit: no swap with this tile claims anything.',
+  sd:'Lights up the free tiles that, swapped with your tile, would claim something for you.',
   code:'partner'},
  {id:'live',name:'Live ends',inp:0,
   desc:'Shows the end tiles of roads (either player) that can still grow: the square just past the end, in the same line, is free, and a free tile with the next number is still on the board. A road ending in 1 or 5 cannot grow past that end.',
+  sd:'Lights up the ends of roads (either player) that can still grow.',
   code:'live'}
 ];
 const tlFree=s=>{const f=[];for(let i=0;i<N*N;i++)if(!locked(s,i))f.push(i);return f};
@@ -2162,6 +2197,7 @@ function tlCheck(){
  if(!p.dataset.ok){tlBuild();p.dataset.ok=1} /* marked as built only after it worked */
  p.hidden=!(mode>0&&!net&&TMODE!='none');
  if(TL.id&&(TL.key!==tlKey()||p.hidden))tlOff();
+ tcCheck();
 }
 function tlBuild(){
  const btn=t=>`<button class="tlb" data-t="${t.id}" aria-pressed="false"><b>${esc(t.name)}</b><span>${esc(t.desc)}</span></button>`;
@@ -2186,12 +2222,120 @@ function tlBuild(){
  $('tlg').onclick=e=>{e.preventDefault();dlFile('12321-tool-log-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.txt',tlLogText(),'text/plain')};
 }
 function tlPanel(){document.querySelectorAll('#tll .tlb').forEach(b=>{const id=b.dataset.t;b.setAttribute('aria-pressed',id==TL.id?'true':'false');
- b.classList.toggle('trun',id==TL.id&&TL.run);b.classList.toggle('terr',!!TL.bad[id]);if(TL.bad[id])b.title=TL.bad[id];else b.removeAttribute('title')})}
+ b.classList.toggle('trun',id==TL.id&&TL.run);b.classList.toggle('terr',!!TL.bad[id]);if(TL.bad[id])b.title=TL.bad[id];else b.removeAttribute('title')});tcDraw()}
 function tlLogText(){
  const L=['12321 tools lab – tool log','One line per tool use: time, tool, board size, swaps made so far, input tiles -> lit tiles, steps used of the budget, milliseconds (and the problem, if any).',''];
  for(const e of TLOG)L.push(`${e.at}  ${e.tool}  ${e.n}x${e.n}  swap ${e.swaps}${e.over?' (game over)':''}  [${e.inp.join(' ')}] -> [${e.out.join(' ')}]  ${e.steps} of ${e.budget} steps  ${e.ms} ms${e.err?'  PROBLEM: '+e.err:''}`);
  if(!TLOG.length)L.push('(no tool used yet)');
  return L.join('\n')+'\n';
+}
+/* ===== LAB: TOOLS ON NARROW SCREENS =====
+   When the side panel would cover the game (phones, narrow windows), the tools are a card over the controls above the board, so the board never moves.
+   The Tools button (next to undo / redo) opens it. Tap the text: on / off (while choosing in one-tool mode: choose). Swipe the text left / right or use
+   the arrows: next / previous tool (turns the current one off). Swipe up or ✕: close (turns the tool off). A game that ends closes the card. */
+var TC={open:false,i:0,wasOver:false,pid:null,sx:0,sy:0,h:198,ww:0};
+const tcCho=()=>$('gm').classList.contains('choose');
+const tcNeed=x=>x.inp==1?(x.any?'Select a tile':'Select a free tile'):x.inp==2?(x.any?'Select two tiles':'Select two free tiles'):'';
+function tcList(){
+ const all=TOOLS.map(t=>t.id).concat(TLU.map(u=>'u:'+u.id));
+ if(TMODE=='one')return TCHOSEN?all.filter(id=>id==TCHOSEN):all;
+ return TLU.length<TLMAX?all.concat('+'):all;
+}
+function tcInfo(id){
+ if(id=='+')return {name:'My custom tool',sd:'Make your own tool in the tool workshop.',inp:0,create:true};
+ if(String(id).startsWith('u:')){const u=TLU.find(t=>'u:'+t.id==id);return u?{name:u.name,sd:tlSetTxt(u.set),inp:u.set.input,any:u.set.tiles=='any',custom:u.id}:null}
+ const t=TOOLS.find(t=>t.id==id);return t?{name:t.name,sd:t.sd,inp:t.inp,any:!!t.any}:null;
+}
+/* narrow: the side panel (280 px) does not fit beside the board */
+function tcNarrow(){
+ const w=$('wrap'),ww=w&&w.offsetWidth?w.offsetWidth:0;if(ww)TC.ww=ww;
+ const bw=ww||TC.ww||Math.min(611,innerWidth-34);
+ return innerWidth<bw+2*288;
+}
+function tcCheck(){
+ tcInit();
+ if(over&&!TC.wasOver&&TC.open){TC.open=false;if(TL.id)tlOff()}
+ TC.wasOver=!!over;
+ tcLayout();requestAnimationFrame(tcLayout); /* again once this drawing is on the screen */
+}
+function tcLayout(){
+ const c=$('tcd');if(!c)return;
+ const gm=$('gm'),narrow=tcNarrow();
+ document.body.classList.toggle('tlm',narrow);
+ const avail=!gm.hidden&&mode>0&&!net&&TMODE!='none',cho=tcCho();
+ $('tcb').hidden=!(avail&&narrow&&!cho);$('tlg2').parentNode.hidden=!(avail&&narrow);
+ const show=avail&&narrow&&(TC.open||cho);
+ if(!show){if(!c.hidden){c.hidden=true}if(TC.open&&!(avail&&narrow)){TC.open=false;if(TL.id){tlOff();render()}}return}
+ const tb=$('tb').getBoundingClientRect();
+ if(!cho){const w=$('wrap').getBoundingClientRect();if(w.height)TC.h=Math.max(150,Math.round(w.top-tb.top-10))}
+ c.style.top=Math.round(tb.top+scrollY)+'px';c.style.left=Math.round(tb.left+scrollX)+'px';c.style.width=Math.round(tb.width)+'px';c.style.height=TC.h+'px';
+ c.hidden=false;
+ if(cho){const t=$('tch');t.style.marginTop='0px';const y=t.getBoundingClientRect().top;t.style.marginTop=Math.max(0,Math.round(tb.top+TC.h+16-y))+'px'}
+ tcDraw();
+}
+function tcDraw(){
+ const c=$('tcd');if(!c||c.hidden)return;
+ const L=tcList();if(TC.i>=L.length)TC.i=0;
+ const id=L[TC.i],x=(id&&tcInfo(id))||{name:'',sd:'',inp:0},cho=tcCho(),on=!!id&&TL.id===id;
+ let help='',bad=false;
+ if(cho)help=x.create?'':'Tap to choose this tool';
+ else if(x.create)help='Tap to open the tool workshop';
+ else if(on){if(TL.bad[id]){help=TL.bad[id];bad=true}else if(TL.inp.length<x.inp)help=tcNeed(x)}
+ else help='Tap to turn on';
+ $('tcn').textContent=x.name;$('tcn').classList.toggle('terr',!!(id&&TL.bad[id]));
+ $('tcs').textContent=x.sd;
+ const y=$('tcy');y.textContent=help;y.classList.toggle('bad',bad);
+ c.classList.toggle('on',on);c.classList.toggle('cho',cho);
+ $('tct').setAttribute('aria-pressed',on?'true':'false');
+ $('tce').hidden=!(x.custom&&TMODE=='all'&&!cho);
+ $('tcc').textContent=(L.length?TC.i+1:0)+' / '+L.length;
+ const many=L.length>1;$('tcp').hidden=$('tcq').hidden=!many;$('tcd').querySelector('.tcv').classList.toggle('one',!many);
+}
+function tcGo(d){
+ const L=tcList();if(L.length<2)return;
+ if(TL.id){tlOff();render()}
+ TC.i=(TC.i+d+L.length)%L.length;tcDraw();
+}
+function tcTap(){
+ const L=tcList(),id=L[TC.i];if(!id)return;
+ if(tcCho()){if(id!='+')tmChoose(id);return}
+ if(id=='+'){twOpen('');return}
+ tlToggle(id);tcDraw();
+}
+function tcOpen(){
+ TC.open=true;
+ const L=tcList(),k=TL.id?L.indexOf(TL.id):-1;if(k>=0)TC.i=k;
+ tcLayout();
+}
+function tcClose(){
+ if(tcCho()){$('mb').click();return}
+ TC.open=false;if(TL.id){tlOff();render()}
+ tcLayout();
+}
+function tcInit(){
+ const t=$('tct');if(!t||t.dataset.ok)return;t.dataset.ok=1;
+ t.addEventListener('pointerdown',e=>{TC.pid=e.pointerId;TC.sx=e.clientX;TC.sy=e.clientY});
+ t.addEventListener('pointerup',e=>{
+  if(TC.pid!==e.pointerId)return;TC.pid=null;
+  const dx=e.clientX-TC.sx,dy=e.clientY-TC.sy,ax=Math.abs(dx),ay=Math.abs(dy);
+  if(ax>=30&&ax>ay)tcGo(dx<0?1:-1);
+  else if(dy<=-30&&ay>ax){if(!tcCho())tcClose()}
+  else if(ax<=10&&ay<=10&&e.button<=0)tcTap(); /* a tap; a short drag does nothing */
+ });
+ t.addEventListener('pointercancel',()=>{TC.pid=null});
+ t.onclick=e=>{if(e.detail===0)tcTap()}; /* the keyboard (Enter, Space); pointer taps are handled on pointerup */
+ /* the card's buttons act on pointerup (a tap right after a swipe may get no click event on some phones); a click still works for the keyboard */
+ const press=(el,fn)=>{let st=null,last=0;
+  el.addEventListener('pointerdown',e=>{st={x:e.clientX,y:e.clientY,id:e.pointerId}});
+  el.addEventListener('pointerup',e=>{if(!st||st.id!==e.pointerId)return;const ok=Math.abs(e.clientX-st.x)<=12&&Math.abs(e.clientY-st.y)<=12&&e.button<=0;st=null;if(ok){last=Date.now();fn()}});
+  el.addEventListener('pointercancel',()=>{st=null});
+  el.addEventListener('click',e=>{if(Date.now()-last<700)return;fn()});
+ };
+ press($('tcp'),()=>tcGo(-1));press($('tcq'),()=>tcGo(1));
+ press($('tcx'),tcClose);press($('tcb'),tcOpen);
+ press($('tce'),()=>{const x=tcInfo(tcList()[TC.i]);if(x&&x.custom)twOpen(x.custom)});
+ $('tlg2').onclick=e=>{e.preventDefault();$('tlg').click()};
+ addEventListener('resize',tcLayout);
 }
 /* ===== LAB: TOOL WORKSHOP ===== */
 let TW=null;
@@ -2249,7 +2393,7 @@ async function twSave(){
  if(!tlStoreU()){TLU=old;twSay('Not saved: this browser does not allow the lab to store data (private mode or storage is full).','bad');return}
  delete TL.bad['u:'+rec.id];
  const isNew=!TW.id;TW.id=rec.id;TW.c0=code;TW.n0=name;
- twDraw(true);tlBuild();twSay(isNew?'Saved. Close the workshop to find it under “Your tools” in the tools panel.':'Saved.','ok');
+ twDraw(true);tlBuild();twSay(isNew?(document.body.classList.contains('tlm')?'Saved. Close the workshop to find it in the tools card.':'Saved. Close the workshop to find it under “Your tools” in the tools panel.'):'Saved.','ok');
 }
 function twDelete(){
  if(!TW||!TW.id)return;
@@ -2350,6 +2494,7 @@ function tmStarsVis(){const p=$('p1');if(p)p.classList.toggle('nost',!(lvl>=1&&l
 function tmStart(m,tm){
  TMODE=tm;TCHOSEN=null;tmSave();
  if(TL.id)tlOff();
+ TC.open=false;TC.i=0;
  if(tm!=='one'){$('gm').classList.remove('choose');startGame(m);tlBuild();return}
  /* one tool: the game screen opens without a board; the board is created once a tool is chosen */
  if(m==CBM){const b=cbGet(cbSel);CB=b?{id:b.id,name:cbName(b),code:b.code,fp:b.fp||''}:null;if(!CB)m=1}
@@ -2358,14 +2503,18 @@ function tmStart(m,tm){
  $('menu').hidden=true;$('ol').hidden=true;$('gm').hidden=false;$('gm').classList.add('choose');
  $('res').hidden=true;$('logp').hidden=true;
  head();$('w2').textContent=$('w2').textContent.replace(/^\d+×\d+/,sz+'×'+sz);
- $('tch').innerHTML='<p><b>One tool</b></p><p>Choose the one tool you will use in this game in the tools panel on the right. The board is created after your choice.</p>';
+ $('tch').innerHTML='<div class="tcw">'+'<p><b>One tool</b></p><p>Choose the one tool you will use in this game in the tools panel on the right. The board is created after your choice.</p>'+'</div>'
+  +'<div class="tcz">'+'<p>The board is created after you choose a tool.</p>'+'</div>';
+ TC.open=false;TC.i=0;
  tlBuild();$('tlp').hidden=false;
  scrollTo(0,0);
+ tcInit();tcLayout(); /* narrow screens: the card opens for the choice */
 }
 function tmChoose(id){
  if(!$('gm').classList.contains('choose'))return;
  TCHOSEN=id;tmSave();
  $('tch').innerHTML='<p><b>Creating board...</b></p>';
+ TC.open=true;TC.i=0; /* on a narrow screen the card stays open, showing the chosen tool */
  requestAnimationFrame(()=>setTimeout(()=>{$('gm').classList.remove('choose');init();head();tlBuild()},0));
 }
 function tmResHtml(){

@@ -3303,7 +3303,7 @@ function render0(cap){
   e.style.width=e.style.height=S+'px';e.style.fontSize=(SCHEMES[sc].fs[cur.v[i]-1]*Math.min(41.6,Math.round(S*.78))/41.6).toFixed(1)+'px';e.dataset.i=i;e.textContent=cur.v[i];
   g.appendChild(e);
  }
- const W=N*S+(N-1)*G,ov=$('ov');$('bt').style.width=$('stp').style.width=W+'px';swLayout(W);
+ const W=N*S+(N-1)*G,ov=$('ov');$('bt').style.width=$('stp').style.width=W+'px';swLayout(W);if(typeof pbPos=='function')pbPos();
  ov.setAttribute('width',W);ov.setAttribute('height',W);
  let h='';const r=S*.3,ctr=i=>[(i%N)*(S+G)+S/2,Math.floor(i/N)*(S+G)+S/2];
  for(const sg of cur.segs)for(let k=0;k<sg.cells.length-1;k++){
@@ -4673,6 +4673,15 @@ function pfOpen(){pfMsg={};pfCodeShown=false;pfAll=false;pfDraw();$('pfo').hidde
 function pfClose(){$('pfo').hidden=true;pfMsg={}}
 function pfSay(k,t){pfMsg[k]=t;const e=$({n:'pfnm',c:'pfcm',i:'pfim',d:'pfdm'}[k]);if(e)e.textContent=t}
 $('pbtn').onclick=pfOpen;
+/* the profile button lines up with the right edge of the board (in a game) or of the menu column (other screens), not of the window */
+function pbPos(){
+ const ref=!$('gm').hidden?$('grid'):!$('ol').hidden?$('ol1'):$('menu');
+ const r=ref&&ref.getBoundingClientRect(),b=$('pbtn');
+ if(!r||!r.width){b.style.right='';return}
+ b.style.right=Math.max(6,document.documentElement.clientWidth-r.right)+'px';
+}
+addEventListener('resize',pbPos);
+new MutationObserver(pbPos).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
 $('pfx').onclick=pfClose;
 $('pfo').onclick=e=>{if(e.target==$('pfo'))pfClose()};
 addEventListener('keydown',e=>{if(e.key=='Escape'&&$('cfo').hidden){if(!$('sgo').hidden)$('sgo').hidden=true;else if(!$('pfo').hidden)pfClose()}});

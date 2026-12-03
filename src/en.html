@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="hu"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>12321 – Eszközlabor</title>
+<title>12321</title>
 <style>
 :root{--gm:1;--bg:#eef1f4;--fg:#18222c;--cell:#fff;--bd:#b9c3cd;--sel:#111;--rd:#c0291f;--bl:#1d4f9c;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -10,11 +10,11 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 :root[data-theme="dark"]{--gm:.7;--sel:#fff;--bg:#13181d;--fg:#e6ebf0;--cell:#222b34;--bd:#4a5866;--rd:#ff6b5e;--bl:#7fb0f0}
 body{background:var(--bg);color:var(--fg);font-family:"Trebuchet MS",system-ui,sans-serif;margin:0;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
 h1{margin:0;font-size:1.5rem}
-#ctl{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#ctl{display:flex;gap:6px;flex-wrap:nowrap;justify-content:center;box-sizing:border-box;width:100%;max-width:420px}
+#ctl>button{flex:1 1 0;min-width:44px}#ctl>#new{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden}#ctl>#tcb{flex:0 0 auto}
 select,button.n{font:inherit;padding:6px 7px;border-radius:8px;border:1px solid var(--bd);background:var(--cell);color:var(--fg)}
 #status{font-weight:700;min-height:1.4em;text-align:center}
 button.ar{font-size:1.5rem;line-height:1;padding:4px 12px}
-button.ar#log{font-size:1.15rem;padding:5px 9px}
 button.n:disabled{opacity:.35;cursor:default}
 #info{min-height:1.3em;font-size:.9rem;text-align:center}
 #wrap{display:flex;justify-content:center;max-width:100%}
@@ -77,7 +77,7 @@ p.rl a{color:var(--fg);font-size:.95rem;text-decoration:underline;cursor:pointer
 .seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
 .big{width:100%;box-sizing:border-box;font:inherit;font-weight:700;font-size:1.1rem;padding:14px 10px;border-radius:14px;border:2px solid var(--fg);background:var(--cell);color:var(--fg);cursor:pointer}
 .big[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
-/* Buttons that show "Tábla készül..." while the board is generated: both labels share one grid cell, so the button is always as wide as the longer label and never changes size. */
+/* Buttons that show "Creating board..." while the board is generated: both labels share one grid cell, so the button is always as wide as the longer label and never changes size. */
 .sw{display:inline-grid;justify-items:center}
 .sw[hidden]{display:none}
 .sw>span{grid-area:1/1}
@@ -122,8 +122,20 @@ p.rl a{color:var(--fg);font-size:.95rem;text-decoration:underline;cursor:pointer
 #bt p.rl{margin:0}
 #bt .tools{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;gap:8px;align-items:stretch}
 #bt .tools button{margin:0}
-#clr{display:flex;align-items:center;justify-content:center;padding:5px 8px}
-#clr svg{display:block;height:1.3rem;width:1.3rem}
+#cog{display:flex;align-items:center;justify-content:center;padding:5px 8px;cursor:pointer}
+#cog svg{display:block;height:1.4rem;width:1.4rem}
+#cog[aria-expanded="true"]{background:var(--fg);color:var(--cell);border-color:var(--fg)}
+/* settings layer: opens below the bottom row, as wide as the board, so the board stays fully visible and changes can be seen at once */
+#stp{box-sizing:border-box;width:100%;max-width:520px;display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--cell);border:1px solid var(--bd);border-radius:12px}
+#stp[hidden]{display:none}
+.stb{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;box-sizing:border-box;min-height:48px;font:inherit;text-align:left;padding:6px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--cell);color:var(--fg);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.stb:hover{filter:brightness(.97)}.stb:active{filter:brightness(.92)}
+.stb:focus-visible,#cog:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.stl{font-weight:700}
+.stv{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.stv i{font-style:normal;opacity:.55;font-size:1.1rem}
+.sw5{display:flex;gap:2px}.sw5 s{display:block;width:12px;height:22px;border-radius:3px;border:1px solid rgba(0,0,0,.25);text-decoration:none}
+.rsp{display:block;height:30px;width:auto;flex:none}
 @media(max-width:350px){#bt p.rl a{font-size:.8rem}}
 #bt p.hl{position:absolute;left:0;top:50%;transform:translateY(-50%);white-space:nowrap}
 #wh{cursor:default}#wh.lk{cursor:pointer}
@@ -230,9 +242,7 @@ a.sl{font-weight:600;font-size:.78rem;margin-left:6px;color:inherit;opacity:.8}
 #btp{position:relative;background:var(--bg);color:var(--fg);width:100%;max-width:640px;border-radius:16px;padding:20px 22px 24px;box-sizing:border-box;line-height:1.45}#btp h2{font-size:1.35rem;margin:0 40px 6px 0}#btx{position:absolute;top:12px;right:12px;font-size:1rem;padding:4px 10px}
 #btp table{border-collapse:collapse;width:100%;font-size:.86rem}#btp td{border-bottom:1px solid var(--bd);padding:4px 6px;vertical-align:top}#btp td:last-child{overflow-wrap:anywhere}#btp td.s{font-weight:800;white-space:nowrap}#btp td.ok{color:#2e9e4f}#btp td.no{color:var(--rd)}
 
-/* LAB: tools panel and lit tiles */
-#m0,#m2,#p2,#cont,#pbtn{display:none!important}
-.labt{font-size:.9rem;font-weight:700;padding:2px 8px;border-radius:6px;background:#ffe11a;color:#18222c;vertical-align:middle}
+/* tools panel and lit tiles */
 #tlp{position:fixed;top:0;right:0;bottom:0;width:280px;overflow:auto;box-sizing:border-box;padding:16px 14px;background:var(--cell);border-left:1px solid var(--bd);z-index:20}
 #tlp[hidden]{display:none}
 #tlp h2{margin:0 0 12px;font-size:1.15rem}
@@ -264,7 +274,8 @@ a.sl{font-weight:600;font-size:.78rem;margin-left:6px;color:inherit;opacity:.8}
 #twp .bwt3 td{font-size:.86rem;padding:4px 6px;border-top:1px solid var(--bd);vertical-align:top}
 #twp .bwt3 td:first-child{width:auto}
 #twk{white-space:nowrap}
-#bt .hl{visibility:hidden} /* LAB: no hint */
+#bt .hl{visibility:hidden} /* the hint is replaced by the tools */
+#tcb{background:#ffe680;border-color:#c99700;color:#18222c} /* the Tools button: the same yellow as a tool that is on */
 .gol{margin-top:6px;align-self:center;font-size:1.1rem;font-weight:700;opacity:1;color:var(--fg)}
 .gos{display:flex;width:100%;border:2px solid var(--fg);border-radius:12px;padding:3px;gap:3px;box-sizing:border-box}
 .gos .go{flex:1 1 0;min-width:0;padding:8px 4px;line-height:1.2;border-radius:9px;font-size:1.02rem}
@@ -283,25 +294,58 @@ a.sl{font-weight:600;font-size:.78rem;margin-left:6px;color:inherit;opacity:.8}
 .rts{margin:4px 0 6px;font-weight:600}
 .rts .str{font-size:1.15em;margin:0 4px 0 0}
 #twp .bwi{align-items:flex-start}
+/* tool cards – the same card in the side panel (wide screens) and over the controls (narrow screens) */
+.tk{box-sizing:border-box;display:flex;gap:6px;padding:8px;background:var(--cell);color:var(--fg);border:2px solid var(--bd);border-radius:14px}
+.tk.on{background:#ffe680;border-color:#c99700;color:#18222c}
+.tk.cho{border-color:var(--sel)}
+.tk.trun{opacity:.75}
+.tkt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:none;border:0;border-radius:10px;padding:4px 4px 2px;margin:0;font:inherit;color:inherit;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
+.tkt:focus-visible{outline:3px solid var(--sel);outline-offset:-3px}
+.tkn{font-size:1.05rem;line-height:1.25}
+.tkn.terr::after{content:" ●";color:var(--rd)}
+.tks{display:block;font-size:.9rem;line-height:1.35;margin-top:4px;opacity:.85}
+.tk.on .tks{opacity:.9}
+.tky{display:block;margin-top:auto;padding-top:6px;font-style:normal;font-weight:700;font-size:.9rem;line-height:1.3;min-height:1.3em}
+.tky.bad{color:var(--rd)}
+.tk.on .tky.bad{color:#a01a12}
+.tkr{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.tkr .n{padding:4px 11px}
+.tke[hidden]{display:none}
+#tlp{background:var(--bg)}
+#tll .tk{margin:0 0 10px}
+/* the narrow-screen card: fixed height, ✕ and ✎ on the right, arrows and counter at the bottom */
+body.tlm #tlp{display:none!important}
+#tcb[hidden],#tcd[hidden],#tcp[hidden],#tcq[hidden]{display:none}
+#tcd{position:absolute;z-index:30;flex-direction:column}
+#tcd .tcm{flex:1;display:flex;gap:6px;min-height:0}
+#tct{touch-action:none}
+#tcd .n,#tcb{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tcv{display:flex;align-items:center;justify-content:space-between;height:36px;flex:none}
+.tcv.one{justify-content:center}
+.tcv .n{min-width:70px;height:36px;box-sizing:border-box;font-size:1.35rem;line-height:1;padding:0 0 3px}
+#tcc{font-weight:700;font-size:.9rem;opacity:.8;padding:6px 0}
+.tcz,body.tlm .tcw{display:none}
+body.tlm .tcz{display:block}
+@media (pointer:coarse){#twc{font-size:16px}} /* phones zoom into text fields with smaller text */
 .c.ty{color:#ffe11a;text-shadow:1.5px 0 #111,-1.5px 0 #111,0 1.5px #111,0 -1.5px #111,1.5px 1.5px #111,-1.5px 1.5px #111,1.5px -1.5px #111,-1.5px -1.5px #111,0 0 3px #111}
 </style></head><body>
 <div hidden><select id="size" title="Board size"><option value="7" selected>7×7</option><option value="8">8×8</option><option value="9">9×9</option></select><select id="mode" title="Opponent (the computer plays Blue)"><option value="0">Two players</option><option value="1">Computer: Archie</option><option value="2">Computer: Bruno</option><option value="3">Computer: Cal</option><option value="4">Computer: Dana</option><option value="5">Computer: Edgar</option><option value="6">Computer: Fern</option><option value="8">Computer: Tutorial</option><option value="9">Computer: your bot</option></select></div>
 <button id="pbtn" aria-label="Your profile" title="Your profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3.8 21c.9-4.4 4.2-6.6 8.2-6.6s7.3 2.2 8.2 6.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
-<div id="pfo" hidden><div id="pfp" role="dialog" aria-modal="true" aria-label="Your profile"><button class="n" id="pfx" aria-label="Bezárás">✕</button><div id="pfb"></div></div></div>
-<div id="bwo" hidden><div id="bwp" role="dialog" aria-modal="true" aria-label="Bot workshop"><button class="n" id="bwx" aria-label="Bezárás">✕</button><div id="bwb"></div></div></div><div id="two" hidden><div id="twp" role="dialog" aria-modal="true" aria-label="Eszközműhely"><button class="n" id="twx" aria-label="Bezárás">✕</button><div id="twb"></div></div></div><input type="file" id="bwf" accept=".js,.txt,.md,text/plain,text/javascript" hidden>
-<div id="sgo" hidden><div id="sgp" role="dialog" aria-modal="true" aria-label="Stratégia"><button class="n" id="sgx" aria-label="Bezárás">✕</button><div id="sgb"></div></div></div>
+<div id="pfo" hidden><div id="pfp" role="dialog" aria-modal="true" aria-label="Your profile"><button class="n" id="pfx" aria-label="Close">✕</button><div id="pfb"></div></div></div>
+<div id="bwo" hidden><div id="bwp" role="dialog" aria-modal="true" aria-label="Bot workshop"><button class="n" id="bwx" aria-label="Close">✕</button><div id="bwb"></div></div></div><div id="two" hidden><div id="twp" role="dialog" aria-modal="true" aria-label="Tool workshop"><button class="n" id="twx" aria-label="Close">✕</button><div id="twb"></div></div></div><input type="file" id="bwf" accept=".js,.txt,.md,text/plain,text/javascript" hidden>
+<div id="sgo" hidden><div id="sgp" role="dialog" aria-modal="true" aria-label="Strategy"><button class="n" id="sgx" aria-label="Close">✕</button><div id="sgb"></div></div></div>
 <div id="menu" hidden>
-<h1>12321 <span class="labt">Eszközlabor</span></h1>
+<h1>12321</h1>
 <div id="pnote" hidden></div>
 <button id="cont" hidden></button>
-<div class="lbl">Táblaméret</div>
+<div class="lbl">Board size</div>
 <div class="seg" id="szs"><button data-n="7">7×7</button><button data-n="8">8×8</button><button data-n="9">9×9</button></div>
-<button class="big sw" id="m0"><span>Two players</span><span>Tábla készül...</span></button>
-<button class="big" id="m1">Játék a gép ellen</button>
-<div class="pnl" id="p1" hidden><div id="lvs"></div><div class="lbl gol">Játék indítása</div><div class="gos"><button class="go sw" id="go1a"><span>Minden eszköz<i class="gst">★☆☆</i></span><span>Tábla készül...</span></button><button class="go sw" id="go1o"><span>Egy eszköz<i class="gst">★★☆</i></span><span>Tábla készül...</span></button><button class="go sw" id="go1"><span>Eszközök nélkül<i class="gst">★★★</i></span><span>Tábla készül...</span></button></div></div>
+<button class="big sw" id="m0"><span>Two players</span><span>Creating board...</span></button>
+<button class="big" id="m1">Play the computer</button>
+<div class="pnl" id="p1" hidden><div id="lvs"></div><div class="lbl gol">Start the game</div><div class="gos"><button class="go sw" id="go1a"><span>All tools<i class="gst">★☆☆</i></span><span>Creating board...</span></button><button class="go sw" id="go1o"><span>One tool<i class="gst">★★☆</i></span><span>Creating board...</span></button><button class="go sw" id="go1"><span>No tools<i class="gst">★★★</i></span><span>Creating board...</span></button></div></div>
 <button class="big" id="m2">Play a friend online</button>
 <div class="pnl" id="p2" hidden><button class="go" id="mk">Create a game</button><div class="or">or</div><div class="row"><input type="text" id="jc" maxlength="4" placeholder="CODE" aria-label="Room code" autocomplete="off"><button class="n" id="jn">Join</button></div><div class="note" id="onote">Online play is coming soon.</div></div>
-<p class="rl"><a href="#" id="rl2">Játékszabály</a></p>
+<p class="rl"><a href="#" id="rl2">How to play</a></p>
 <div class="demo" id="dm1"></div>
 </div>
 <div id="ol" hidden>
@@ -310,44 +354,46 @@ a.sl{font-weight:600;font-size:.78rem;margin-left:6px;color:inherit;opacity:.8}
 <div id="ol2" hidden><div class="lbl" style="align-self:center">Joining game</div><div id="jc2"></div><div id="jmsg" class="note"></div><button class="n" id="jbk" hidden>Menu</button></div>
 </div>
 <div id="gm" hidden>
-<div id="tb"><button id="mb">← Menü</button><div id="wh"><b id="w1"></b><span id="w2"></span></div></div>
+<div id="tb"><button id="mb">← Menu</button><div id="wh"><b id="w1"></b><span id="w2"></span></div></div>
 <div id="ctl">
 
 
 
 
-<button class="n sw" id="new"><span>Új játék</span><span>Tábla készül...</span></button><button class="n ar" id="undo" disabled aria-label="Visszavonás" title="Visszavonás">↶</button><button class="n ar" id="redo" disabled aria-label="Újra" title="Újra">↷</button></div>
-<div id="status" hidden></div><div id="rmz" hidden><span id="rmt"></span><button class="n" id="rmb">Rematch</button></div><div id="lamps" hidden title="Előkészítő csere: egymás után egyszer tehetsz olyan cserét, amely nem foglal mezőt. A következő cserédnek foglalnia kell, különben veszítesz."></div><div id="info"></div><div id="cbw" hidden role="alert"><p>A bot, amely ellen játszol, sokáig gondolkodik a következő lépésén.</p><button class="n" id="cbws">Játék leállítása</button></div>
-<button class="swb" id="swt" hidden disabled aria-label="Csere megerősítése" title="Csere megerősítése"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-<div id="tch"></div><div id="wrap"><div id="bd"><div id="grid"></div><svg id="ov"></svg><button class="swb" id="swl" hidden disabled aria-label="Csere megerősítése" title="Csere megerősítése"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="swb" id="swr" hidden disabled aria-label="Csere megerősítése" title="Csere megerősítése"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
-<div id="bt"><p class="rl hl" aria-live="polite"><a href="#" id="hint">Kérek egy tippet</a></p><p class="rl"><a href="#" id="rl">Játékszabály</a></p><div class="tools"><button class="n ar" id="log" aria-label="Játéknapló" title="Játéknapló exportálása">📋</button><button class="n ar" id="clr" aria-label="Színséma váltása" title="Színséma váltása"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="6.6" fill="#ff2d3d" style="mix-blend-mode:multiply"/><circle cx="15" cy="9" r="6.6" fill="#22c55e" style="mix-blend-mode:multiply"/><circle cx="12" cy="15" r="6.6" fill="#2f5bff" style="mix-blend-mode:multiply"/></svg></button></div></div>
-<aside id="tlp" hidden><h2>Eszközök</h2><div id="tll"></div><p class="tlf"><a href="#" id="tlg">Eszköznapló letöltése</a></p></aside><div id="res" hidden></div>
-<div id="logp" hidden><textarea id="logt" readonly rows="12"></textarea><button class="n" id="logc">Másolás</button></div>
+<button class="n sw" id="new"><span>New game</span><span>Creating board...</span></button><button class="n ar" id="undo" disabled aria-label="Undo" title="Undo">↶</button><button class="n ar" id="redo" disabled aria-label="Redo" title="Redo">↷</button><button class="n" id="tcb" hidden>Tools</button></div>
+<div id="status" hidden></div><div id="rmz" hidden><span id="rmt"></span><button class="n" id="rmb">Rematch</button></div><div id="lamps" hidden title="Setup swap: once in a row you may make a swap that claims no tile. Your next swap must claim one, or you lose."></div><div id="info"></div><div id="cbw" hidden role="alert"><p>The bot you are playing against is taking a long time to decide its next move.</p><button class="n" id="cbws">Stop the game</button></div>
+<button class="swb" id="swt" hidden disabled aria-label="Confirm swap" title="Confirm swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div id="tcd" class="tk" hidden role="region" aria-label="Tools"><div class="tcm"><button type="button" class="tkt" id="tct" aria-pressed="false"><b class="tkn" id="tcn"></b><span class="tks" id="tcs"></span><i class="tky" id="tcy"></i></button><div class="tkr"><button class="n" id="tcx" aria-label="Close the tools">✕</button><button class="n tke" id="tce" hidden aria-label="Edit this tool" title="Edit this tool">✎</button></div></div><div class="tcv"><button class="n" id="tcp" aria-label="Previous tool">‹</button><span id="tcc"></span><button class="n" id="tcq" aria-label="Next tool">›</button></div></div><div id="tch"></div><div id="wrap"><div id="bd"><div id="grid"></div><svg id="ov"></svg><button class="swb" id="swl" hidden disabled aria-label="Confirm swap" title="Confirm swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="swb" id="swr" hidden disabled aria-label="Confirm swap" title="Confirm swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+<div id="bt"><p class="rl hl" aria-live="polite"><a href="#" id="hint">Give me a hint</a></p><p class="rl"><a href="#" id="rl">How to play</a></p><div class="tools"><button class="n" id="cog" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="stp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button></div></div>
+
+<div id="stp" hidden role="region" aria-label="Settings"><button type="button" class="stb" id="stc"><span class="stl">Colour scheme</span><span class="stv"><span class="sw5" id="stcs" aria-hidden="true"></span><b id="stcn"></b><i aria-hidden="true">↻</i></span></button><button type="button" class="stb" id="sts"><span class="stl">Road connector</span><span class="stv"><svg id="stsp" class="rsp" viewBox="0 0 173 84" aria-hidden="true"></svg><b id="stsn"></b><i aria-hidden="true">↻</i></span></button><button type="button" class="stb" id="stl"><span class="stl">Language</span><span class="stv"><b id="stln"></b><i aria-hidden="true">↻</i></span></button><button type="button" class="stb" id="stg"><span class="stl">Copy game log</span><span class="stv" aria-hidden="true">📋</span></button><button type="button" class="stb" id="stt"><span class="stl">Copy tool log</span><span class="stv" aria-hidden="true">📋</span></button></div>
+<aside id="tlp" hidden><h2>Tools</h2><div id="tll"></div></aside><div id="res" hidden></div>
+<div id="logp" hidden><textarea id="logt" readonly rows="12"></textarea><button class="n" id="logc">Copy</button></div>
 </div>
-<div id="cfo" hidden><div id="cfp" role="dialog" aria-modal="true"><p id="cft"></p><div class="row"><button id="cfn">Maradok</button><button class="ok" id="cfy">Kilépés</button></div></div></div>
-<div id="rbo" hidden><div id="rbp" role="dialog" aria-modal="true" aria-label="Játékszabály"><button class="n" id="rbx" aria-label="Bezárás">✕</button>
-<h1>12321 – Játékszabály</h1>
+<div id="cfo" hidden><div id="cfp" role="dialog" aria-modal="true"><p id="cft"></p><div class="row"><button id="cfn">Stay</button><button class="ok" id="cfy">Leave</button></div></div></div>
+<div id="rbo" hidden><div id="rbp" role="dialog" aria-modal="true" aria-label="How to play"><button class="n" id="rbx" aria-label="Close">✕</button>
+<h1>12321 – How to play</h1>
 <p class="rbv" id="rbv"></p>
-<h2>Alapok</h2>
+<h2>The basics</h2>
 <ul>
-<li>Cserélj fel bármely két mezőt a táblán, hogy utakat foglalj el.</li>
-<li>Kösd össze elsőként a tábla két szemközti oldalát utak láncával.</li>
-<li>Az ellenfeled útjait keresztezheted, de nem folytathatod.</li>
-<li>Ha az oldalakat nem tudod összekötni, legyél te az utolsó, aki mezőt foglal.</li>
+<li>Swap any two tiles on the board to claim roads.</li>
+<li>Be the first to connect two opposite sides of the board with a chain of roads.</li>
+<li>You can cross the roads of your opponent, but can't continue them.</li>
+<li>If you can't connect the sides, be the last one to claim a tile.</li>
 </ul>
 <div class="demo" id="dm2"></div>
 
-<h2>A cél</h2>
-<p>Összekötheted a tábla tetejét az aljával vagy a bal oldalát a jobbal, amelyiket előbb eléred. Az ellenfeled ugyanezt teheti, így minden körben egyszerre építesz és akadályozol. Ha mindketten minden próbálkozást megakadályoztok, és már egyetlen út sem kötheti össze az oldalakat, új verseny kezdődik: ki foglal utoljára mezőt. Akkor is te nyersz, ha a másik játékost két egymás utáni, semmit sem foglaló cserére kényszeríted. Nem számít, hány meződ és utad van, csak az utolsót szerezd meg.</p>
+<h2>The goal</h2>
+<p>You may connect top to bottom or left to right, whichever you can reach first. Your opponent can do the same, so every turn you are both building and blocking. If both of you manage to block every attempt and no road will connect the sides, then another race begins: who will be the last to claim a tile. Forcing the other player to make two consecutive swaps that claim nothing will also make you the winner. It doesn't matter how many tiles and roads you have, just grab the last one.</p>
 
-<h2>A te köröd</h2>
-<p>Válassz ki bármely két szabad mezőt, és cseréld fel őket. Nem kell szomszédosnak lenniük. Szabad mező az, amelyik még nem része egy útnak.</p>
+<h2>Your turn</h2>
+<p>Pick any two free tiles and swap them. They do not have to be neighbours. A free tile is one that is not yet part of a road.</p>
 <ul>
-<li>Az úthoz tartozó mezők <b>zároltak</b>, és többé nem cserélhetők.</li>
-<li>Két azonos számú mező cseréje is megengedett.</li>
-<li>Minden körben cserélned kell. Passzolni nem lehet.</li>
+<li>Tiles that belong to a road are <b>locked</b> and can never be swapped again.</li>
+<li>Swapping two tiles with the same number is allowed.</li>
+<li>You must swap on every turn. You cannot skip.</li>
 </ul>
-<figure><svg role="img" aria-label="Egy 1-es és egy 4-es cseréje létrehozza a 2-3-4 utat, amelyet Piros elfoglal" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="544" height="338" viewBox="0 0 544 338"><rect width="544" height="338" rx="16" fill="#eef1f4"/><text x="132" y="38" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="22" fill="#18222c">Előtte</text><text x="412" y="38" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="22" fill="#18222c">Utána</text><rect x="30" y="64" width="64" height="64" rx="9" fill="#d9d9d9"/>
+<figure><svg role="img" aria-label="Swapping a 1 and a 4 creates the road 2-3-4, which Red claims" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="544" height="338" viewBox="0 0 544 338"><rect width="544" height="338" rx="16" fill="#eef1f4"/><text x="132" y="38" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="22" fill="#18222c">Before</text><text x="412" y="38" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="22" fill="#18222c">After</text><rect x="30" y="64" width="64" height="64" rx="9" fill="#d9d9d9"/>
 <text x="62.0" y="105.576" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="26.599999999999998" fill="#18222c">2</text>
 <rect x="100" y="64" width="64" height="64" rx="9" fill="#b2b2b2"/>
 <text x="132.0" y="106.6704" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="29.64" fill="#18222c">3</text>
@@ -384,17 +430,17 @@ a.sl{font-weight:600;font-size:.78rem;margin-left:6px;color:inherit;opacity:.8}
 <rect x="380" y="204" width="64" height="64" rx="9" fill="#b2b2b2"/>
 <text x="412.0" y="246.6704" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="29.64" fill="#18222c">3</text>
 <rect x="450" y="204" width="64" height="64" rx="9" fill="#666666"/>
-<text x="482.0" y="249.68" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="38" fill="#18222c">5</text><line x1="248" y1="166" x2="290.0" y2="166.0" stroke="#18222c" stroke-width="6" stroke-linecap="round"/><path d="M296 166 L285.4690092573155 171.75310646325045 L285.4690092573155 160.24689353674955 Z" fill="#18222c"/><text x="132" y="300" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">Cseréld fel a bekarikázott</text><text x="132" y="322" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">1-est és 4-est</text><text x="412" y="300" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">A 2-3-4 egy út:</text><text x="412" y="322" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">Piros elfoglalja</text></svg></figure>
+<text x="482.0" y="249.68" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="38" fill="#18222c">5</text><line x1="248" y1="166" x2="290.0" y2="166.0" stroke="#18222c" stroke-width="6" stroke-linecap="round"/><path d="M296 166 L285.4690092573155 171.75310646325045 L285.4690092573155 160.24689353674955 Z" fill="#18222c"/><text x="132" y="300" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">Swap the circled</text><text x="132" y="322" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">1 and 4</text><text x="412" y="300" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">2-3-4 is a road:</text><text x="412" y="322" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">Red claims it</text></svg></figure>
 
-<h2>Mi az út?</h2>
-<p>Az út legalább 3 mezőből álló egyenes vonal egy sorban vagy egy oszlopban, amelyben minden szám pontosan 1-gyel nagyobb vagy pontosan 1-gyel kisebb az előzőnél.</p>
-<figure><svg role="img" aria-label="Érvényes utak: emelkedő, csökkenő, sorban vagy oszlopban" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="510" height="300" viewBox="0 0 510 300"><rect width="510" height="300" rx="16" fill="#eef1f4"/><rect x="30" y="60" width="204" height="64" rx="9" fill="#e0382d"/>
+<h2>What is a road?</h2>
+<p>A road is a straight line of at least 3 tiles, in a row or a column, where each number is exactly 1 higher or exactly 1 lower than the one before.</p>
+<figure><svg role="img" aria-label="Valid roads: climbing, falling, in a row or in a column" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="510" height="300" viewBox="0 0 510 300"><rect width="510" height="300" rx="16" fill="#eef1f4"/><rect x="30" y="60" width="204" height="64" rx="9" fill="#e0382d"/>
 <rect x="35" y="65" width="54" height="54" rx="5" fill="#ffffff"/>
 <text x="62.0" y="98.696" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="18.6" fill="#18222c">1</text>
 <rect x="105" y="65" width="54" height="54" rx="5" fill="#d9d9d9"/>
 <text x="132.0" y="99.56" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="21.0" fill="#18222c">2</text>
 <rect x="175" y="65" width="54" height="54" rx="5" fill="#b2b2b2"/>
-<text x="202.0" y="100.424" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="23.400000000000002" fill="#18222c">3</text><text x="30" y="156" text-anchor="start" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="17" fill="#18222c">1-2-3 emelkedik</text><circle cx="248" cy="92" r="15" fill="#2e9d4f"/><path d="M241 92 l5 6 l9 -12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="170" width="274" height="64" rx="9" fill="#2f6fd6"/>
+<text x="202.0" y="100.424" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="23.400000000000002" fill="#18222c">3</text><text x="30" y="156" text-anchor="start" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="17" fill="#18222c">1-2-3 climbs</text><circle cx="248" cy="92" r="15" fill="#2e9d4f"/><path d="M241 92 l5 6 l9 -12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="170" width="274" height="64" rx="9" fill="#2f6fd6"/>
 <rect x="35" y="175" width="54" height="54" rx="5" fill="#666666"/>
 <text x="62.0" y="212.8" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="30" fill="#18222c">5</text>
 <rect x="105" y="175" width="54" height="54" rx="5" fill="#8c8c8c"/>
@@ -402,52 +448,52 @@ a.sl{font-weight:600;font-size:.78rem;margin-left:6px;color:inherit;opacity:.8}
 <rect x="175" y="175" width="54" height="54" rx="5" fill="#b2b2b2"/>
 <text x="202.0" y="210.424" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="23.400000000000002" fill="#18222c">3</text>
 <rect x="245" y="175" width="54" height="54" rx="5" fill="#d9d9d9"/>
-<text x="272.0" y="209.56" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="21.0" fill="#18222c">2</text><text x="30" y="266" text-anchor="start" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="17" fill="#18222c">5-4-3-2 csökken</text><circle cx="318" cy="202" r="15" fill="#2e9d4f"/><path d="M311 202 l5 6 l9 -12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="372" y="40" width="64" height="204" rx="9" fill="#e0382d"/>
+<text x="272.0" y="209.56" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="21.0" fill="#18222c">2</text><text x="30" y="266" text-anchor="start" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="17" fill="#18222c">5-4-3-2 falls</text><circle cx="318" cy="202" r="15" fill="#2e9d4f"/><path d="M311 202 l5 6 l9 -12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="372" y="40" width="64" height="204" rx="9" fill="#e0382d"/>
 <rect x="377" y="45" width="54" height="54" rx="5" fill="#b2b2b2"/>
 <text x="404.0" y="80.424" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="23.400000000000002" fill="#18222c">3</text>
 <rect x="377" y="115" width="54" height="54" rx="5" fill="#8c8c8c"/>
 <text x="404.0" y="151.504" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="26.4" fill="#18222c">4</text>
 <rect x="377" y="185" width="54" height="54" rx="5" fill="#666666"/>
-<text x="404.0" y="222.8" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="30" fill="#18222c">5</text><text x="404" y="272" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">A 3-4-5</text><text x="404" y="294" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">oszlopban is jó</text><circle cx="404" cy="22" r="15" fill="#2e9d4f"/><path d="M397 22 l5 6 l9 -12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></figure>
-<figure><svg role="img" aria-label="Nem utak: 1-2-4, 2-3-2, 3-4 és 1-3-5" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="380" height="356" viewBox="0 0 380 356"><rect x="0" y="0" width="380" height="356" rx="16" fill="#eef1f4"/><rect x="30" y="24" width="64" height="64" rx="9" fill="#ffffff"/>
+<text x="404.0" y="222.8" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="30" fill="#18222c">5</text><text x="404" y="272" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">3-4-5 works</text><text x="404" y="294" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">in a column too</text><circle cx="404" cy="22" r="15" fill="#2e9d4f"/><path d="M397 22 l5 6 l9 -12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></figure>
+<figure><svg role="img" aria-label="Not roads: 1-2-4, 2-3-2, 3-4 and 1-3-5" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="380" height="356" viewBox="0 0 380 356"><rect x="0" y="0" width="380" height="356" rx="16" fill="#eef1f4"/><rect x="30" y="24" width="64" height="64" rx="9" fill="#ffffff"/>
 <text x="62.0" y="64.4816" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="23.56" fill="#18222c">1</text>
 <rect x="100" y="24" width="64" height="64" rx="9" fill="#d9d9d9"/>
 <text x="132.0" y="65.576" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="26.599999999999998" fill="#18222c">2</text>
 <rect x="170" y="24" width="64" height="64" rx="9" fill="#8c8c8c"/>
-<text x="202.0" y="68.0384" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="33.44" fill="#18222c">4</text><circle cx="256" cy="56" r="15" fill="#c0291f"/><path d="M250 50 l12 12 M262 50 l-12 12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><text x="30" y="114" text-anchor="start" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">1-2-4: a lépés pontosan 1 legyen</text><rect x="30" y="136" width="64" height="64" rx="9" fill="#d9d9d9"/>
+<text x="202.0" y="68.0384" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="33.44" fill="#18222c">4</text><circle cx="256" cy="56" r="15" fill="#c0291f"/><path d="M250 50 l12 12 M262 50 l-12 12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><text x="30" y="114" text-anchor="start" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">1-2-4: steps must be exactly 1</text><rect x="30" y="136" width="64" height="64" rx="9" fill="#d9d9d9"/>
 <text x="62.0" y="177.576" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="26.599999999999998" fill="#18222c">2</text>
 <rect x="100" y="136" width="64" height="64" rx="9" fill="#b2b2b2"/>
 <text x="132.0" y="178.6704" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="29.64" fill="#18222c">3</text>
 <rect x="170" y="136" width="64" height="64" rx="9" fill="#d9d9d9"/>
-<text x="202.0" y="177.576" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="26.599999999999998" fill="#18222c">2</text><circle cx="256" cy="168" r="15" fill="#c0291f"/><path d="M250 162 l12 12 M262 162 l-12 12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><text x="30" y="226" text-anchor="start" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">2-3-2: visszafordul</text><rect x="30" y="248" width="64" height="64" rx="9" fill="#b2b2b2"/>
+<text x="202.0" y="177.576" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="26.599999999999998" fill="#18222c">2</text><circle cx="256" cy="168" r="15" fill="#c0291f"/><path d="M250 162 l12 12 M262 162 l-12 12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><text x="30" y="226" text-anchor="start" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">2-3-2: it turns back</text><rect x="30" y="248" width="64" height="64" rx="9" fill="#b2b2b2"/>
 <text x="62.0" y="290.6704" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="29.64" fill="#18222c">3</text>
 <rect x="100" y="248" width="64" height="64" rx="9" fill="#8c8c8c"/>
-<text x="132.0" y="292.0384" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="33.44" fill="#18222c">4</text><circle cx="186" cy="280" r="15" fill="#c0291f"/><path d="M180 274 l12 12 M192 274 l-12 12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><text x="30" y="338" text-anchor="start" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">3-4: túl rövid</text><rect x="30" y="360" width="64" height="64" rx="9" fill="#ffffff"/>
+<text x="132.0" y="292.0384" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="33.44" fill="#18222c">4</text><circle cx="186" cy="280" r="15" fill="#c0291f"/><path d="M180 274 l12 12 M192 274 l-12 12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><text x="30" y="338" text-anchor="start" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">3-4: too short</text><rect x="30" y="360" width="64" height="64" rx="9" fill="#ffffff"/>
 <text x="62.0" y="400.4816" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="23.56" fill="#18222c">1</text>
 <rect x="100" y="360" width="64" height="64" rx="9" fill="#b2b2b2"/>
 <text x="132.0" y="402.6704" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="29.64" fill="#18222c">3</text>
 <rect x="170" y="360" width="64" height="64" rx="9" fill="#666666"/>
-<text x="202.0" y="405.68" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="38" fill="#18222c">5</text><circle cx="256" cy="392" r="15" fill="#c0291f"/><path d="M250 386 l12 12 M262 386 l-12 12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><text x="30" y="450" text-anchor="start" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">1-3-5: a lépés pontosan 1 legyen</text></svg></figure>
+<text x="202.0" y="405.68" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="38" fill="#18222c">5</text><circle cx="256" cy="392" r="15" fill="#c0291f"/><path d="M250 386 l12 12 M262 386 l-12 12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><text x="30" y="450" text-anchor="start" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">1-3-5: steps must be exactly 1</text></svg></figure>
 
-<h2>Út elfoglalása</h2>
-<p>Az utat az a csere foglalja el, amelyik létrehozza. Csere után a játék megnézi mindkét mozgatott mező sorát és oszlopát.</p>
+<h2>Claiming a road</h2>
+<p>A road is claimed by the swap that creates it. After you swap, the game looks at the row and the column of each of the two tiles you moved.</p>
 <ul>
-<li>Ha egy út most átmegy egy általad mozgatott mezőn, elfoglalod. A mezői felveszik a színedet, és zárolttá válnak.</li>
-<li>Az is számít, ha egy saját utadat egyetlen mezővel meghosszabbítod.</li>
-<li>Egy csere egyszerre több utat is elfoglalhat: mindkét mozgatott mező kiegészíthet utakat a saját sorában és oszlopában.</li>
-<li>Utak csak a két felcserélt mezőn keresztül jöhetnek létre (és az alábbi útkiegészítéssel), és mindig hozzád kerülnek, a cserélő játékoshoz. Az ellenfeled útját nem építheted meg.</li>
-<li><b>Útkiegészítés.</b> Ha egy csere utat foglal el, a játék ezután minden további olyan utat is elfoglal, amely teljes egészében a már a tiéd mezőkből áll (bármely irányban), feltéve, hogy nem halad át olyan mezőn, amelyet az ellenfeled ugyanabban az irányban birtokol. Ezeknek az utaknak így közös mezőik lesznek, tehát újabb csere nélkül is összekapcsolódnak. Szabad mezőket és az ellenfél mezőit sosem vonja be.</li>
+<li>If a road now passes through a tile you moved, you claim it. Its tiles take your colour and become locked.</li>
+<li>Making one of your own roads longer by a single tile counts.</li>
+<li>One swap can claim several roads at once: each moved tile can complete roads in its row and in its column.</li>
+<li>Roads can only appear through the two tiles you swapped (and the road completion below), and they always go to you, the player who swapped. You can't build your opponent's road.</li>
+<li><b>Road completion.</b> When a swap claims a road, the game then claims every other road that can be made entirely from tiles that are already yours (in any direction), as long as it does not run through a tile your opponent holds in that same direction. The roads then share tiles, so they are connected without another swap. Free tiles and your opponent's tiles are never pulled in.</li>
 </ul>
 
-<h2>Utak összekapcsolása</h2>
-<p>A győzelemhez az utaidnak kapcsolódniuk kell. Két utad csak akkor kapcsolódik, ha <b>van egy közös mezőjük</b>. Az egymás mellett fekvő utak nem kapcsolódnak, kivéve, ha az útkiegészítés egyetlen összefüggő úttá kapcsolja őket.</p>
-<p>A közös mező lehet:</p>
+<h2>Joining roads</h2>
+<p>To win, your roads must connect. Two of your roads connect only when they <b>share one tile</b>. Roads that merely sit next to each other do not connect, unless road completion turns them into one connected road.</p>
+<p>The shared tile can be:</p>
 <ul>
-<li><b>Egyenes folytatás:</b> az egyik út véget ér, a másik ugyanabban a vonalban folytatódik. Az 1-2-3 és a 3-2-1 közös középső 3-asa 1-2-3-2-1-et ad.</li>
-<li><b>Kanyar:</b> egy sorbeli és egy oszlopbeli út egy végmezőn találkozik.</li>
-<li><b>Kereszteződés:</b> egy sorbeli és egy oszlopbeli út ugyanazon a mezőn halad át.</li>
+<li><b>A straight join:</b> one road ends and another continues in the same line. 1-2-3 and 3-2-1 share the middle 3 and make 1-2-3-2-1.</li>
+<li><b>A turn:</b> a row road and a column road meet at an end tile.</li>
+<li><b>A crossing:</b> a row road and a column road pass through the same tile.</li>
 </ul>
-<div class="fr"><figure><svg role="img" aria-label="Egyenes folytatás: az 1-2-3 és a 3-2-1 közös mezője a középső 3-as" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="404" height="214" viewBox="0 0 404 214"><rect width="404" height="214" rx="16" fill="#eef1f4"/><text x="202" y="38" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="21" fill="#18222c">Egyenes folytatás</text><rect x="30" y="76" width="204" height="64" rx="9" fill="#e0382d"/>
+<div class="fr"><figure><svg role="img" aria-label="Straight join: 1-2-3 and 3-2-1 share the middle 3" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="404" height="214" viewBox="0 0 404 214"><rect width="404" height="214" rx="16" fill="#eef1f4"/><text x="202" y="38" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="21" fill="#18222c">Straight join</text><rect x="30" y="76" width="204" height="64" rx="9" fill="#e0382d"/>
 <rect x="170" y="76" width="204" height="64" rx="9" fill="#e0382d"/>
 <rect x="35" y="81" width="54" height="54" rx="5" fill="#ffffff"/>
 <text x="62.0" y="114.696" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="18.6" fill="#18222c">1</text>
@@ -459,7 +505,7 @@ a.sl{font-weight:600;font-size:.78rem;margin-left:6px;color:inherit;opacity:.8}
 <rect x="245" y="81" width="54" height="54" rx="5" fill="#d9d9d9"/>
 <text x="272.0" y="115.56" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="21.0" fill="#18222c">2</text>
 <rect x="315" y="81" width="54" height="54" rx="5" fill="#ffffff"/>
-<text x="342.0" y="114.696" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="18.6" fill="#18222c">1</text><text x="202" y="174" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15.5" fill="#18222c">Az 1-2-3 és a 3-2-1 közös mezője</text><text x="202" y="196" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15.5" fill="#18222c">a középső 3-as (bekarikázva)</text></svg></figure><figure><svg role="img" aria-label="Kanyar: egy sorbeli és egy oszlopbeli út egy végmezőn találkozik" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="264" height="328" viewBox="0 0 264 328"><rect width="264" height="328" rx="16" fill="#eef1f4"/><text x="132" y="36" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="21" fill="#18222c">Kanyar</text><rect x="30" y="60" width="204" height="64" rx="9" fill="#e0382d"/>
+<text x="342.0" y="114.696" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="18.6" fill="#18222c">1</text><text x="202" y="174" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15.5" fill="#18222c">1-2-3 and 3-2-1 share the middle 3</text><text x="202" y="196" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15.5" fill="#18222c">(the circled tile)</text></svg></figure><figure><svg role="img" aria-label="Turn: a row road and a column road meet at an end tile" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="264" height="328" viewBox="0 0 264 328"><rect width="264" height="328" rx="16" fill="#eef1f4"/><text x="132" y="36" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="21" fill="#18222c">Turn</text><rect x="30" y="60" width="204" height="64" rx="9" fill="#e0382d"/>
 <rect x="170" y="60" width="64" height="204" rx="9" fill="#e0382d"/>
 <rect x="170" y="60" width="64" height="64" rx="9" fill="#e0382d"/>
 <rect x="170" y="65" width="64" height="54" fill="#e0382d"/>
@@ -481,7 +527,7 @@ a.sl{font-weight:600;font-size:.78rem;margin-left:6px;color:inherit;opacity:.8}
 <rect x="100" y="200" width="64" height="64" rx="9" fill="#666666"/>
 <text x="132.0" y="245.68" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="38" fill="#18222c">5</text>
 <rect x="175" y="205" width="54" height="54" rx="5" fill="#666666"/>
-<text x="202.0" y="242.8" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="30" fill="#18222c">5</text><text x="132" y="294" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15.5" fill="#18222c">Egy sor és egy oszlop</text><text x="132" y="316" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15.5" fill="#18222c">végmezőn találkozik</text></svg></figure><figure><svg role="img" aria-label="Kereszteződés: egy sorbeli és egy oszlopbeli út átmegy a középső mezőn" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="264" height="328" viewBox="0 0 264 328"><rect width="264" height="328" rx="16" fill="#eef1f4"/><text x="132" y="36" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="21" fill="#18222c">Kereszteződés</text><rect x="30" y="130" width="204" height="64" rx="9" fill="#e0382d"/>
+<text x="202.0" y="242.8" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="30" fill="#18222c">5</text><text x="132" y="294" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15.5" fill="#18222c">A row and a column meet</text><text x="132" y="316" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15.5" fill="#18222c">at an end tile</text></svg></figure><figure><svg role="img" aria-label="Crossing: a row road and a column road pass through the centre tile" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="264" height="328" viewBox="0 0 264 328"><rect width="264" height="328" rx="16" fill="#eef1f4"/><text x="132" y="36" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="21" fill="#18222c">Crossing</text><rect x="30" y="130" width="204" height="64" rx="9" fill="#e0382d"/>
 <rect x="100" y="60" width="64" height="204" rx="9" fill="#e0382d"/>
 <rect x="100" y="130" width="64" height="64" rx="9" fill="#e0382d"/>
 <rect x="100" y="135" width="64" height="54" fill="#e0382d"/>
@@ -503,16 +549,16 @@ a.sl{font-weight:600;font-size:.78rem;margin-left:6px;color:inherit;opacity:.8}
 <rect x="105" y="205" width="54" height="54" rx="5" fill="#ffffff"/>
 <text x="132.0" y="238.696" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="18.6" fill="#18222c">1</text>
 <rect x="170" y="200" width="64" height="64" rx="9" fill="#8c8c8c"/>
-<text x="202.0" y="244.0384" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="33.44" fill="#18222c">4</text><text x="132" y="294" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15.5" fill="#18222c">Egy sor és egy oszlop is</text><text x="132" y="316" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15.5" fill="#18222c">átmegy a középső 2-esen</text></svg></figure></div>
+<text x="202.0" y="244.0384" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="33.44" fill="#18222c">4</text><text x="132" y="294" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15.5" fill="#18222c">A row and a column both</text><text x="132" y="316" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15.5" fill="#18222c">pass through the centre 2</text></svg></figure></div>
 
-<h2>Az ellenfél útjai</h2>
-<p>A piros és a kék utak ugyanazon a táblán vannak, három szabály szerint.</p>
+<h2>Your opponent's roads</h2>
+<p>Red and Blue roads share one board, under three rules.</p>
 <ul>
-<li><b>Keresztezni szabad.</b> Egy mező mindkét színből egy-egy úthoz tartozhat, ha azok különböző irányba futnak: az egyik sorban, a másik oszlopban. A mező mindkét színt mutatja, és mindkét játékosnak számít.</li>
-<li><b>Folytatni nem szabad.</b> Ha az új utad ugyanabba az irányba futna, mint az ellenfél egyik útja, és belenyúlna, annak mezői az övéi maradnak, és kimaradnak az utadból.</li>
-<li><b>Érintkezni szabad.</b> A piros és a kék utak fekhetnek egymás mellett, akár végükkel összeérve is, amíg külön utak maradnak.</li>
+<li><b>You may cross.</b> A tile can belong to one road of each colour if they run in different directions, one in a row and the other in a column. The tile shows both colours and counts for both players.</li>
+<li><b>You may not continue.</b> If your new road would run the same way as an opponent's road and reach into it, their tiles stay theirs and are left out.</li>
+<li><b>You may touch.</b> Red and Blue roads can lie side by side, even end to end, as long as they stay separate roads.</li>
 </ul>
-<figure><svg role="img" aria-label="Egy kék és egy piros út egy mezőn keresztezi egymást" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="440" height="458" viewBox="0 0 440 458"><rect width="440" height="458" rx="16" fill="#eef1f4"/><text x="220.0" y="32" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="21" fill="#18222c">Keresztezni szabad</text><text x="220.0" y="58" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">Közös 3-as: kék 2-3-4 és piros 4-3-2</text><rect x="118" y="224" width="204" height="64" rx="9" fill="#2f6fd6"/>
+<figure><svg role="img" aria-label="A Blue road and a Red road crossing at one tile" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="440" height="458" viewBox="0 0 440 458"><rect width="440" height="458" rx="16" fill="#eef1f4"/><text x="220.0" y="32" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="21" fill="#18222c">Crossing is allowed</text><text x="220.0" y="58" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">Blue 2-3-4 and Red 4-3-2 share the 3</text><rect x="118" y="224" width="204" height="64" rx="9" fill="#2f6fd6"/>
 <rect x="188" y="154" width="64" height="204" rx="9" fill="#e0382d"/>
 <rect x="188" y="224" width="64" height="64" rx="9" fill="#e0382d"/>
 <rect x="188" y="229" width="64" height="54" fill="#2f6fd6"/>
@@ -566,7 +612,7 @@ a.sl{font-weight:600;font-size:.78rem;margin-left:6px;color:inherit;opacity:.8}
 <text x="290.0" y="405.576" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="26.599999999999998" fill="#18222c">2</text>
 <rect x="328" y="364" width="64" height="64" rx="9" fill="#8c8c8c"/>
 <text x="360.0" y="408.0384" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="33.44" fill="#18222c">4</text></svg></figure>
-<figure><svg role="img" aria-label="Egy 4-es a kék 1-2-3 mellett nem csatlakozik a kék úthoz" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="418" height="364" viewBox="0 0 418 364"><rect width="418" height="364" rx="16" fill="#eef1f4"/><text x="209.0" y="32" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="21" fill="#18222c">Folytatni nem szabad</text><text x="209.0" y="58" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">Piros egy 4-est tesz a kék 1-2-3 mellé.</text><rect x="72" y="154" width="204" height="64" rx="9" fill="#2f6fd6"/>
+<figure><svg role="img" aria-label="A 4 next to Blue&#39;s 1-2-3 does not join Blue&#39;s road" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="418" height="364" viewBox="0 0 418 364"><rect width="418" height="364" rx="16" fill="#eef1f4"/><text x="209.0" y="32" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="21" fill="#18222c">Continuing is not allowed</text><text x="209.0" y="58" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">Red swaps a 4 in next to Blue's 1-2-3</text><rect x="72" y="154" width="204" height="64" rx="9" fill="#2f6fd6"/>
 <rect x="72" y="84" width="64" height="64" rx="9" fill="#8c8c8c"/>
 <text x="104.0" y="128.0384" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="33.44" fill="#18222c">4</text>
 <rect x="142" y="84" width="64" height="64" rx="9" fill="#d9d9d9"/>
@@ -591,8 +637,8 @@ a.sl{font-weight:600;font-size:.78rem;margin-left:6px;color:inherit;opacity:.8}
 <rect x="212" y="224" width="64" height="64" rx="9" fill="#d9d9d9"/>
 <text x="244.0" y="265.576" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="26.599999999999998" fill="#18222c">2</text>
 <rect x="282" y="224" width="64" height="64" rx="9" fill="#666666"/>
-<text x="314.0" y="269.68" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="38" fill="#18222c">5</text><text x="209.0" y="322" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">A kék út nem változik,</text><text x="209.0" y="344" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">a 4-es nem csatlakozik hozzá.</text><circle cx="384" cy="32" r="15" fill="#c0291f"/><path d="M378 26 l12 12 M390 26 l-12 12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg></figure>
-<figure><svg role="img" aria-label="Piros 4-3-2 útja közvetlenül a kék 1-2-3-4 mellett" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="544" height="248" viewBox="0 0 544 248"><rect width="544" height="248" rx="16" fill="#eef1f4"/><text x="272.0" y="32" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="21" fill="#18222c">Érintkezni szabad</text><text x="272.0" y="58" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">Piros elfoglalja a 4-3-2-t közvetlenül</text><text x="272.0" y="80" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">a kék 1-2-3-4 mellett.</text><rect x="30" y="100" width="204" height="64" rx="9" fill="#e0382d"/>
+<text x="314.0" y="269.68" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="38" fill="#18222c">5</text><text x="209.0" y="322" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">Blue's road stays as it was.</text><text x="209.0" y="344" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">The 4 does not join it.</text><circle cx="384" cy="32" r="15" fill="#c0291f"/><path d="M378 26 l12 12 M390 26 l-12 12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg></figure>
+<figure><svg role="img" aria-label="Red&#39;s 4-3-2 claimed right next to Blue&#39;s 1-2-3-4" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="544" height="248" viewBox="0 0 544 248"><rect width="544" height="248" rx="16" fill="#eef1f4"/><text x="272.0" y="32" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="21" fill="#18222c">Touching is allowed</text><text x="272.0" y="58" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">Red claims 4-3-2 right next</text><text x="272.0" y="80" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">to Blue's 1-2-3-4</text><rect x="30" y="100" width="204" height="64" rx="9" fill="#e0382d"/>
 <rect x="240" y="100" width="274" height="64" rx="9" fill="#2f6fd6"/>
 <rect x="35" y="105" width="54" height="54" rx="5" fill="#8c8c8c"/>
 <text x="62.0" y="141.504" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="26.4" fill="#18222c">4</text>
@@ -607,33 +653,34 @@ a.sl{font-weight:600;font-size:.78rem;margin-left:6px;color:inherit;opacity:.8}
 <rect x="385" y="105" width="54" height="54" rx="5" fill="#b2b2b2"/>
 <text x="412.0" y="140.424" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="23.400000000000002" fill="#18222c">3</text>
 <rect x="455" y="105" width="54" height="54" rx="5" fill="#8c8c8c"/>
-<text x="482.0" y="141.504" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="26.4" fill="#18222c">4</text><text x="272.0" y="198" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">A kék mezők kimaradnak,</text><text x="272.0" y="220" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">Piros saját 3 mezője elég.</text><circle cx="510" cy="32" r="15" fill="#2e9d4f"/><path d="M503 32 l5 6 l9 -12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></figure>
+<text x="482.0" y="141.504" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="26.4" fill="#18222c">4</text><text x="272.0" y="198" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">Blue's tiles are left out,</text><text x="272.0" y="220" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="16" fill="#18222c">and Red's own 3 tiles are enough.</text><circle cx="510" cy="32" r="15" fill="#2e9d4f"/><path d="M503 32 l5 6 l9 -12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></figure>
 
-<h2>Az előkészítő csere</h2>
-<p>Tehetsz <b>egy cserét</b> mezőfoglalás nélkül: ez az <i>előkészítő cseréd</i>. Ha a következő cseréd sem foglal semmit, azonnal veszítesz.</p>
+<h2>The setup swap</h2>
+<p>You may make <b>one swap</b> without claiming a tile: your <i>setup swap</i>. If your next swap also claims nothing, you lose on the spot.</p>
 <ul>
-<li>A tábla fölött minden játékosnak van egy lámpája a saját színében. Nem ég, amíg az előkészítő cseréd elérhető. Egy semmit sem foglaló csere felkapcsolja, és egy emlékeztető jelzi, hogy a következő cserédnek mezőt kell foglalnia.</li>
-<li>Bármilyen mező elfoglalása újra lekapcsolja a lámpádat.</li>
-<li>Ha már senki sem tud semmit elfoglalni, az előkészítő cserék elfogynak, és az nyer, aki utoljára foglalt.</li>
+<li>Above the board each player has a light in their own colour. It is off while your setup swap is available. A swap that claims nothing switches it on, and a reminder says that your next swap must claim a tile.</li>
+<li>Claiming any tile switches your light off again.</li>
+<li>When nobody can claim anything any more, the setup swaps run out and the player who made the last claim wins.</li>
 </ul>
-<figure><svg role="img" aria-label="Az előkészítő csere lámpája: nem ég, amíg elérhető; ég egy semmit sem foglaló csere után; foglalás után újra kialszik" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="470" height="210" viewBox="0 0 470 210"><rect width="470" height="210" rx="16" fill="#eef1f4"/><text x="235" y="34" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="21" fill="#18222c">Piros előkészítő-csere lámpája</text><circle cx="80" cy="84" r="15" fill="none" stroke="#e0382d" stroke-width="3"/><circle cx="235" cy="84" r="22" fill="#e0382d" opacity=".25"/><circle cx="235" cy="84" r="15" fill="#e0382d" stroke="#e0382d" stroke-width="3"/><circle cx="390" cy="84" r="15" fill="none" stroke="#e0382d" stroke-width="3"/><text x="80" y="136" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15" fill="#18222c">Nem ég:</text><text x="80" y="156" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15" fill="#18222c">még elérhető</text><text x="235" y="136" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15" fill="#18222c">Ég: elhasználva.</text><text x="235" y="156" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15" fill="#18222c">A következő csere</text><text x="235" y="176" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15" fill="#18222c">foglaljon mezőt!</text><text x="390" y="136" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15" fill="#18222c">Újra kialszik</text><text x="390" y="156" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15" fill="#18222c">foglalás után</text><text x="157" y="90" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="20" fill="#18222c">&#8594;</text><text x="312" y="90" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="20" fill="#18222c">&#8594;</text></svg></figure>
+<figure><svg role="img" aria-label="The setup swap light: off while available, on after a swap that claims nothing, off again after a claim" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="470" height="210" viewBox="0 0 470 210"><rect width="470" height="210" rx="16" fill="#eef1f4"/><text x="235" y="34" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="21" fill="#18222c">Red's setup swap light</text><circle cx="80" cy="84" r="15" fill="none" stroke="#e0382d" stroke-width="3"/><circle cx="235" cy="84" r="22" fill="#e0382d" opacity=".25"/><circle cx="235" cy="84" r="15" fill="#e0382d" stroke="#e0382d" stroke-width="3"/><circle cx="390" cy="84" r="15" fill="none" stroke="#e0382d" stroke-width="3"/><text x="80" y="136" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15" fill="#18222c">Off: setup swap</text><text x="80" y="156" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15" fill="#18222c">available</text><text x="235" y="136" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15" fill="#18222c">On: used.</text><text x="235" y="156" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15" fill="#18222c">The next swap</text><text x="235" y="176" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15" fill="#18222c">must claim a tile</text><text x="390" y="136" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15" fill="#18222c">Off again after</text><text x="390" y="156" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="600" font-size="15" fill="#18222c">any claim</text><text x="157" y="90" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="20" fill="#18222c">&#8594;</text><text x="312" y="90" text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,sans-serif" font-weight="700" font-size="20" fill="#18222c">&#8594;</text></svg></figure>
 
-<h2>Kezdőtáblák</h2>
-<p>A kezdőtáblák véletlenszerűen készülnek, de meg kell felelniük a következő feltételeknek:</p>
+<h2>Starting boards</h2>
+<p>Starting boards are randomly generated but need to meet the following requirements:</p>
 <ul>
-<li><b>Nincsenek kész utak.</b> A táblán kezdetben nincs út.</li>
-<li><b>Korlátozott első foglalás.</b> Az első csere legfeljebb 6 mezőt foglalhat 7×7-es táblán, 7-et 8×8-ason és 8-at 9×9-esen.</li>
-<li><b>Nincs megállíthatatlan győzelem.</b> Egyetlen első csere sem hozhat létre olyan helyzetet, amelyben még egy csere elég az oldalak összekötéséhez és a győzelemhez, a másik játékos pedig nem tudja ezt megakadályozni.</li>
+<li><b>No ready-made roads.</b> The board starts with no roads on it.</li>
+<li><b>Limited first claim.</b> The first swap can't claim more than 6 tiles on a 7×7 board, 7 tiles on 8×8 and 8 tiles on 9×9.</li>
+<li><b>No unstoppable win.</b> No first swap can create a situation where one more swap is enough to win the game by connecting the sides and there is no way for the other player to block it.</li>
 </ul>
 
-<h2>Kezelés</h2>
+<h2>Controls</h2>
 <ul>
-<li>Koppints egy mezőre, majd egy másodikra, hogy felcseréld őket.</li>
-<li>Online játékban két mező megkoppintása csak kijelöli őket, és a számuk az egész táblán körvonalat kap. A cseréhez nyomd meg a zöld pipát, vagy koppints újra egy kijelölt mezőre, hogy megszüntesd a kijelölést.</li>
-<li>A soron következő játékos ki van emelve a tábla fölött.</li>
-<li>A nyilakkal visszavonhatod és megismételheted a lépéseket, egészen a kezdésig. Online játékban nem érhetők el.</li>
-<li>Amikor valaki összeköt két oldalt, az útja teli pirosra vagy kékre vált.</li>
-<li>Az <i>Új játék</i> újrakeveri a táblát. Online játékban a <i>Visszavágó</i> teszi ezt, ha mindkét játékos megnyomta. A táblaméret vagy a játékmód megváltoztatásához koppints a <i>← Menü</i> gombra.</li>
+<li>Tap a tile, then tap a second tile to swap them.</li>
+<li>Against the computer you can use tools that light up tiles: in the panel on the right, or with the yellow Tools button on a phone. Choose all tools, one tool or none before the game; a win without undo earns ★, ★★ or ★★★.</li>
+<li>In an online game, tapping two tiles only selects them, and their numbers are outlined across the board. Press the green tick to make the swap, or tap a selected tile again to deselect it.</li>
+<li>The player to move is highlighted above the board.</li>
+<li>The arrow buttons undo and redo moves, as far back as the start. They are not available in online games.</li>
+<li>When someone connects two sides, their road turns solid red or blue.</li>
+<li><i>New game</i> reshuffles the board. In an online game, <i>Rematch</i> does this once both players have pressed it. To change the board size or the mode, tap <i>← Menu</i>.</li>
 </ul>
 </div></div>
 <script type="text/plain" id="rbt">
@@ -1131,11 +1178,11 @@ A log lists only the finished line of play, so undone swaps cannot be replayed. 
 <script type="text/plain" id="tkt">
 # 12321 – Tool kit
 
-A **tool** is a small piece of JavaScript that looks at the board and lights up tiles. It never plays a move and never changes the game: it shows you something about the position, and you decide what to do with it. This kit is for the 12321 tools lab: it tells you (or an AI chatbot you give it to) everything needed to write one.
+A **tool** is a small piece of JavaScript that looks at the board and lights up tiles. It never plays a move and never changes the game: it shows you something about the position, and you decide what to do with it. This kit is for 12321: it tells you (or an AI chatbot you give it to) everything needed to write one.
 
-How it works in the lab: in a game against the computer or one of your bots, the tools panel on the right has a **Your tools** section. Click *create*, paste your code, give the tool a name, press **Check** to try it on sample positions, then **Save**. The tool then works like the built-in ones: click its button to turn it on, click tiles if it needs input, click the button again to turn it off and go back to swapping.
+How it works in the game: in a game against the computer or one of your bots, the tools panel on the right (on a phone: the Tools button above the board) ends with a **My custom tool** card. Click or tap it to open the tool workshop, paste your code, give the tool a name, press **Check** to try it on sample positions, then **Save**. The tool then works like the built-in ones: click or tap its card to turn it on, select tiles if it needs input, click or tap the card again to turn it off and go back to swapping. The ✎ button on its card opens it in the workshop again.
 
-The rules of the game are in the rulebook at the end of this file. The most important fact for tools: you always play **Red** (1) in the lab, your opponent is **Blue** (2).
+The rules of the game are in the rulebook at the end of this file. The most important fact for tools: you always play **Red** (1) against the computer, your opponent is **Blue** (2).
 
 ## What a tool is
 
@@ -1195,7 +1242,7 @@ A tool shows something about the board. It is not meant to choose your move. The
 | `rowLock`, `colLock` | Arrays of N × N: 0 = free in that direction, 1 = Red's road, 2 = Blue's road. A tile is free (swappable) only when both are 0. A tile can be in a Red road one way and a Blue road the other way (a crossing). |
 | `roads` | Array of roads: `{owner, dir, tiles}`, `owner` 1 or 2, `dir` "row" or "col", `tiles` the tile numbers in order. A road that was made longer appears twice, as the old and the new road. |
 | `turn` | Who moves now: 1 = Red, 2 = Blue. Tools can only be used on your own turn, or after the game has ended. |
-| `me` | Your colour: always 1 (Red) in the lab. Your opponent is `3 - state.me`. |
+| `me` | Your colour: always 1 (Red) against the computer. Your opponent is `3 - state.me`. |
 | `streak` | `streak[1]`, `streak[2]`: the player's swaps in a row that claimed nothing (0 or 1; a second one loses). |
 | `mustClaim` | true when the player to move has used the setup swap, so a swap that claims nothing loses. |
 | `swaps` | How many swaps have been made. |
@@ -1268,11 +1315,11 @@ Highest steps measured in three games per board size (positions where Red is to 
 What this means for your own tool:
 
 - On 9 × 9, one `game.winningSwaps` call can take three quarters of the budget around the fourth to sixth swap. Calling it twice in one use (for both players, or for two of your swaps) can run out of steps there. If you need it more than once, filter the swaps yourself the way *Am I in danger?* does: `game.claimCount`, then the rows-and-columns test, then `game.sides` only on what is left.
-- Measure rather than guess: the workshop's **Check** shows the steps on sample positions from the opening to the late game, the tool log in the panel records the steps of every use, and `game.steps()` and `state.budget` let a tool keep an eye on its own budget.
+- Measure rather than guess: the workshop's **Check** shows the steps on sample positions from the opening to the late game, the tool log (Settings ⚙, Copy tool log) records the steps of every use, and `game.steps()` and `state.budget` let a tool keep an eye on its own budget.
 
 ## The built-in tools as code
 
-These are the exact code of the six built-in tools in the lab; the panel runs them through the same sandbox and step counter as your tools. Use them as examples, or load them in the workshop (the *Examples* links) and change them. After them comes one more example, *After my swap*, which is only in the workshop.
+These are the exact code of the six built-in tools in the game; the panel runs them through the same sandbox and step counter as your tools. Use them as examples, or load them in the workshop (the *Examples* links) and change them. After them comes one more example, *After my swap*, which is only in the workshop.
 
 ### Am I in danger?
 
@@ -1373,7 +1420,7 @@ In the state, `board[3]` is 5 (tile 3 = D1), `colLock[2]` is 1 (C1 is in Red's c
 
 Give the chatbot this whole file (it includes the rulebook) and describe what you want to see. For example:
 
-> Here is the tool kit for the board game 12321. Write a tool for the tools lab with no input: it lights up every free tile that is part of at least one swap that would claim 4 or more new tiles for me. Keep it under 10 KB and under the step limit for 9 × 9. Return only the code.
+> Here is the tool kit for the board game 12321. Write a tool for 12321 with no input: it lights up every free tile that is part of at least one swap that would claim 4 or more new tiles for me. Keep it under 10 KB and under the step limit for 9 × 9. Return only the code.
 
 If you ask for something that needs looking at the opponent's replies to each of your swaps, a good chatbot should tell you that it does not fit the step limit and suggest a version that does. Paste the answer into the workshop, press **Check**, and fix what the report shows, or paste the report back to the chatbot.
 
@@ -1381,7 +1428,7 @@ If you ask for something that needs looking at the opponent's replies to each of
 <script type="text/plain" id="bgt">
 # 12321 – Bot guide
 
-**Bot guide revision 3.** This file is for writing a computer opponent ("bot") for 12321 in JavaScript, by yourself or with an AI chatbot. The full analysis rulebook follows below the line at the end of this guide: the bot plays by exactly those rules.
+**Bot guide revision 4.** This file is for writing a computer opponent ("bot") for 12321 in JavaScript, by yourself or with an AI chatbot. The full analysis rulebook follows below the line at the end of this guide: the bot plays by exactly those rules.
 
 Contents: how a bot plays · limits · the state · the game helpers · steps and the budget · a worked example · the starter bot · two sample bots · common mistakes · testing · asking a chatbot.
 
@@ -1433,6 +1480,8 @@ They are built from the game's own rule code, so they give exactly the results t
 | `game.swaps(state)` | Every legal swap `[a, b]` (a < b) of two free tiles. |
 | `game.freeTiles(state)`, `game.isFree(state, i)` | The free tiles; whether tile i is free. |
 | `game.canClaim(state, a, b, player)` | true if the swap claims at least one tile (fast). |
+| `game.claimCount(state, a, b, player)` | How many new tiles the swap would claim (0 = none). The same fast search as `canClaim`, counting the tiles that are not yet the player's. |
+| `game.sides(state, a, b, player)` | true if the swap would connect two opposite sides for the player (copy, swap, claim, one win check). Cheaper than `game.play` when that is all you need. |
 | `game.claims(state, a, b, player)` | `{roads, newTiles}`: the roads the swap would create (road completion included) and how many new tiles. |
 | `game.play(state, a, b)` | The state after `state.turn` plays the swap, with the end checks of the real game (`result`). Throws if the swap is illegal or the game is over. |
 | `game.wins(state, player)` | true if the player's roads connect two opposite sides. |
@@ -1451,12 +1500,12 @@ They are built from the game's own rule code, so they give exactly the results t
 
 | Helper | 7 × 7 | 9 × 9 |
 | --- | --- | --- |
-| `game.canClaim` | about 50 | about 60 |
+| `game.canClaim`, `game.claimCount` | about 50–60 | about 55–75 |
 | `game.span`, `game.freeTiles` | about 100 | about 130–160 |
-| `game.claims` | about 700 | about 1,000 |
+| `game.claims`, `game.sides` | about 700 | about 1,000 |
 | `game.play` | about 1,200 | about 1,800 |
 | `game.swaps` | about 850 | about 2,600 |
-| `game.winningSwaps` | about 150,000 | about 800,000 |
+| `game.winningSwaps` | up to about 125,000 | up to about 750,000 |
 
 `game.winningSwaps` is by far the most expensive: it tries every pair of free tiles. Calling it for each of 100 candidate swaps on 9 × 9 would use about 80 million steps.
 
@@ -1757,12 +1806,7 @@ Spoiler looks further than the starter and still does not clearly win more: look
 Give it this whole file. A good first request: "Write a 12321 bot that follows this guide. Use the game helpers instead of your own rule code, and make sure every move stays well under the 100 million step budget on a 9 × 9 board; use game.steps() to check." Then paste the workshop's Check and Simulate results back to it, and ask it to improve one thing at a time.
 </script>
 <script>
-/* LAB: storage. Writes go to 12321lab.* keys; a few keys fall back to the real game's values when the lab has none yet. Saved bots are read-only. */
-const LABLS=(()=>{const P='12321.',L='12321lab.',FBK=new Set(['12321.scheme','12321.size','12321.lvl','12321.cb','12321.bots']),k2=k=>k.startsWith(P)?L+k.slice(P.length):k;
- return {getItem(k){const v=localStorage.getItem(k2(k));return v!==null?v:FBK.has(k)?localStorage.getItem(k):null},
-  setItem(k,v){if(k==='12321.bots')return;localStorage.setItem(k2(k),String(v))},
-  removeItem(k){if(k==='12321.bots')return;localStorage.removeItem(k2(k))}};})();
-/* ===== LAB: TOOLS (12321 tools lab only) =====
+/* ===== TOOLS (12321 tools lab only) =====
    A tool reads the board and lights up tiles (yellow digits). It never changes the game.
    One tool at a time. While a tool is on, tile clicks are its input, not swaps; clicking its button again turns it off.
    Input kinds: 0 = none (clicks do nothing), 1 = one tile (a new click replaces it, clicking it again deselects it),
@@ -1772,23 +1816,29 @@ const LABLS=(()=>{const P='12321.',L='12321lab.',FBK=new Set(['12321.scheme','12
 var TL={id:null,inp:[],out:new Set(),key:''},TLOG=[];
 const TL_ME=1,TL_OPP=2;
 const TOOLS=[
- {id:'danger',name:'Veszélyben vagyok?',inp:0,fill:true,
-  desc:'Megmutatja az összes mezőt, amelyet az ellenfél egy olyan cserével foglalna el, amely ezen a táblán megnyeri neki a játékot – két oldal összekötésével vagy az utolsó mező elfoglalásával. Ha semmi sem világít: most egyik cseréje sem nyer.',
+ {id:'danger',name:'Am I in danger?',inp:0,fill:true,
+  desc:'Shows every tile the opponent would claim with a swap that wins the game for them on this board, by connecting two sides or by claiming the last tile. Nothing lit: no swap wins for them right now.',
+  sd:'Lights up the tiles your opponent could claim with a winning swap.',
   code:'danger'},
- {id:'most',name:'A legtöbb mezőt foglaló cserém',inp:0,
-  desc:'Megmutatja annak a cserédnek a két mezőjét, amely a legtöbb új mezőt foglalja el. Ha semmi sem világít: egyik csere sem foglal mezőt.',
+ {id:'most',name:'My swap with the most tiles',inp:0,
+  desc:'Shows the two tiles of your swap that claims the most new tiles. Nothing lit: no swap claims a tile.',
+  sd:'Lights up the two tiles of your swap that claims the most new tiles.',
   code:'most'},
- {id:'connect',name:'Összeköthető',inp:1,any:true,
-  desc:'Kattints bármelyik mezőre. Megmutatja a legfeljebb 4 lépésnyire lévő mezőket (fel, le, balra vagy jobbra, kanyarodni szabad), amelyek száma pontosan annyival tér el tőle, ahány lépés, így 1-esével lépő utak összeköthetik a kettőt. Az ellenfél útjai és a rossz számú zárolt mezők elzárják az utat.',
+ {id:'connect',name:'Could be connected',inp:1,any:true,
+  desc:'Click any tile. Shows the tiles up to 4 steps away (up, down, left or right, turns allowed) whose number differs from it by exactly the number of steps, so roads stepping by 1 could connect the two. Opponent roads and locked tiles with the wrong number block the way.',
+  sd:'Lights up the tiles up to 4 steps away that a road stepping by 1 could connect with your tile.',
   code:'connect'},
- {id:'sim',name:'Csere szimulálása',inp:2,fill:true,
-  desc:'Kattints két szabad mezőre. Megmutatja, mely mezőket foglalná el neked ez a csere. Ha semmi sem világít: a csere nem foglal semmit.',
+ {id:'sim',name:'Simulate swap',inp:2,fill:true,
+  desc:'Click two free tiles. Shows the tiles that swap would claim for you. Nothing lit: the swap claims nothing.',
+  sd:'Lights up the tiles that a swap of the two tiles would claim for you.',
   code:'sim'},
- {id:'partner',name:'Párkereső',inp:1,
-  desc:'Kattints egy szabad mezőre. Megmutat minden szabad mezőt, amellyel felcserélve legalább egy mezőt foglalnál. Ha semmi sem világít: ezzel a mezővel egyik csere sem foglal semmit.',
+ {id:'partner',name:'Partner finder',inp:1,
+  desc:'Click a free tile. Shows every free tile that, swapped with it, would claim at least one tile for you. Nothing lit: no swap with this tile claims anything.',
+  sd:'Lights up the free tiles that, swapped with your tile, would claim something for you.',
   code:'partner'},
- {id:'live',name:'Élő útvégek',inp:0,
-  desc:'Megmutatja azoknak az utaknak a végmezőit (bármelyik játékosét), amelyek még nőhetnek: a vég utáni mező ugyanabban a vonalban szabad, és a táblán még van szabad mező a következő számmal. Az 1-esre vagy 5-ösre végződő út azon a végén nem nőhet tovább.',
+ {id:'live',name:'Live ends',inp:0,
+  desc:'Shows the end tiles of roads (either player) that can still grow: the square just past the end, in the same line, is free, and a free tile with the next number is still on the board. A road ending in 1 or 5 cannot grow past that end.',
+  sd:'Lights up the ends of roads (either player) that can still grow.',
   code:'live'}
 ];
 const tlFree=s=>{const f=[];for(let i=0;i<N*N;i++)if(!locked(s,i))f.push(i);return f};
@@ -2055,12 +2105,12 @@ const TLK='12321.tools',TLMAX=5,TLMAXB=10*1024;
 const tlBudget=n=>n<=7?5e5:n==8?7e5:1e6;
 const tlBytes=c=>BOTS.bytes(c);
 const tlWrap=code=>String(code)+'\n;function bot(__ts){if(__ts&&__ts.__meta)return (typeof tool==="object"&&tool)?{input:tool.input,tiles:tool.tiles,style:tool.style}:null;'
- +'if(typeof run!=="function")throw new Error("A kódban nincs run nevű függvény.");return run(__ts,__ts.input)}\n';
+ +'if(typeof run!=="function")throw new Error("The code has no function named run.");return run(__ts,__ts.input)}\n';
 let TLU=[];
-function tlLoadU(){try{const a=JSON.parse(LABLS.getItem(TLK)||'[]');TLU=Array.isArray(a)?a.filter(t=>t&&typeof t.id=='string'&&typeof t.code=='string'&&t.set).slice(0,TLMAX):[]}catch(e){TLU=[]}}
-function tlStoreU(){try{LABLS.setItem(TLK,JSON.stringify(TLU));return true}catch(e){return false}}
+function tlLoadU(){try{const a=JSON.parse(localStorage.getItem(TLK)||'[]');TLU=Array.isArray(a)?a.filter(t=>t&&typeof t.id=='string'&&typeof t.code=='string'&&t.set).slice(0,TLMAX):[]}catch(e){TLU=[]}}
+function tlStoreU(){try{localStorage.setItem(TLK,JSON.stringify(TLU));return true}catch(e){return false}}
 tlLoadU();
-const tlSetTxt=s=>(s.input==0?'Nincs bemenet':'Bemenet: '+s.input+' '+(s.tiles=='free'?'szabad ':'')+'mező')+' · '+(s.style=='fill'?'sárga kitöltés':'sárga számjegyek');
+const tlSetTxt=s=>(s.input==0?'No input':s.input==1?'Input: 1 '+(s.tiles=='free'?'free ':'')+'tile':'Input: 2 '+(s.tiles=='free'?'free ':'')+'tiles')+' · '+(s.style=='fill'?'yellow fill':'yellow digits');
 function tlTool(id){
  if(!id||TMODE=='none'||(TMODE=='one'&&TCHOSEN&&id!==TCHOSEN))return null; /* only the tools the game mode allows */
  if(id.startsWith('u:')){const u=TLU.find(t=>'u:'+t.id==id);if(!u)return null;return {id,name:u.name,desc:tlSetTxt(u.set),inp:u.set.input,any:u.set.tiles=='any',fill:u.set.style=='fill',code:u.code,custom:true}}
@@ -2071,23 +2121,23 @@ function tlTool(id){
 function tlValidate(v,n){
  let shown;try{shown=JSON.stringify(v);if(shown===undefined)shown=String(v)}catch(e){shown=String(v)}
  if(shown.length>60)shown=shown.slice(0,57)+'...';
- if(!Array.isArray(v))return {err:'Az eszköz ezt adta vissza: '+shown+', mezőlista helyett.'};
+ if(!Array.isArray(v))return {err:'The tool returned '+shown+' instead of a list of tiles.'};
  const seen=new Set();
  for(const i of v){
-  if(!Number.isInteger(i)||i<0||i>=n*n)return {err:'Az eszköz ezt adta vissza: '+shown+'. A mezők 0 és '+(n*n-1)+' közötti egész számok.'};
-  if(seen.has(i))return {err:'Az eszköz ezt adta vissza: '+shown+'. Ez a mező kétszer szerepel: '+tn(i,n)+'.'};
+  if(!Number.isInteger(i)||i<0||i>=n*n)return {err:'The tool returned '+shown+': tiles are whole numbers from 0 to '+(n*n-1)+'.'};
+  if(seen.has(i))return {err:'The tool returned '+shown+': tile '+tn(i,n)+' is listed twice.'};
   seen.add(i);
  }
  return {tiles:v.slice()};
 }
 function tlErrMsg(r){
- const ln=r.line?' ('+r.line+'. sor)':'';
- if(r.kind=='budget')return 'Elhasználta a teljes lépéskeretét.';
- if(r.kind=='load')return 'A kód nem tölthető be: '+r.message+ln;
- if(r.kind=='error')return 'Hiba: '+r.message+ln;
- if(r.kind=='nobot')return 'A kód nem olvasható végig (nyitva maradt egy megjegyzés vagy egy zárójel?).';
- if(r.kind=='sandbox')return 'Az eszközök nem futtathatók ebben a böngészőben: '+r.message;
- return r.message||'Az eszköz nem futtatható.';
+ const ln=r.line?' (line '+r.line+')':'';
+ if(r.kind=='budget')return 'It used its whole step budget.';
+ if(r.kind=='load')return 'The code could not be loaded: '+r.message+ln;
+ if(r.kind=='error')return 'Error: '+r.message+ln;
+ if(r.kind=='nobot')return 'The code could not be read to the end (is a comment or a bracket left open?).';
+ if(r.kind=='sandbox')return 'Tools cannot run in this browser: '+r.message;
+ return r.message||'The tool could not be run.';
 }
 async function tlExec(code,state){
  const h=BOTS.open(tlWrap(code),{seed:1,budget:state.budget,internal:true});
@@ -2106,11 +2156,11 @@ async function tlMeta(code,base){
   const r=await h.call(st);
   if(!r.ok)return {err:tlErrMsg(r)};
   const m=r.value;
-  if(!m)return {err:'A kódban nincs tool nevű beállításobjektum, például: const tool = { input: 0, tiles: "any", style: "digits" };'};
+  if(!m)return {err:'The code has no settings object named tool, like: const tool = { input: 0, tiles: "any", style: "digits" };'};
   const input=m.input,tiles=m.tiles===undefined?'any':m.tiles,style=m.style===undefined?'digits':m.style;
-  if(input!==0&&input!==1&&input!==2)return {err:'A tool.input értéke 0, 1 vagy 2 lehet (a kattintandó mezők száma).'};
-  if(tiles!=='any'&&tiles!=='free')return {err:'A tool.tiles értéke "any" vagy "free" lehet.'};
-  if(style!=='digits'&&style!=='fill')return {err:'A tool.style értéke "digits" vagy "fill" lehet.'};
+  if(input!==0&&input!==1&&input!==2)return {err:'tool.input must be 0, 1 or 2 (the number of tiles to click).'};
+  if(tiles!=='any'&&tiles!=='free')return {err:'tool.tiles must be "any" or "free".'};
+  if(style!=='digits'&&style!=='fill')return {err:'tool.style must be "digits" or "fill".'};
   return {set:{input,tiles,style}};
  }finally{h.close()}
 }
@@ -2162,100 +2212,206 @@ function tlCheck(){
  if(!p.dataset.ok){tlBuild();p.dataset.ok=1} /* marked as built only after it worked */
  p.hidden=!(mode>0&&!net&&TMODE!='none');
  if(TL.id&&(TL.key!==tlKey()||p.hidden))tlOff();
+ tcCheck();
 }
+/* the tool list in the side panel: the same cards as on narrow screens, without ✕, arrows and counter */
 function tlBuild(){
- const btn=t=>`<button class="tlb" data-t="${t.id}" aria-pressed="false"><b>${esc(t.name)}</b><span>${esc(t.desc)}</span></button>`;
  let h='';
- if(TMODE=='one'){
-  /* one tool: while choosing, every tool is listed (no create / edit links); afterwards only the chosen one */
-  const all=TOOLS.map(t=>({id:t.id,name:t.name,desc:t.desc})).concat(TLU.map(u=>({id:'u:'+u.id,name:u.name,desc:tlSetTxt(u.set)})));
-  if(!TCHOSEN)h='<p class="tlc">Válaszd ki azt az egy eszközt, amelyet ebben a játékban használsz.</p>'+all.map(btn).join('');
-  else h=all.filter(t=>t.id==TCHOSEN).map(btn).join('');
- }else{
-  h=TOOLS.map(btn).join('');
-  h+='<div class="tld">Saját eszközök</div>';
-  for(const u of TLU)h+='<div class="tlu">'+btn({id:'u:'+u.id,name:u.name,desc:tlSetTxt(u.set)})+'<a href="#" class="tle" data-e="'+esc(u.id)+'">szerkesztés</a></div>';
-  if(TLU.length<TLMAX)h+='<div class="tlu tln"><span>Saját eszköz</span><a href="#" class="tle" data-e="">létrehozás</a></div>';
- }
+ if(TMODE=='one')h=(TCHOSEN?'':'<p class="tlc">Choose the one tool you will use in this game.</p>')+tcList().map(tkHtml).join('');
+ else h=TOOLS.map(t=>tkHtml(t.id)).join('')+'<div class="tld">Your tools</div>'+TLU.map(u=>tkHtml('u:'+u.id)).join('')+(TLU.length<TLMAX?tkHtml('+'):'');
  $('tll').innerHTML=h;tlPanel();
  $('tll').onclick=e=>{
-  const a=e.target.closest('a.tle');if(a){e.preventDefault();twOpen(a.dataset.e);return}
-  const b=e.target.closest('button.tlb');if(!b)return;
-  if(TMODE=='one'&&!TCHOSEN)tmChoose(b.dataset.t);else tlToggle(b.dataset.t);
+  const k=e.target.closest('.tk');if(!k)return;const id=k.dataset.t;
+  if(e.target.closest('.tke')){twOpen(id.slice(2));return}
+  if(e.target.closest('.tkt'))tkAct(id);
  };
- $('tlg').onclick=e=>{e.preventDefault();dlFile('12321-tool-log-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.txt',tlLogText(),'text/plain')};
 }
-function tlPanel(){document.querySelectorAll('#tll .tlb').forEach(b=>{const id=b.dataset.t;b.setAttribute('aria-pressed',id==TL.id?'true':'false');
- b.classList.toggle('trun',id==TL.id&&TL.run);b.classList.toggle('terr',!!TL.bad[id]);if(TL.bad[id])b.title=TL.bad[id];else b.removeAttribute('title')})}
+function tlPanel(){document.querySelectorAll('#tll .tk').forEach(k=>tkFill(k,k.dataset.t));tcDraw()}
 function tlLogText(){
- const L=['12321 tools lab – tool log','One line per tool use: time, tool, board size, swaps made so far, input tiles -> lit tiles, steps used of the budget, milliseconds (and the problem, if any).',''];
+ const L=['12321 – tool log','One line per tool use: time, tool, board size, swaps made so far, input tiles -> lit tiles, steps used of the budget, milliseconds (and the problem, if any).',''];
  for(const e of TLOG)L.push(`${e.at}  ${e.tool}  ${e.n}x${e.n}  swap ${e.swaps}${e.over?' (game over)':''}  [${e.inp.join(' ')}] -> [${e.out.join(' ')}]  ${e.steps} of ${e.budget} steps  ${e.ms} ms${e.err?'  PROBLEM: '+e.err:''}`);
  if(!TLOG.length)L.push('(no tool used yet)');
  return L.join('\n')+'\n';
 }
-/* ===== LAB: TOOL WORKSHOP ===== */
+/* ===== TOOLS ON NARROW SCREENS =====
+   When the side panel would cover the game (phones, narrow windows), the tools are a card over the controls above the board, so the board never moves.
+   The Tools button (next to undo / redo) opens it. Tap the text: on / off (while choosing in one-tool mode: choose). Swipe the text left / right or use
+   the arrows: next / previous tool (turns the current one off). Swipe up or ✕: close (turns the tool off). A game that ends closes the card. */
+var TC={open:false,i:0,wasOver:false,pid:null,sx:0,sy:0,h:198,ww:0};
+const tcCho=()=>$('gm').classList.contains('choose');
+const tcNeed=x=>x.inp==1?(x.any?'Select a tile':'Select a free tile'):x.inp==2?(x.any?'Select two tiles':'Select two free tiles'):'';
+/* ---- a tool card, the same on every screen: name, short description, and a help line ---- */
+const tkSay=(tap,click)=>matchMedia('(pointer:coarse)').matches?tap:click; /* touch screens: tap, mouse: click */
+const tkHtml=id=>'<div class="tk" data-t="'+esc(id)+'"><button type="button" class="tkt" aria-pressed="false"><b class="tkn"></b><span class="tks"></span><i class="tky"></i></button>'
+ +(String(id).startsWith('u:')?'<div class="tkr"><button type="button" class="n tke" aria-label="Edit this tool" title="Edit this tool">✎</button></div>':'')+'</div>';
+function tkFill(card,id){
+ const x=(id&&tcInfo(id))||{name:'',sd:'',inp:0},cho=tcCho(),on=!!id&&TL.id===id;
+ let help='',bad=false;
+ if(cho)help=x.create?'':tkSay('Tap to choose this tool','Click to choose this tool');
+ else if(x.create)help=tkSay('Tap to open the tool workshop','Click to open the tool workshop');
+ else if(on){if(TL.bad[id]){help=TL.bad[id];bad=true}else if(TL.inp.length<x.inp)help=tcNeed(x)}
+ else help=tkSay('Tap to turn on','Click to turn on');
+ const n=card.querySelector('.tkn');n.textContent=x.name;n.classList.toggle('terr',!!(id&&TL.bad[id]));
+ card.querySelector('.tks').textContent=x.sd;
+ const y=card.querySelector('.tky');y.textContent=help;y.classList.toggle('bad',bad);
+ card.classList.toggle('on',on);card.classList.toggle('cho',cho);card.classList.toggle('trun',on&&!!TL.run);
+ card.querySelector('.tkt').setAttribute('aria-pressed',on?'true':'false');
+ const e=card.querySelector('.tke');if(e)e.hidden=!(x.custom&&TMODE=='all'&&!cho);
+}
+/* tapping or clicking a card's text */
+function tkAct(id){
+ if(!id)return;
+ if(tcCho()){if(id!='+')tmChoose(id);return}
+ if(id=='+'){twOpen('');return}
+ tlToggle(id);
+}
+function tcList(){
+ const all=TOOLS.map(t=>t.id).concat(TLU.map(u=>'u:'+u.id));
+ if(TMODE=='one')return TCHOSEN?all.filter(id=>id==TCHOSEN):all;
+ return TLU.length<TLMAX?all.concat('+'):all;
+}
+function tcInfo(id){
+ if(id=='+')return {name:'My custom tool',sd:'Make your own tool in the tool workshop.',inp:0,create:true};
+ if(String(id).startsWith('u:')){const u=TLU.find(t=>'u:'+t.id==id);return u?{name:u.name,sd:tlSetTxt(u.set),inp:u.set.input,any:u.set.tiles=='any',custom:u.id}:null}
+ const t=TOOLS.find(t=>t.id==id);return t?{name:t.name,sd:t.sd,inp:t.inp,any:!!t.any}:null;
+}
+/* narrow: the side panel (280 px) does not fit beside the board */
+function tcNarrow(){
+ const w=$('wrap'),ww=w&&w.offsetWidth?w.offsetWidth:0;if(ww)TC.ww=ww;
+ const bw=ww||TC.ww||Math.min(611,innerWidth-34);
+ return innerWidth<bw+2*288;
+}
+function tcCheck(){
+ tcInit();
+ if(over&&!TC.wasOver&&TC.open){TC.open=false;if(TL.id)tlOff()}
+ TC.wasOver=!!over;
+ tcLayout();requestAnimationFrame(tcLayout); /* again once this drawing is on the screen */
+}
+function tcLayout(){
+ const c=$('tcd');if(!c)return;
+ const gm=$('gm'),narrow=tcNarrow();
+ document.body.classList.toggle('tlm',narrow);
+ const avail=!gm.hidden&&mode>0&&!net&&TMODE!='none',cho=tcCho();
+ $('tcb').hidden=!(avail&&narrow&&!cho);
+ const show=avail&&narrow&&(TC.open||cho);
+ if(!show){if(!c.hidden){c.hidden=true}if(TC.open&&!(avail&&narrow)){TC.open=false;if(TL.id){tlOff();render()}}return}
+ const tb=$('tb').getBoundingClientRect();
+ if(!cho){const w=$('wrap').getBoundingClientRect();if(w.height)TC.h=Math.max(150,Math.round(w.top-tb.top-10))}
+ c.style.top=Math.round(tb.top+scrollY)+'px';c.style.left=Math.round(tb.left+scrollX)+'px';c.style.width=Math.round(tb.width)+'px';c.style.height=TC.h+'px';
+ c.hidden=false;
+ if(cho){const t=$('tch');t.style.marginTop='0px';const y=t.getBoundingClientRect().top;t.style.marginTop=Math.max(0,Math.round(tb.top+TC.h+16-y))+'px'}
+ tcDraw();
+}
+function tcDraw(){
+ const c=$('tcd');if(!c||c.hidden)return;
+ const L=tcList();if(TC.i>=L.length)TC.i=0;
+ tkFill(c,L[TC.i]);
+ $('tcc').textContent=(L.length?TC.i+1:0)+' / '+L.length;
+ const many=L.length>1;$('tcp').hidden=$('tcq').hidden=!many;c.querySelector('.tcv').classList.toggle('one',!many);
+}
+function tcGo(d){
+ const L=tcList();if(L.length<2)return;
+ if(TL.id){tlOff();render()}
+ TC.i=(TC.i+d+L.length)%L.length;tcDraw();
+}
+function tcTap(){tkAct(tcList()[TC.i]);tcDraw()}
+function tcOpen(){
+ TC.open=true;
+ const L=tcList(),k=TL.id?L.indexOf(TL.id):-1;if(k>=0)TC.i=k;
+ tcLayout();
+}
+function tcClose(){
+ if(tcCho()){$('mb').click();return}
+ TC.open=false;if(TL.id){tlOff();render()}
+ tcLayout();
+}
+function tcInit(){
+ const t=$('tct');if(!t||t.dataset.ok)return;t.dataset.ok=1;
+ t.addEventListener('pointerdown',e=>{TC.pid=e.pointerId;TC.sx=e.clientX;TC.sy=e.clientY});
+ t.addEventListener('pointerup',e=>{
+  if(TC.pid!==e.pointerId)return;TC.pid=null;
+  const dx=e.clientX-TC.sx,dy=e.clientY-TC.sy,ax=Math.abs(dx),ay=Math.abs(dy);
+  if(ax>=30&&ax>ay)tcGo(dx<0?1:-1);
+  else if(dy<=-30&&ay>ax){if(!tcCho())tcClose()}
+  else if(ax<=10&&ay<=10&&e.button<=0)tcTap(); /* a tap; a short drag does nothing */
+ });
+ t.addEventListener('pointercancel',()=>{TC.pid=null});
+ t.onclick=e=>{if(e.detail===0)tcTap()}; /* the keyboard (Enter, Space); pointer taps are handled on pointerup */
+ /* the card's buttons act on pointerup (a tap right after a swipe may get no click event on some phones); a click still works for the keyboard */
+ const press=(el,fn)=>{let st=null,last=0;
+  el.addEventListener('pointerdown',e=>{st={x:e.clientX,y:e.clientY,id:e.pointerId}});
+  el.addEventListener('pointerup',e=>{if(!st||st.id!==e.pointerId)return;const ok=Math.abs(e.clientX-st.x)<=12&&Math.abs(e.clientY-st.y)<=12&&e.button<=0;st=null;if(ok){last=Date.now();fn()}});
+  el.addEventListener('pointercancel',()=>{st=null});
+  el.addEventListener('click',e=>{if(Date.now()-last<700)return;fn()});
+ };
+ press($('tcp'),()=>tcGo(-1));press($('tcq'),()=>tcGo(1));
+ press($('tcx'),tcClose);press($('tcb'),tcOpen);
+ press($('tce'),()=>{const x=tcInfo(tcList()[TC.i]);if(x&&x.custom)twOpen(x.custom)});
+ addEventListener('resize',tcLayout);
+}
+/* ===== TOOL WORKSHOP ===== */
 let TW=null;
 function twOpen(id){
  const u=id?TLU.find(t=>t.id==id):null;
  if(TL.id)tlOff(),render();
- TW={id:u?u.id:'',c0:u?u.code:TL_CODE.starter,n0:u?u.name:'Saját eszköz',busy:false,chk:null};
+ TW={id:u?u.id:'',c0:u?u.code:TL_CODE.starter,n0:u?u.name:'My custom tool',busy:false,chk:null};
  twDraw();$('two').hidden=false;$('two').scrollTop=0;$('twx').focus();
 }
 function twDraw(keep){
  const code=keep?$('twc').value:TW.c0,nm=keep?$('twn').value:TW.n0;
- let h='<h2>'+(TW.id?'Eszközöd szerkesztése':'Eszköz létrehozása')+'</h2>';
- h+='<h3>Név</h3><div class="pfr"><input type="text" id="twn" maxlength="30" value="'+esc(nm)+'" aria-label="Eszköz neve" autocomplete="off"></div>';
- h+='<h3>Kód</h3><p class="pfx">A kódodnak meg kell adnia egy <b>tool</b> beállításobjektumot és egy <b>run(state, input)</b> függvényt, amely visszaadja a kivilágítandó mezőket, például <b>[12, 13, 20]</b>. Te a Piros vagy.</p>'
-  +'<ul class="pfx bwl"><li><b>Beállítások:</b> <b>input</b> 0, 1 vagy 2 (hány mezőre kattintasz), <b>tiles</b> "any" vagy "free" (bármelyik mezőre vagy csak szabad mezőre lehet kattintani), <b>style</b> "digits" (sárga számjegyek) vagy "fill" (sárga négyzet).</li>'
-  +'<li><b>Kódméret:</b> legfeljebb 10 KB.</li>'
-  +'<li><b>Gondolkodás:</b> használatonként legfeljebb 0,5 millió lépés 7×7-en, 0,7 millió 8×8-on és 1 millió 9×9-en, minden eszközön ugyanannyi.</li>'
-  +'<li><b>Nincs memória:</b> minden használat tiszta lappal indul.</li>'
-  +'<li><b>Ha valami nem sikerül</b> (hiba, rossz mezőlista vagy elfogy a lépéskeret), semmi sem világít, és az eszköz gombja piros jelet kap.</li></ul>'
-  +'<p class="pfx">Az <b>Eszközkészlet letöltése</b> letölti az eszközútmutatót, a beépített eszközök kódját és a szabálykönyvet (angolul), hogy elolvasd vagy odaadd egy MI-csevegőbotnak.</p>';
- h+='<textarea id="twc" rows="16" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Eszköz kódja">'+esc(code)+'</textarea>';
- h+='<div class="bwi"><span id="twk"></span><span>Példák: '+TOOLS.map(t=>'<a href="#" class="twe" data-x="'+t.code+'">'+esc(t.name)+'</a>').join(' · ')+' · <a href="#" class="twe" data-x="peek">A cserém után</a></span></div>';
- h+='<div class="pfr2"><button class="n bwg" id="tws">Mentés</button><button class="n" id="twt">Ellenőrzés</button><button class="n" id="twg">Eszközkészlet letöltése</button>'+(TW.id?'<button class="n" id="twd">Törlés</button>':'')+'</div>';
+ let h='<h2>'+(TW.id?'Edit your tool':'Create a tool')+'</h2>';
+ h+='<h3>Name</h3><div class="pfr"><input type="text" id="twn" maxlength="30" value="'+esc(nm)+'" aria-label="Tool name" autocomplete="off"></div>';
+ h+='<h3>Code</h3><p class="pfx">Your code must define a settings object <b>tool</b> and a function <b>run(state, input)</b> that returns the tiles to light up, for example <b>[12, 13, 20]</b>. You play Red.</p>'
+  +'<ul class="pfx bwl"><li><b>Settings:</b> <b>input</b> 0, 1 or 2 (how many tiles you click), <b>tiles</b> "any" or "free" (which tiles can be clicked), <b>style</b> "digits" (yellow digits) or "fill" (yellow square).</li>'
+  +'<li><b>Code size:</b> at most 10 KB.</li>'
+  +'<li><b>Thinking:</b> at most 0.5 million steps per use on 7×7, 0.7 million on 8×8 and 1 million on 9×9, the same on every device.</li>'
+  +'<li><b>No memory:</b> every use starts fresh.</li>'
+  +'<li><b>If something goes wrong</b> (an error, a wrong tile list, or the steps run out), nothing lights up and the tool’s button gets a red mark.</li></ul>'
+  +'<p class="pfx"><b>Download tool kit</b> gives you the tool guide, the code of the built-in tools and the rulebook, to read or to give to an AI chatbot.</p>';
+ h+='<textarea id="twc" rows="16" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Tool code">'+esc(code)+'</textarea>';
+ h+='<div class="bwi"><span id="twk"></span><span>Examples: '+TOOLS.map(t=>'<a href="#" class="twe" data-x="'+t.code+'">'+esc(t.name)+'</a>').join(' · ')+' · <a href="#" class="twe" data-x="peek">After my swap</a></span></div>';
+ h+='<div class="pfr2"><button class="n bwg" id="tws">Save</button><button class="n" id="twt">Check</button><button class="n" id="twg">Download tool kit</button>'+(TW.id?'<button class="n" id="twd">Delete</button>':'')+'</div>';
  h+='<p class="pfm" id="twmsg"></p><div id="twrep"></div>';
- h+='<p class="pfx">A <b>Mentés</b>hez elég, ha a kód betölthető, a beállításai érvényesek, és van run függvénye. Az <b>Ellenőrzés</b> 12 mintaálláson futtatja az eszközt (7×7, 8×8 és 9×9, a nyitástól a késői játékig) mintabemenettel, és jelenti a problémákat, a kivilágított mezőket és a felhasznált lépéseket.</p>';
+ h+='<p class="pfx"><b>Save</b> only needs code that loads, with valid settings and a run function. <b>Check</b> runs the tool on 12 sample positions (7×7, 8×8 and 9×9, from the opening to the late game) with sample input, and reports problems, the tiles lit and the steps used.</p>';
  $('twb').innerHTML=h;twCount();
 }
-function twCount(){const c=$('twc');if(!c)return;const b=tlBytes(c.value),k=$('twk');k.textContent=(b/1024).toFixed(1).replace('.',',')+' KB / 10 KB';k.className=b>TLMAXB?'over':''}
+function twCount(){const c=$('twc');if(!c)return;const b=tlBytes(c.value),k=$('twk');k.textContent=(b/1024).toFixed(1)+' KB of 10 KB';k.className=b>TLMAXB?'over':''}
 function twSay(t,cls){const m=$('twmsg');if(m){m.textContent=t||'';m.className='pfm'+(cls?' '+cls:'')}}
 function twDirty(){return TW&&$('twc')&&($('twc').value!==TW.c0||$('twn').value!==TW.n0)}
 function twClose(force){
  if(!TW)return;
- if(!force&&twDirty()){ask(TW.id?'Bezárod mentés nélkül? A módosításaid elvesznek.':'Bezárod mentés nélkül? Ez az eszköz nem marad meg.','Bezárás',()=>twClose(true),'Maradok');return}
+ if(!force&&twDirty()){ask(TW.id?'Close without saving? Your changes will be lost.':'Close without saving? This tool will not be kept.','Close',()=>twClose(true),'Stay');return}
  if(TW.chk)TW.chk.stop=true;
  TW=null;$('two').hidden=true;
 }
 function twBase(){return BOTS.state(cur,turn,1,streak,[],tlBudget(N))}
 /* the checks Save needs: size, loads, settings, a run function */
 async function twVerify(code){
- if(!String(code).trim())return {err:'Nincs kód.'};
- const b=tlBytes(code);if(b>TLMAXB)return {err:'A kód '+(b/1024).toFixed(1).replace('.',',')+' KB, a korlát 10 KB.'};
+ if(!String(code).trim())return {err:'There is no code.'};
+ const b=tlBytes(code);if(b>TLMAXB)return {err:'The code is '+(b/1024).toFixed(1)+' KB; the limit is 10 KB.'};
  const m=await tlMeta(code,twBase());if(m.err)return m;
  return m;
 }
 async function twSave(){
  if(TW.busy)return;
- const code=$('twc').value,name=$('twn').value.trim().replace(/\s+/g,' ')||'Saját eszköz';
- if(!TW.id&&TLU.length>=TLMAX){twSay('Már 5 eszközöd van. Törölj egyet, hogy legyen hely.','bad');return}
- TW.busy=true;twSay('A kód betöltésének ellenőrzése…');
+ const code=$('twc').value,name=$('twn').value.trim().replace(/\s+/g,' ')||'My custom tool';
+ if(!TW.id&&TLU.length>=TLMAX){twSay('You already have 5 tools. Delete one to make room.','bad');return}
+ TW.busy=true;twSay('Checking that the code loads…');
  const v=await twVerify(code);
  if(!TW)return;TW.busy=false;
- if(v.err){twSay('Nincs mentve. '+v.err,'bad');return}
+ if(v.err){twSay('Not saved. '+v.err,'bad');return}
  const rec={id:TW.id||rnd(10,PIDAL),name,code,set:v.set,t:Date.now()},old=TLU.slice();
  const i=TLU.findIndex(t=>t.id===rec.id);if(i>=0)TLU[i]=rec;else TLU.push(rec);
- if(!tlStoreU()){TLU=old;twSay('Nincs mentve: ez a böngésző nem engedi, hogy a labor adatot tároljon (privát mód, vagy megtelt a tárhely).','bad');return}
+ if(!tlStoreU()){TLU=old;twSay('Not saved: this browser does not allow the game to store data (private mode or storage is full).','bad');return}
  delete TL.bad['u:'+rec.id];
  const isNew=!TW.id;TW.id=rec.id;TW.c0=code;TW.n0=name;
- twDraw(true);tlBuild();twSay(isNew?'Mentve. Zárd be a műhelyt: az eszközpanelen a „Saját eszközök” között találod.':'Mentve.','ok');
+ twDraw(true);tlBuild();twSay(isNew?(document.body.classList.contains('tlm')?'Saved. Close the workshop to find it in the tools card.':'Saved. Close the workshop to find it under “Your tools” in the tools panel.'):'Saved.','ok');
 }
 function twDelete(){
  if(!TW||!TW.id)return;
- ask('Törlöd ezt az eszközt? Ez nem vonható vissza.','Törlés',()=>{
+ ask('Delete this tool? This cannot be undone.','Delete',()=>{
   TLU=TLU.filter(t=>t.id!==TW.id);tlStoreU();delete TL.bad['u:'+TW.id];TW=null;$('two').hidden=true;tlBuild();
- },'Megtartom');
+ },'Keep');
 }
 /* sample positions for Check: 4 per board size, from the opening to the late game; plain states, made with the board size switched for a moment */
 function twSamples(){
@@ -2287,13 +2443,13 @@ async function twCheck(){
  const v=await twVerify(code);
  if(!TW)return;
  if(v.err){rep.innerHTML='';twSay(v.err,'bad');return}
- const C={stop:false};TW.chk=C;$('twt').textContent='Leállítás';twSay('Mintaállások előkészítése…');
+ const C={stop:false};TW.chk=C;$('twt').textContent='Stop';twSay('Preparing sample positions…');
  await new Promise(r=>setTimeout(r,30));
  const S=twSamples(),rows=[],maxS={7:0,8:0,9:0};let probs=0;
  for(let k=0;k<S.length&&!C.stop;k++){
   const x=S[k],pool=v.set.tiles=='free'?x.free:x.all,inp=[];
   while(inp.length<v.set.input&&pool.length>inp.length){const t=x.pick(pool);if(!inp.includes(t))inp.push(t)}
-  twSay((k+1)+'. minta futtatása ('+S.length+' közül)…');
+  twSay('Running sample '+(k+1)+' of '+S.length+'…');
   const st=Object.assign({},x.st,{input:inp});
   const r=await tlExec(code,st);
   if(!TW||TW.chk!==C)return;
@@ -2301,15 +2457,15 @@ async function twCheck(){
   maxS[x.n]=Math.max(maxS[x.n],r.steps||0);
   rows.push({x,inp,r});
  }
- TW.chk=null;$('twt').textContent='Ellenőrzés';
- if(C.stop){twSay('Ellenőrzés leállítva.');return}
- const fs=n=>n>=1e6?(n/1e6).toFixed(2).replace('.',',')+' M':n>=1e3?Math.round(n/1e3)+' k':String(n);
- let h='<table class="bwt3"><tr><th>Tábla</th><th>Cserék eddig</th><th>Bemenet</th><th>Eredmény</th><th>Lépések</th></tr>';
- for(const {x,inp,r} of rows)h+='<tr><td>'+x.n+'×'+x.n+'</td><td>'+x.swaps+'</td><td>'+(inp.length?inp.map(i=>tn(i,x.n)).join(' '):'–')+'</td><td>'+(r.err?'<span class="bwsl">'+esc(r.err)+'</span>':r.tiles.length+' mező világít')+'</td><td>'+fs(r.steps||0)+' / '+fs(tlBudget(x.n))+'</td></tr>';
+ TW.chk=null;$('twt').textContent='Check';
+ if(C.stop){twSay('Check stopped.');return}
+ const fs=n=>n>=1e6?(n/1e6).toFixed(2)+' M':n>=1e3?Math.round(n/1e3)+' k':String(n);
+ let h='<table class="bwt3"><tr><th>Board</th><th>Swaps made</th><th>Input</th><th>Result</th><th>Steps</th></tr>';
+ for(const {x,inp,r} of rows)h+='<tr><td>'+x.n+'×'+x.n+'</td><td>'+x.swaps+'</td><td>'+(inp.length?inp.map(i=>tn(i,x.n)).join(' '):'–')+'</td><td>'+(r.err?'<span class="bwsl">'+esc(r.err)+'</span>':r.tiles.length+(r.tiles.length==1?' tile lit':' tiles lit'))+'</td><td>'+fs(r.steps||0)+' of '+fs(tlBudget(x.n))+'</td></tr>';
  h+='</table>';
- h+='<p class="pfx">Legtöbb lépés: 7×7 '+fs(maxS[7])+' / 0,5 M, 8×8 '+fs(maxS[8])+' / 0,7 M, 9×9 '+fs(maxS[9])+' / 1 M.</p>';
+ h+='<p class="pfx">Most steps: 7×7 '+fs(maxS[7])+' of 0.5 M, 8×8 '+fs(maxS[8])+' of 0.7 M, 9×9 '+fs(maxS[9])+' of 1 M.</p>';
  rep.innerHTML=h;
- twSay(probs?probs+' mintánál volt probléma.':'A mintákban nem volt probléma.',probs?'bad':'ok');
+ twSay(probs?probs+(probs==1?' sample had a problem.':' samples had a problem.'):'No problems found in the samples.',probs?'bad':'ok');
 }
 function twKit(){
  let t=($('tkt').textContent||'').trim();
@@ -2326,30 +2482,31 @@ document.addEventListener('click',e=>{
  if(t.id=='twg'){dlFile('12321-tool-kit.md',twKit(),'text/markdown');return}
  const x=t.closest&&t.closest('a.twe');
  if(x){e.preventDefault();const c=TL_CODE[x.dataset.x];if(!c)return;
-  const go=()=>{$('twc').value=c;twCount();twSay('Példa betöltve: '+x.textContent+'. Módosítsd, adj neki nevet, és mentsd el sajátként.')};
-  if($('twc').value!==TW.c0&&$('twc').value.trim())ask('Lecseréled a kódodat erre a példára?','Csere',go,'Megtartom a sajátomat');else go()}
+  const go=()=>{$('twc').value=c;twCount();twSay('Example loaded: '+x.textContent+'. Change it, give it a name and save it as your own.')};
+  if($('twc').value!==TW.c0&&$('twc').value.trim())ask('Replace your code with this example?','Replace',go,'Keep mine');else go()}
 });
 document.addEventListener('input',e=>{if(TW&&e.target.id=='twc')twCount()});
 addEventListener('keydown',e=>{if(e.key=='Escape'&&TW&&$('cfo').hidden&&!$('two').hidden)twClose()});
-/* ===== LAB: GAME MODES AND STARS =====
+/* ===== GAME MODES AND STARS =====
    Against the computer there are three modes: all tools, one tool (chosen in the tools panel before the board is created), no tools.
    A win without undo against a built-in opponent (Archie to Fern) unlocks the next opponent and earns stars: all tools ★, one tool ★★,
    no tools ★★★; the best is kept. A win with undo reveals the opponent's strategy, as before. The hint is gone in the lab. */
 var TMODE='all',TCHOSEN=null,STARRES=null;
 const TMK='12321.tmode';
-function tmLoad(){try{const o=JSON.parse(LABLS.getItem(TMK)||'null');if(o&&['none','one','all'].includes(o.m)){TMODE=o.m;TCHOSEN=o.t||null}}catch(e){}}
-function tmSave(){try{LABLS.setItem(TMK,JSON.stringify({m:TMODE,t:TCHOSEN}))}catch(e){}}
+function tmLoad(){try{const o=JSON.parse(localStorage.getItem(TMK)||'null');if(o&&['none','one','all'].includes(o.m)){TMODE=o.m;TCHOSEN=o.t||null}}catch(e){}}
+function tmSave(){try{localStorage.setItem(TMK,JSON.stringify({m:TMODE,t:TCHOSEN}))}catch(e){}}
 tmLoad();
 const tmTxt=()=>TMODE=='one'?'one:'+(TCHOSEN||'?'):TMODE;
 const tmStars=()=>TMODE=='none'?3:TMODE=='one'?2:1;
 const pfStars=k=>(PF&&PF.w&&PF.w[k]&&+PF.w[k].st)||0;
 const starsTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
-const starsHtml=n=>'<span class="str" aria-label="'+n+' csillag a 3-ból">'+starsTxt(n)+'</span>';
+const starsHtml=n=>'<span class="str" aria-label="'+n+' of 3 stars">'+starsTxt(n)+'</span>';
 /* the Start buttons show stars only for the built-in opponents */
 function tmStarsVis(){const p=$('p1');if(p)p.classList.toggle('nost',!(lvl>=1&&lvl<=6))}
 function tmStart(m,tm){
  TMODE=tm;TCHOSEN=null;tmSave();
  if(TL.id)tlOff();
+ TC.open=false;TC.i=0;
  if(tm!=='one'){$('gm').classList.remove('choose');startGame(m);tlBuild();return}
  /* one tool: the game screen opens without a board; the board is created once a tool is chosen */
  if(m==CBM){const b=cbGet(cbSel);CB=b?{id:b.id,name:cbName(b),code:b.code,fp:b.fp||''}:null;if(!CB)m=1}
@@ -2358,23 +2515,27 @@ function tmStart(m,tm){
  $('menu').hidden=true;$('ol').hidden=true;$('gm').hidden=false;$('gm').classList.add('choose');
  $('res').hidden=true;$('logp').hidden=true;
  head();$('w2').textContent=$('w2').textContent.replace(/^\d+×\d+/,sz+'×'+sz);
- $('tch').innerHTML='<p><b>Egy eszköz</b></p><p>Válaszd ki a jobb oldali eszközpanelen azt az egy eszközt, amelyet ebben a játékban használsz. A tábla a választásod után készül el.</p>';
+ $('tch').innerHTML='<div class="tcw">'+'<p><b>One tool</b></p><p>Choose the one tool you will use in this game in the tools panel on the right. The board is created after your choice.</p>'+'</div>'
+  +'<div class="tcz">'+'<p>The board is created after you choose a tool.</p>'+'</div>';
+ TC.open=false;TC.i=0;
  tlBuild();$('tlp').hidden=false;
  scrollTo(0,0);
+ tcInit();tcLayout(); /* narrow screens: the card opens for the choice */
 }
 function tmChoose(id){
  if(!$('gm').classList.contains('choose'))return;
  TCHOSEN=id;tmSave();
- $('tch').innerHTML='<p><b>Tábla készül...</b></p>';
+ $('tch').innerHTML='<p><b>Creating board...</b></p>';
+ TC.open=true;TC.i=0; /* on a narrow screen the card stays open, showing the chosen tool */
  requestAnimationFrame(()=>setTimeout(()=>{$('gm').classList.remove('choose');init();head();tlBuild()},0));
 }
 function tmResHtml(){
  const r=STARRES;if(!r)return '';
- if(r.undo)return '<div class="rts">Visszavonással nyertél, így most nincs csillag.</div>';
- const nm=['','Bronz','Ezüst','Arany'][r.n];
- return '<div class="rts">'+starsHtml(r.n)+' '+nm+(r.n>r.prev?(r.prev?' – új legjobb!':' – az első csillagaid '+LV[mode]+' ellen!'):' – a legjobbad: '+starsTxt(r.prev))+'</div>';
+ if(r.undo)return '<div class="rts">Won with undo, so no stars this time.</div>';
+ const nm=['','Bronze','Silver','Gold'][r.n];
+ return '<div class="rts">'+starsHtml(r.n)+' '+nm+(r.n>r.prev?(r.prev?' – new best!':' – your first stars against '+LV[mode]+'!'):' – your best: '+starsTxt(r.prev))+'</div>';
 }
-/* ===== /LAB: TOOLS ===== */
+/* ===== /TOOLS ===== */
 
 const LIMIT=200,G=5,M=5;
 /* Colour schemes. n = tile background for the numbers 1-5, fs = font size in px for 1-5 on a full-size tile (scaled down on small tiles),
@@ -2385,7 +2546,19 @@ const SCHEMES=[
  /* Plain: the Grey scheme with every tile in the colour of its number 3 tile, so the numbers are not told apart by background shade. */
  {name:'Plain',n:['#bfbfbf','#bfbfbf','#bfbfbf','#bfbfbf','#bfbfbf'],fs:[27,30,34,38,42],tf:'#18222c',red:'#e0382d',blue:'#2f6fd6',bg:'#eef1f4'}
 ];
-let sc=0;try{sc=+LABLS.getItem('12321.scheme')||0}catch(e){}
+/* Road connector shape: the short "tab" along a road that points at the two numbers. The plate over the gap between the tiles is the same in all shapes. */
+const TABS=['Round','Square','Triangle'];
+let tabSh=0;try{tabSh=+localStorage.getItem('12321.tab')||0}catch(e){}
+if(!(tabSh>=0&&tabSh<TABS.length))tabSh=0;
+function roadTab(x1,y1,x2,y2,rr,col){
+ const dx=Math.sign(x2-x1),dy=Math.sign(y2-y1);
+ if(tabSh==2){ /* triangle: base on the plate edge, tip as far out as the round tab reaches */
+  const mx=(x1+x2)/2,my=(y1+y2)/2,hl=(Math.abs(x2-x1)+Math.abs(y2-y1)-2*rr)/2+7.5,P=(a,p)=>(mx+dx*a-dy*p).toFixed(1)+','+(my+dy*a+dx*p).toFixed(1);
+  return '<polygon points="'+P(hl,0)+' '+P(7.5,7.5)+' '+P(-7.5,7.5)+' '+P(-hl,0)+' '+P(-7.5,-7.5)+' '+P(7.5,-7.5)+'" style="fill:'+col+'"/>';
+ }
+ return '<line x1="'+(x1+dx*rr)+'" y1="'+(y1+dy*rr)+'" x2="'+(x2-dx*rr)+'" y2="'+(y2-dy*rr)+'" style="stroke:'+col+'" stroke-width="15" stroke-linecap="'+(tabSh==1?'square':'round')+'"/>';
+}
+let sc=0;try{sc=+localStorage.getItem('12321.scheme')||0}catch(e){}
 if(!(sc>=0&&sc<SCHEMES.length))sc=0;
 function applyScheme(){
  const S_=SCHEMES[sc],st=document.documentElement.style;
@@ -2445,7 +2618,7 @@ function lineRuns(s,L,p,a,b,diag){
 function complete(s,p,diag,fresh){
  const opp=3-p;let n=0,more=true,guard=0;
  const own=x=>s.lh[x]===p||s.lv[x]===p;
- /* LAB: only the rows and columns through the newly claimed tiles can hold a new completed road */
+ /* only the rows and columns through the newly claimed tiles can hold a new completed road */
  let lines=LN,isF=null;
  if(fresh&&fresh.length){isF=new Set(fresh);const u=new Set();for(const x of fresh){u.add(LN[(x/N)|0]);u.add(LN[N+x%N])}lines=[...u]}
  while(more&&guard++<30){
@@ -2485,7 +2658,7 @@ function complete(s,p,diag,fresh){
  return n;
 }
 function capture(s,p,a,b,diag){
- let n=0;const fresh=[]; /* LAB: tiles this swap newly claims */
+ let n=0;const fresh=[]; /* tiles this swap newly claims */
  for(const L of (a===undefined?LN:lns(a,b))){
   const lk=L.ori=='H'?s.lh:s.lv;
   for(const r of lineRuns(s,L,p,a,b,diag)){const cells=L.cells.slice(r[0],r[1]+1);s.segs.push({o:p,cells});cells.forEach(x=>{if(s.lh[x]!==p&&s.lv[x]!==p){s.nw=(s.nw||0)+1;fresh.push(x)}lk[x]=p});n+=cells.length}
@@ -2510,7 +2683,7 @@ function hasMove(s){
  let n=0;for(let i=0;i<s.v.length;i++)if(!locked(s,i))n++;return n>1;
 }
 function play(s,a,b,p,diag){[s.v[a],s.v[b]]=[s.v[b],s.v[a]];return capture(s,p,a,b,diag)}
-const name=p=>p==1?'Piros':'Kék',nameEn=p=>p==1?'Red':'Blue'; /* HU: the exported game log stays in English */
+const name=p=>p==1?'Red':'Blue';
 function move(a,b,pre){
  if(busy)return;
  if(tPend===null)tPend=Math.round(performance.now()-tTurn);
@@ -2533,13 +2706,13 @@ function move(a,b,pre){
 function doMove(a,b){
  hist.push({s:clone(cur),turn,moves,st:streak.slice()});fut=[];const p=turn,sb=cur.segs.length,va=cur.v[a],vb=cur.v[b],dg=[];cur.nw=0;const n=play(cur,a,b,p,dg),nt=n?(cur.nw||n):0;moves++;
  log.push({p,a,b,va,vb,n:nt,segs:cur.segs.slice(sb).map(g=>({o:g.o,cells:g.cells.slice()})),dg});log[log.length-1].ms=RP?null:tPend;tPend=null;tTurn=performance.now();if(cbSteps!=null){log[log.length-1].st=cbSteps;cbSteps=null}
- info=name(p)+': '+(n?nt+' mezőt foglalt.':'nem foglalt semmit.')
+ info=name(p)+': '+(n?nt+(nt==1?' tile':' tiles')+' claimed.':'claimed nothing.')
  streak[p]=n?0:streak[p]+1;log[log.length-1].k=streak[p];
  let w=0;
- if(wins(cur,p))w=p;else if(wins(cur,3-p))w=3-p;
- if(w){over=true;log[log.length-1].w=w;info='Két szemközti oldal összekötve.';$('status').textContent=''}
- else if(clk&&streak[p]>=CAPL){over=true;log[log.length-1].w=3-p;log[log.length-1].r=1;info=name(p)+' már felhasználta az előkészítő cserét, és ismét nem foglalt mezőt.';$('status').textContent=''}
- else{turn=3-p;if(!hasMove(cur)){over=true;log[log.length-1].w=p;log[log.length-1].r=2;info='Nem maradt több csere: '+name(p)+' foglalta el az utolsó mezőt.';$('status').textContent=''}} /* rules version 5: no draw. Fewer than two free tiles can only follow a claiming swap, and its player wins (r=2). The old 200-swap limit could never be reached and is gone. */
+ if(wins(cur,p))w=p;
+ if(w){over=true;log[log.length-1].w=w;info='Two opposite sides are connected.';$('status').textContent=''}
+ else if(clk&&streak[p]>=CAPL){over=true;log[log.length-1].w=3-p;log[log.length-1].r=1;info=name(p)+' had already used the setup swap and again claimed no tile.';$('status').textContent=''}
+ else{turn=3-p;if(!hasMove(cur)){over=true;log[log.length-1].w=p;log[log.length-1].r=2;info='No swap is left: '+name(p)+' claimed the last tile.';$('status').textContent=''}} /* rules version 5: no draw. Fewer than two free tiles can only follow a claiming swap, and its player wins (r=2). The old 200-swap limit could never be reached and is gone. */
  if(RP)return;
  if(over){const pn=pfGameEnd();if(pn)info+=' '+pn}
  render();
@@ -2550,7 +2723,7 @@ function ai(){
  if(over)return;
  if(mode==CBM){cbThink();return}
  const k=tok,lv=mode;
- if(lv>=3)$('info').textContent='A gép gondolkodik…';
+ if(lv>=3)$('info').textContent='The computer is thinking…';
  aiLive(lv,2).then(m=>{if(tok!=k||over||turn!=2)return;if(m)move(m[0],m[1],true)});
 }
 /* a built-in opponent's move: in the counted worker, where it thinks in steps (the same on every device); if that worker cannot run, here in
@@ -2737,7 +2910,7 @@ function nega(s,p,st,d,al,be){
    The search is exhaustive over the opponent's replies, so it is not fooled by the limited reply set of the depth-limited search. */
 let WINSOON=true;
 function winSwaps(t,p,lim){ /* swaps of free tiles that win at once for p (at most lim of them) */
- const v=t.v,fr=[],out=[];let own=0,rm=0,cm=0;const FULL=(1<<N)-1; /* LAB: rows and columns the player's tiles cover, as bits */
+ const v=t.v,fr=[],out=[];let own=0,rm=0,cm=0;const FULL=(1<<N)-1; /* rows and columns the player's tiles cover, as bits */
  for(let i=0;i<N*N;i++){if(!locked(t,i))fr.push(i);else if(t.lh[i]==p||t.lv[i]==p){own++;rm|=1<<((i/N)|0);cm|=1<<(i%N)}}
  for(let x=0;x<fr.length;x++)for(let y=x+1;y<fr.length;y++){
   const a=fr[x],b=fr[y];
@@ -2749,7 +2922,7 @@ function winSwaps(t,p,lim){ /* swaps of free tiles that win at once for p (at mo
   for(const g of f)for(const c of g.cells)if(t.lh[c]!=p&&t.lv[c]!=p)nt.add(c);
   if(own+nt.size<N)continue;
   let r2=rm,c2=cm;for(const c of nt){r2|=1<<((c/N)|0);c2|=1<<(c%N)}
-  if(r2!==FULL&&c2!==FULL)continue; /* LAB: some row and some column would still have none of the player's tiles */
+  if(r2!==FULL&&c2!==FULL)continue; /* some row and some column would still have none of the player's tiles */
   if(wins(sim(t,a,b,f),p)){out.push([a,b]);if(out.length>=lim)break}
  }
  return out;
@@ -3114,7 +3287,7 @@ let CAP=0;
 function render(){render0();const d=document.documentElement,ex=d.scrollWidth-d.clientWidth;if(ex>1){CAP=Math.max(30,S-Math.ceil(ex/N));render0(CAP)}resUpdate()}
 function render0(cap){
  if(HC&&(HS.n!=log.length||HS.t!=tok))hintClear();
- tlCheck(); /* LAB */
+ tlCheck();
  S=Math.max(30,Math.min(cap||84,84,Math.floor((Math.min(vw(),640)-28-(N-1)*G)/N)));
  const g=$('grid');g.style.gridTemplateColumns=`repeat(${N},${S}px)`;g.style.gap=G+'px';
  g.innerHTML='';
@@ -3130,7 +3303,7 @@ function render0(cap){
   e.style.width=e.style.height=S+'px';e.style.fontSize=(SCHEMES[sc].fs[cur.v[i]-1]*Math.min(41.6,Math.round(S*.78))/41.6).toFixed(1)+'px';e.dataset.i=i;e.textContent=cur.v[i];
   g.appendChild(e);
  }
- const W=N*S+(N-1)*G,ov=$('ov');$('bt').style.width=W+'px';swLayout(W);
+ const W=N*S+(N-1)*G,ov=$('ov');$('bt').style.width=$('stp').style.width=W+'px';swLayout(W);
  ov.setAttribute('width',W);ov.setAttribute('height',W);
  let h='';const r=S*.3,ctr=i=>[(i%N)*(S+G)+S/2,Math.floor(i/N)*(S+G)+S/2];
  for(const sg of cur.segs)for(let k=0;k<sg.cells.length-1;k++){
@@ -3139,7 +3312,7 @@ function render0(cap){
   const lx=Math.min(x1,x2),ty=Math.min(y1,y2);
   /* a rés kitöltése a játékos színével: a mezővel azonos szélességű sáv, ami összeolvad a kerettel */
   const dx=Math.sign(x2-x1),dy=Math.sign(y2-y1),rr=S*.4;
-  h+=`<line x1="${x1+dx*rr}" y1="${y1+dy*rr}" x2="${x2-dx*rr}" y2="${y2-dy*rr}" stroke="${col}" stroke-width="15" stroke-linecap="round"/>`;
+  h+=roadTab(x1,y1,x2,y2,rr,col);
   h+=hz?`<rect x="${lx+S/2-B}" y="${ty-S/2+2}" width="${G+2*B}" height="${S-4}" fill="${col}"/>`:`<rect x="${lx-S/2+2}" y="${ty+S/2-B}" width="${S-4}" height="${G+2*B}" fill="${col}"/>`;
  }
  ov.innerHTML=h;
@@ -3149,18 +3322,18 @@ function render0(cap){
  else if(!over)$('status').innerHTML=`To move: <span class="${turn==1?'rt':'bt'}">${name(turn)}</span> (${rv==1?'any pair of opposite sides':turn==1?'top to bottom':'left to right'})${mode>0&&turn==2&&fut.length?' – the computer is paused':''}`;
  const lamp=p=>`<span class="lg2 ${p==1?'rt':'bt'}">${p==2?'':nmh(p)}<i class="lp${streak[p]>=CAPL-1?' on':''}"></i>${p==2?nmh(p):''}</span>`;
  function nmh(p){return `<span class="nm${!over&&turn==p?' on':''}">${name(p)}</span>`}
- const SL=over&&log.length?' <a href="#res" class="sl">Statisztika ↓</a>':'',must=!over&&streak[turn]>=CAPL-1,none=!over&&streak[1]<CAPL-1&&streak[2]<CAPL-1,wn=over&&log.length?log[log.length-1].w:0;
- $('lamps').hidden=!clk;$('lamps').innerHTML='<div class="ccr">'+lamp(1)+lamp(2)+'</div>'+(over?(wn?'<div class="fsn win '+(wn==1?'rt':'bt')+'">'+name(wn)+' nyert!'+SL+'</div>':'<div class="fsn win av">'+(log.length&&log[log.length-1].r==4?'Nincs győztes':'Döntetlen')+SL+'</div>'):must?'<div class="fsn '+(turn==1?'rt':'bt')+'">'+name(turn)+' következő cseréjének mezőt kell foglalnia.</div>':none?'<div class="fsn av">Egy előkészítő csere engedélyezett</div>':'<div class="fsn">&nbsp;</div>');
+ const SL=over&&log.length?' <a href="#res" class="sl">Stats ↓</a>':'',must=!over&&streak[turn]>=CAPL-1,none=!over&&streak[1]<CAPL-1&&streak[2]<CAPL-1,wn=over&&log.length?log[log.length-1].w:0;
+ $('lamps').hidden=!clk;$('lamps').innerHTML='<div class="ccr">'+lamp(1)+lamp(2)+'</div>'+(over?(wn?'<div class="fsn win '+(wn==1?'rt':'bt')+'">'+name(wn)+' wins!'+SL+'</div>':'<div class="fsn win av">'+(log.length&&log[log.length-1].r==4?'No winner':'Draw')+SL+'</div>'):must?'<div class="fsn '+(turn==1?'rt':'bt')+'">'+name(turn)+' must claim a tile.</div>':none?'<div class="fsn av">One setup swap allowed</div>':'<div class="fsn">&nbsp;</div>');
  $('info').textContent=info||'';$('undo').disabled=!hist.length;$('redo').disabled=!fut.length;
- if(!$('logp').hidden)$('logt').value=exportLog();
+ if(!$('logp').hidden)$('logt').value=logText();
  if(net)uiNet();
 }
 $('grid').onclick=e=>{
  const b=e.target.closest('button');
- if(TL&&TL.id){if(b)tlClick(+b.dataset.i);return} /* LAB: clicks are tool input */
+ if(TL&&TL.id){if(b)tlClick(+b.dataset.i);return} /* clicks are tool input */
  if(!b||over||busy||(mode>0&&turn==2)||(net&&!net.inGame))return;
  const i=+b.dataset.i;
- if(locked(cur,i)){info='Zárolt mező nem cserélhető.';render();return}
+ if(locked(cur,i)){info='A locked tile cannot be swapped.';render();return}
  if(net){ /* online: tapping only selects, up to two tiles, also while the opponent is to move; a third tap on another tile does nothing */
   if(sel===i){sel=sel2;sel2=null}
   else if(sel2===i)sel2=null;
@@ -3303,7 +3476,7 @@ function genBoard(){
  return b;
 }
 function init(v0,first){
- STARRES=null; /* LAB */
+ STARRES=null;
  cbStop();cbStrikes=0;cbNote='';cbSteps=null;
  N=+$('size').value;mode=+$('mode').value;streak=[0,0,0];ud=[0,0,0];
  buildLN();
@@ -3315,30 +3488,59 @@ function init(v0,first){
 }
 function sched(){if(!over&&mode>0&&turn==2&&!fut.length){const k=tok;setTimeout(()=>{if(tok==k&&!fut.length)ai()},350)}}
 function redo(){if(busy||!fut.length)return;cbAbort();tTurn=performance.now();tPend=null;hist.push({s:cur,turn,moves,st:streak.slice()});const f=fut.pop();if(f.le)log.push(f.le);streak=f.st.slice();cur=f.s;turn=f.turn;moves=f.moves;over=f.over;info=f.info;sel=null;tok++;if(over){const pn=pfGameEnd();if(pn)info+=' '+pn}render();sched();soloEv('r');saveGame()}
-function undo(){if(busy||!hist.length)return;cbAbort();tTurn=performance.now();tPend=null;fut.push({s:cur,turn,moves,over,info,le:log.pop(),st:streak.slice()});{const u=fut[fut.length-1].le;if(u)ud[mode>0?1:u.p]++}{const f=fut[fut.length-1];if(f.le&&f.le.r>=3){delete f.le.w;delete f.le.r;delete f.le.ab;f.over=false;f.info=''}}const h=hist.pop();streak=h.st.slice();cur=h.s;turn=h.turn;moves=h.moves;over=false;sel=null;tok++;info='Visszavontál egy lépést.';render();soloEv('u');saveGame()}
+function undo(){if(busy||!hist.length)return;cbAbort();tTurn=performance.now();tPend=null;fut.push({s:cur,turn,moves,over,info,le:log.pop(),st:streak.slice()});{const u=fut[fut.length-1].le;if(u)ud[mode>0?1:u.p]++}{const f=fut[fut.length-1];if(f.le&&f.le.r>=3){delete f.le.w;delete f.le.r;delete f.le.ab;f.over=false;f.info=''}}const h=hist.pop();streak=h.st.slice();cur=h.s;turn=h.turn;moves=h.moves;over=false;sel=null;tok++;info='You took back one move.';render();soloEv('u');saveGame()}
 function lockTxt(i){const t=[];if(cur.lv[i])t.push((cur.lv[i]==1?'R':'B')+'v');if(cur.lh[i])t.push((cur.lh[i]==1?'R':'B')+'h');return t.join(',')}
 function exportLog(){
- const L=['12321-LOG v1','N='+N+' M=5'+' mode='+(['two-players','computer-1-novice','computer-2-amateur','computer-3-expert','computer-4-master','computer-5-grandmaster','computer-6-reserve'][mode]||(mode==TUT?'computer-8-tutorial':mode==CBM?'computer-9-custom-bot':'?'))+' rule='+['classic','free-side'][rv]+' free-swap='+(clk?'on':'off')+' road-completion=on rules-version='+RL+' tools='+tmTxt()+' moves='+log.length+' to-move='+nameEn(turn)+(over?' (over)':''),
+ const L=['12321-LOG v1','N='+N+' M=5'+' mode='+(['two-players','computer-1-novice','computer-2-amateur','computer-3-expert','computer-4-master','computer-5-grandmaster','computer-6-reserve'][mode]||(mode==TUT?'computer-8-tutorial':mode==CBM?'computer-9-custom-bot':'?'))+' rule='+['classic','free-side'][rv]+' free-swap='+(clk?'on':'off')+' road-completion=on rules-version='+RL+' tools='+tmTxt()+' moves='+log.length+' to-move='+name(turn)+(over?' (over)':''),
  'Legend: R=red, B=blue, v/h=vertical/horizontal road locked the tile. Coordinates: (row,column) from 0.','START POSITION:'];
  for(let r=0;r<N;r++)L.push(start.slice(r*N,r*N+N).join(' '));
  L.push('MOVES (tile values BEFORE the swap):');
  log.forEach((e,k)=>{
-  let t=(k+1)+'. '+nameEn(e.p)+' '+nm(e.a)+'='+e.va+' <-> '+nm(e.b)+'='+e.vb+(e.va==e.vb?' (equal values, the board does not change)':'')+' -> '+(e.n?e.n+(e.n==1?' tile claimed':' tiles claimed'):'no claim')+(clk&&e.k?(e.k>=CAPL?' (free swap already used: loses)':' (free swap used)'):'');
-  for(const g of e.segs)t+='\n    new road ('+nameEn(g.o)+'): '+g.cells.map(x=>nm(x)+'='+cur.v[x]).join(' ');
+  let t=(k+1)+'. '+name(e.p)+' '+nm(e.a)+'='+e.va+' <-> '+nm(e.b)+'='+e.vb+(e.va==e.vb?' (equal values, the board does not change)':'')+' -> '+(e.n?e.n+(e.n==1?' tile claimed':' tiles claimed'):'no claim')+(clk&&e.k?(e.k>=CAPL?' (free swap already used: loses)':' (free swap used)'):'');
+  for(const g of e.segs)t+='\n    new road ('+name(g.o)+'): '+g.cells.map(x=>nm(x)+'='+cur.v[x]).join(' ');
   for(const d of e.dg)t+='\n    '+d;
   if(e.r==4)t+='\n    STOPPED, NO WINNER: the bot '+(CB_AB[e.ab]||'was stopped');
-  if(e.w)t+='\n    WINNER: '+nameEn(e.w)+(e.r==3?' (the bot gave an illegal answer or stopped with an error)':e.r==2?' (claimed the last tile: fewer than two free tiles are left)':e.r?' (the opponent had used the free swap and claimed nothing again)':'');
+  if(e.w)t+='\n    WINNER: '+name(e.w)+(e.r==3?' (the bot gave an illegal answer or stopped with an error)':e.r==2?' (claimed the last tile: fewer than two free tiles are left)':e.r?' (the opponent had used the free swap and claimed nothing again)':'');
   L.push(t);
  });
  L.push('CURRENT POSITION (value[:lock]):');
  for(let r=0;r<N;r++){const row=[];for(let c=0;c<N;c++){const i=r*N+c,k=lockTxt(i);row.push(cur.v[i]+(k?'['+k+']':''))}L.push(row.join(' '))}
  L.push('ROADS:');
- cur.segs.forEach(g=>L.push(nameEn(g.o)+': '+g.cells.map(x=>nm(x)+'='+cur.v[x]).join(' ')));
+ cur.segs.forEach(g=>L.push(name(g.o)+': '+g.cells.map(x=>nm(x)+'='+cur.v[x]).join(' ')));
  return L.join('\n');
 }
-$('clr').onclick=()=>{sc=(sc+1)%SCHEMES.length;try{LABLS.setItem('12321.scheme',sc)}catch(e){}applyScheme();if(!busy)render()};
-$('log').onclick=()=>{const p=$('logp');p.hidden=!p.hidden;if(!p.hidden)$('logt').value=exportLog()};
-$('logc').onclick=async()=>{const t=$('logt'),b=$('logc');t.value=exportLog();t.select();let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(e2){}}b.textContent=ok?'Másolva ✓':'Jelöld ki a szöveget, és másold ki kézzel';setTimeout(()=>b.textContent='Másolás',2200)};
+/* ===== Settings layer (cogwheel under the board) ===== */
+let LOGK=0; /* which text the log panel shows: 0 = game log */
+function logText(){return LOGK==1?tlLogText():exportLog()} /* 1 = tool log */
+function stSync(){$('cog').setAttribute('aria-expanded',!$('stp').hidden||!$('logp').hidden?'true':'false')} /* the cogwheel looks pressed while the layer or a log box is open */
+function stClose(){$('stp').hidden=true;$('logp').hidden=true;stSync()}
+function stOpen(on){
+ const p=$('stp');p.hidden=!on;stSync();
+ if(on){stDraw();try{p.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+}
+function stDraw(){
+ const S_=SCHEMES[sc];
+ $('stcs').innerHTML=S_.n.map(c=>'<s style="background:'+c+'"></s>').join('');$('stcn').textContent=S_.name;
+ /* two tiles joined by a road piece, drawn like the board at full size (tile 84 px, gap 5 px) and shown small */
+ const col=S_.red,B=5,T=84,gp=5,x1=T/2,x2=T+gp+T/2,y=T/2;let h='';
+ for(const x of [0,T+gp])h+='<rect x="'+(x+B/2)+'" y="'+(B/2)+'" width="'+(T-B)+'" height="'+(T-B)+'" rx="6" style="fill:'+S_.n[2]+';stroke:'+col+'" stroke-width="'+B+'"/>';
+ h+=roadTab(x1,y,x2,y,T*.4,col)+'<rect x="'+(T-B)+'" y="2" width="'+(gp+2*B)+'" height="'+(T-4)+'" style="fill:'+col+'"/>';
+ $('stsp').innerHTML=h;$('stsn').textContent=TABS[tabSh];
+ $('stln').textContent=(LANGS.find(x=>x[0]==LANG)||LANGS[0])[1];
+}
+/* Language: the page is built in English; the loader at the top of the page applies the chosen language before the game starts.
+   Changing it saves the choice and reloads the page (a game in progress is kept, as after any reload). Language names are shown in their own language. */
+const LANGS=[['en','English'],['hu','Magyar']];
+const LANG=(()=>{try{const l=localStorage.getItem('12321.lang');return LANGS.some(x=>x[0]==l)?l:'en'}catch(e){return 'en'}})();
+$('cog').onclick=()=>{if(!$('stp').hidden||!$('logp').hidden)stClose();else stOpen(true)}; /* one more tap closes the layer and any log box */
+$('stc').onclick=()=>{sc=(sc+1)%SCHEMES.length;try{localStorage.setItem('12321.scheme',sc)}catch(e){}applyScheme();stDraw();if(!busy)render()};
+$('stl').onclick=()=>{const i=LANGS.findIndex(x=>x[0]==LANG),nx=LANGS[(i+1)%LANGS.length][0];try{saveGame()}catch(e){}try{localStorage.setItem('12321.lang',nx)}catch(e){}location.reload()};
+$('sts').onclick=()=>{tabSh=(tabSh+1)%TABS.length;try{localStorage.setItem('12321.tab',tabSh)}catch(e){}stDraw();if(!busy)render()};
+function logOpen(k){const p=$('logp');if(!p.hidden&&LOGK==k){p.hidden=true;stSync();return}LOGK=k;p.hidden=false;stSync();$('logt').value=logText();$('logc').textContent='Copy';try{p.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+$('stg').onclick=()=>{stOpen(false);logOpen(0)};$('stt').onclick=()=>{stOpen(false);logOpen(1)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&(!$('stp').hidden||!$('logp').hidden)){stClose();$('cog').focus()}});
+document.addEventListener('click',e=>{if($('stp').hidden)return;const t=e.target;if($('stp').contains(t)||$('cog').contains(t)||$('wrap').contains(t))return;stOpen(false)},true); /* capture phase: the rows redraw their contents, so a clicked child may already be gone later */
+$('logc').onclick=async()=>{const t=$('logt'),b=$('logc');t.value=logText();t.select();let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(e2){}}b.textContent=ok?'Copied ✓':'Select the text and copy it manually';setTimeout(()=>b.textContent='Copy',2200)};
 /* ===== HINT: "Give me a hint" ===== */
 let HC=null,HS=null,hintOn=false,hintT=[],hintMsgT=0;
 function hintClear(){hintT.forEach(clearTimeout);hintT=[];HC=null;HS=null;hintOn=false;document.querySelectorAll('#grid .c.h').forEach(e=>e.classList.remove('h'))}
@@ -3352,13 +3554,13 @@ function hintShow(a,b){
 }
 $('hint').onclick=e=>{
  e.preventDefault();
- if(hintMsgT||busy||net||mode==0||(TL&&TL.id))return; /* LAB: no hint while a tool is on */
+ if(hintMsgT||busy||net||mode==0||(TL&&TL.id))return; /* no hint while a tool is on */
  if(!over&&turn==2)return; /* the computer is thinking or moving: the link stays as it is and does nothing */
  const m=over?null:greedyPick(turn,true);
  if(m){hintShow(m[0],m[1]);return}
  hintClear();
- const l=$('hint');l.textContent='Nincs elérhető tipp';
- hintMsgT=setTimeout(()=>{l.textContent='Kérek egy tippet';hintMsgT=0},2000);
+ const l=$('hint');l.textContent='No hint available';
+ hintMsgT=setTimeout(()=>{l.textContent='Give me a hint';hintMsgT=0},2000);
 };
 $('rl').onclick=e=>{e.preventDefault();$('rbo').hidden=false;$('rbo').scrollTop=0;$('rbx').focus()};
 const closeRb=()=>{$('rbo').hidden=true;$('rl').focus()};
@@ -3367,18 +3569,18 @@ $('rbo').onclick=e=>{if(e.target==$('rbo'))closeRb()};
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('rbo').hidden)closeRb()});
 $('undo').onclick=undo;
 $('redo').onclick=redo;
-const LV=['','Archie','Bruno','Cal','Dana','Edgar','Fern','','Gyakorló'],TUT=8; /* the computer opponents A-F (levels 1-6, weakest to strongest except Fern, who plays a different game); Tutorial (8) is the beginner's opponent: always available, listed first (7 is the online-game code in the history) */
-let sz=7,lvl=1,pm=1,cfCb=null;
-try{sz=+LABLS.getItem('12321.size')||7;lvl=+LABLS.getItem('12321.lvl')||1}catch(e){}
+const LV=['','Archie','Bruno','Cal','Dana','Edgar','Fern','','Tutorial'],TUT=8; /* the computer opponents A-F (levels 1-6, weakest to strongest except Fern, who plays a different game); Tutorial (8) is the beginner's opponent: always available, listed first (7 is the online-game code in the history) */
+let sz=7,lvl=1,pm=0,cfCb=null;
+try{sz=+localStorage.getItem('12321.size')||7;lvl=+localStorage.getItem('12321.lvl')||1}catch(e){}
 if(![7,8,9].includes(sz))sz=7;if(!((lvl>=1&&lvl<=6)||lvl==TUT||lvl==9))lvl=1;
-const sv=(k,v)=>{try{LABLS.setItem('12321.'+k,v)}catch(e){}};
-function ask(msg,ok,cb,no){$('cft').textContent=msg;$('cfy').textContent=ok;$('cfn').textContent=no||'Maradok';cfCb=cb;$('cfo').hidden=false;$('cfy').focus()}
+const sv=(k,v)=>{try{localStorage.setItem('12321.'+k,v)}catch(e){}};
+function ask(msg,ok,cb,no){$('cft').textContent=msg;$('cfy').textContent=ok;$('cfn').textContent=no||'Stay';cfCb=cb;$('cfo').hidden=false;$('cfy').focus()}
 $('cfn').onclick=()=>{$('cfo').hidden=true;cfCb=null};
 $('cfy').onclick=()=>{$('cfo').hidden=true;const f=cfCb;cfCb=null;f&&f()};
 $('cfo').onclick=e=>{if(e.target==$('cfo'))$('cfn').onclick()};
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('cfo').hidden)$('cfn').onclick()});
 /* ===== YOUR BOTS: saved bots, their menu rows, games against a custom bot (mode 9) and the bot workshop =====
-   Bots live only in this browser (LABLS 12321.bots): {id, name, code, fp, t}. At most 5. Names need not be unique; each bot has its own id and row,
+   Bots live only in this browser (localStorage 12321.bots): {id, name, code, fp, t}. At most 5. Names need not be unique; each bot has its own id and row,
    and a saved name is never changed by the game. A game against a custom bot: the human is Red, the bot Blue; it is recorded as mode 9 with the bot's
    name and a fingerprint of its code (never the code), it unlocks nothing and does not count in the statistics.
    The bot runs in the BOTS sandbox (see the bot runtime script). Its thinking is limited by counted steps (100 million per move, the same on every
@@ -3387,48 +3589,48 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('cfo').hidden)$('cfn').onc
    played for a bot. Undo, redo, new game and the menu cancel a bot that is thinking. */
 const CBK='12321.bots',CBMAX=5,CBM=9;
 let CBL=[],CB=null,cbH=null,cbStrikes=0,cbThinking=false,cbNote='',cbSel='',cbSteps=null;
-function cbLoad(){try{const a=JSON.parse(LABLS.getItem(CBK)||'[]');CBL=Array.isArray(a)?a.filter(b=>b&&typeof b.id=='string'&&typeof b.code=='string').slice(0,CBMAX):[]}catch(e){CBL=[]}}
-function cbStore(){try{LABLS.setItem(CBK,JSON.stringify(CBL));return true}catch(e){return false}}
-cbLoad();try{cbSel=LABLS.getItem('12321.cb')||''}catch(e){}
+function cbLoad(){try{const a=JSON.parse(localStorage.getItem(CBK)||'[]');CBL=Array.isArray(a)?a.filter(b=>b&&typeof b.id=='string'&&typeof b.code=='string').slice(0,CBMAX):[]}catch(e){CBL=[]}}
+function cbStore(){try{localStorage.setItem(CBK,JSON.stringify(CBL));return true}catch(e){return false}}
+cbLoad();try{cbSel=localStorage.getItem('12321.cb')||''}catch(e){}
 const cbGet=id=>CBL.find(b=>b.id===id)||null;
-const cbName=b=>b&&b.name?b.name:'Saját bot';
-const oppNm=()=>mode==CBM?(CB?CB.name:'A botod'):LV[mode];
+const cbName=b=>b&&b.name?b.name:'My custom bot';
+const oppNm=()=>mode==CBM?(CB?CB.name:'Your bot'):LV[mode];
 function cbRows(){
- let h='<div class="lvd">Saját botok</div>';
- for(const b of CBL)h+=`<div class="lvr"><label><input type="radio" name="lv" value="c:${esc(b.id)}"${lvl==CBM&&cbSel===b.id?' checked':''}>${esc(cbName(b))}</label></div>`; /* LAB: no editing here */
- if(!CBL.length)h+='<div class="lvr lk"><span class="sgt">Ebben a böngészőben nincs mentett bot. Készíts egyet a valódi játékban.</span></div>'; /* LAB */
+ let h='<div class="lvd">Your bots</div>';
+ for(const b of CBL)h+=`<div class="lvr"><label><input type="radio" name="lv" value="c:${esc(b.id)}"${lvl==CBM&&cbSel===b.id?' checked':''}>${esc(cbName(b))}</label><a href="#" class="sg" data-b="${esc(b.id)}">edit</a></div>`;
+ if(CBL.length<CBMAX)h+='<div class="lvr lk"><label><input type="radio" disabled>My custom bot</label><a href="#" class="sg" data-b="">create</a></div>';
  return h;
 }
 /* ----- playing against a custom bot ----- */
 function cbWarn(on){const w=$('cbw');if(w)w.hidden=!on}
 function cbStop(){if(cbH){cbH.close();cbH=null}cbThinking=false;cbWarn(false)}
 function cbAbort(){if(cbThinking&&cbH)cbH.reset();cbThinking=false;cbWarn(false)}
-const cbWhy=r=>r.kind=='illegal'?'szabálytalan választ adott':r.kind=='load'?'nem tölthető be':r.kind=='nobot'?'nem tartalmaz bot függvényt':r.kind=='budget'?'elhasználta a teljes lépéskeretét':r.kind=='sandbox'?'nem futtatható ebben a böngészőben':'hibával leállt';
+const cbWhy=r=>r.kind=='illegal'?'gave an illegal answer':r.kind=='load'?'could not be loaded':r.kind=='nobot'?'has no bot function':r.kind=='budget'?'used its whole step budget':r.kind=='sandbox'?'cannot run in this browser':'stopped with an error';
 /* an illegal answer or an error: the bot loses at once */
 function cbForfeit(det){
  const L=log[log.length-1];over=true;if(L){L.w=1;L.r=3}
- info=CB.name+(det?' '+det:' megszegte a szabályokat')+', így te nyertél.';
+ info=CB.name+(det?' '+det:' broke the rules')+', so you win.';
  const pn=pfGameEnd();if(pn)info+=' '+pn;
 }
 /* the step budget used up, the player stopped a slow bot, or bots cannot run here: the game ends with no winner */
-const CB_AB={budget:'elhasználta a teljes, 100 millió lépéses keretét',stopped:'le lett állítva, mert túl sokáig gondolkodott',sandbox:'nem futtatható ebben a böngészőben'};
+const CB_AB={budget:'used its whole step budget of 100 million steps',stopped:'was stopped because it took too long to decide',sandbox:'cannot run in this browser'};
 function cbAbortGame(why,det){
  const L=log[log.length-1];over=true;if(L){delete L.w;L.r=4;L.ab=why}
- info=CB.name+' '+(CB_AB[why]||'le lett állítva')+', így a játék győztes nélkül ért véget.'+(det&&why=='sandbox'?' ('+det+')':'');
+ info=CB.name+' '+(CB_AB[why]||'was stopped')+', so the game ended with no winner.'+(det&&why=='sandbox'?' ('+det+')':'');
  const pn=pfGameEnd();if(pn)info+=' '+pn;
 }
 async function cbThink(){
  if(over||turn!=2||!CB||cbThinking)return;
  const k=tok;
  if(!cbH)cbH=BOTS.open(CB.code,{seed:(Math.random()*4294967296)>>>0||1,onSlow:()=>{if(cbThinking)cbWarn(true)}});
- cbThinking=true;info=CB.name+' gondolkodik…';$('info').textContent=info;
+ cbThinking=true;info=CB.name+' is thinking…';$('info').textContent=info;
  const r=await cbH.move(BOTS.state(cur,2,2,streak,log.map(l=>[l.a,l.b])));
  cbWarn(false);
  if(tok!=k||over||turn!=2||r.kind=='cancelled'||r.kind=='busy')return;
  cbThinking=false;
  if(r.ok){cbSteps=r.steps;move(r.move[0],r.move[1],true);return}
  if(r.kind=='budget'||r.kind=='sandbox'){cbAbortGame(r.kind,r.message);render();soloEv('a');saveGame();return}
- cbForfeit(cbWhy(r)+' ('+r.message+(r.line?' – '+r.line+'. sor':'')+')');render();soloEv('f');saveGame();
+ cbForfeit(cbWhy(r)+' ('+r.message+(r.line?' – line '+r.line:'')+')');render();soloEv('f');saveGame();
 }
 function cbStopSlow(){
  if(!cbThinking||!cbH||over)return;
@@ -3670,7 +3872,7 @@ async function wsCheck(){
    const pr=pairs(s);[a,b]=pr[Math.random()*pr.length|0];
   }
   const t=clone(s);t.nw=0;const n=play(t,a,b,p);stk[p]=n?0:stk[p]+1;hist.push([a,b]);
-  if(wins(t,p))res={w:p,how:'connected the sides'};else if(wins(t,3-p))res={w:3-p,how:'connected the sides'};
+  if(wins(t,p))res={w:p,how:'connected the sides'};
   else if(stk[p]>=CAPL)res={w:3-p,how:'won because '+name(p)+' claimed nothing twice in a row'};
   else if(!hasMove(t))res={w:p,how:'claimed the last tile'};
   s=t;p=3-p;
@@ -3815,10 +4017,10 @@ $('cont').hidden=!lastRoom();$('cont').textContent='Continue: online game '+(las
  if(lvl==CBM&&!cbGet(cbSel))lvl=1;
  if(lvl!=CBM&&!pfAvail(lvl)){while(lvl>1&&!pfAvail(lvl))lvl--}
  $('lvs').innerHTML=[TUT,1,2,3,4,5,6].map(k=>pfAvail(k)
-  ?`<div class="lvr"><label><input type="radio" name="lv" value="${k}"${k==lvl?' checked':''}>${LV[k]}${k>=1&&k<=6?' '+starsHtml(pfStars(k)):''}</label><a href="#" class="sg" data-k="${k}">${pfWon(k)?'Stratégia megtekintése':'Stratégia felfedése'}</a></div>`
-  :`<div class="lvr lk"><label><input type="radio" disabled>${LV[k]}</label><span class="sgt">Feloldás: győzd le az előzőt</span></div>`).join('')+cbRows();
+  ?`<div class="lvr"><label><input type="radio" name="lv" value="${k}"${k==lvl?' checked':''}>${LV[k]}${k>=1&&k<=6?' '+starsHtml(pfStars(k)):''}</label><a href="#" class="sg" data-k="${k}">${pfWon(k)?'Show strategy':'Reveal strategy'}</a></div>`
+  :`<div class="lvr lk"><label><input type="radio" disabled>${LV[k]}</label><span class="sgt">Beat the previous opponent to unlock</span></div>`).join('')+cbRows();
  $('pnote').hidden=!pfNote;$('pnote').textContent=pfNote;
- tmStarsVis(); /* LAB */
+ tmStarsVis();
 }
 function showMenu(){cbStop();leaveNet();soloStop();clearSaved();$('onote').textContent='';$('mk').disabled=false;$('jn').disabled=false;tok++;busy=false;$('ol').hidden=true;$('gm').hidden=true;$('menu').hidden=false;$('rbo').hidden=true;drawMenu();scrollTo(0,0)}
 function startGame(m){
@@ -3829,9 +4031,9 @@ function startGame(m){
  head();
  scrollTo(0,0);
 }
-function head(){$('w1').textContent=mode==CBM?'A botod: '+oppNm():mode?'Gép: '+LV[mode]:'Két játékos';$('w2').textContent=N+'×'+N+(mode?' · te vagy a Piros':'')}
+function head(){$('w1').textContent=mode==CBM?'Your bot: '+oppNm():mode?'Computer: '+LV[mode]:'Two players';$('w2').textContent=N+'×'+N+(mode?' · you are Red':'')}
 document.querySelectorAll('#szs button').forEach(b=>b.onclick=()=>{sz=+b.dataset.n;sv('size',sz);drawMenu()});
-/* Generating a board can take a few seconds. Show "Tábla készül..." on the clicked button, give the browser one frame to paint it, then do the work; the label goes back afterwards. */
+/* Generating a board can take a few seconds. Show "Creating board..." on the clicked button, give the browser one frame to paint it, then do the work; the label goes back afterwards. */
 function working(btn,fn,ev){
  if(btn.classList.contains('wk')||(ev&&ev.timeStamp<(btn._end||0)))return; /* taps made while the page was busy arrive afterwards: ignore them */
  btn.classList.add('wk');
@@ -3843,7 +4045,7 @@ $('m0').onclick=e=>working($('m0'),()=>startGame(0),e);
 $('m1').onclick=()=>{pm=pm==1?0:1;drawMenu()};
 $('m2').onclick=()=>{pm=pm==2?0:2;drawMenu()};
 $('lvs').onchange=e=>{if(e.target.name=='lv'){const v=e.target.value;if(v.startsWith('c:')){lvl=CBM;cbSel=v.slice(2);sv('cb',cbSel)}else lvl=+v;sv('lvl',lvl);tmStarsVis()}};
-const goM=()=>lvl==CBM&&cbGet(cbSel)?CBM:pfAvail(lvl)?lvl:1; /* LAB: three Start buttons, one per game mode */
+const goM=()=>lvl==CBM&&cbGet(cbSel)?CBM:pfAvail(lvl)?lvl:1; /* three Start buttons, one per game mode */
 $('go1a').onclick=e=>working($('go1a'),()=>tmStart(goM(),'all'),e);
 $('go1o').onclick=()=>tmStart(goM(),'one');
 $('go1').onclick=e=>working($('go1'),()=>tmStart(goM(),'none'),e);
@@ -3852,8 +4054,8 @@ $('mk').onclick=createRoom;
 $('jn').onclick=()=>{const c=$('jc').value.trim().toUpperCase();if(!/^[A-Z0-9]{4}$/.test(c)){menuNote('Type the 4-character code from your friend.');return}joinFlow(c,false)};
 $('cont').onclick=()=>joinFlow(lastRoom(),false);
 $('rl2').onclick=e=>{e.preventDefault();$('rbo').hidden=false;$('rbo').scrollTop=0;$('rbx').focus()};
-$('mb').onclick=()=>{if(net)ask('Leave this game? You can come back with code '+net.code+'.','Leave',showMenu);else if(log.length&&!over)ask('Kilépsz ebből a játékból? Az állás elvész.','Kilépés',showMenu);else showMenu()};
-$('new').onclick=e=>{const go=ev=>working($('new'),()=>init(),ev);if(log.length&&!over)ask('Új játékot kezdesz? A jelenlegi játék elvész.','Új játék',()=>go());else go(e)};
+$('mb').onclick=()=>{if(net)ask('Leave this game? You can come back with code '+net.code+'.','Leave',showMenu);else if(log.length&&!over)ask('Leave this game? Your progress will be lost.','Leave',showMenu);else showMenu()};
+$('new').onclick=e=>{const go=ev=>working($('new'),()=>init(),ev);if(log.length&&!over)ask('Start a new game? The current game will be lost.','New game',()=>go());else go(e)};
 let fitT=0;const refit=()=>{if(cur)render()};
 addEventListener('resize',refit);addEventListener('orientationchange',()=>setTimeout(refit,150));addEventListener('load',()=>{refit();setTimeout(refit,300);setTimeout(refit,1000)});
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(refit,120)});
@@ -3865,13 +4067,13 @@ const CAPL=2; /* free swap: a swap that claims no tile may be followed by anothe
 const RL=5; /* rules version: 5 = no draw, the player who claims the last tile wins when fewer than two free tiles are left; 4 = one free swap (3 = road completion with 2 free swaps, 2 = chain extension). Stored with every solo record and online room; clients with a different version do not join each other's rooms. */
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789',DAY=864e5;
 const rcode=()=>Array.from({length:4},()=>AL[Math.random()*AL.length|0]).join('');
-const lastRoom=()=>{try{return LABLS.getItem('12321.room')||''}catch(e){return ''}};
-const remember=c=>{try{LABLS.setItem('12321.room',c)}catch(e){}};
-const forget=c=>{try{if(LABLS.getItem('12321.room')==c)LABLS.removeItem('12321.room')}catch(e){}};
+const lastRoom=()=>{try{return localStorage.getItem('12321.room')||''}catch(e){return ''}};
+const remember=c=>{try{localStorage.setItem('12321.room',c)}catch(e){}};
+const forget=c=>{try{if(localStorage.getItem('12321.room')==c)localStorage.removeItem('12321.room')}catch(e){}};
 const linkOf=c=>location.origin+location.pathname+'#'+c;
 const loadScript=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>no({msg:'Could not load the online service. Check your internet connection and try again.'});document.head.appendChild(e)});
 let fbP=null;
-async function fbInit(quiet){throw {msg:'The tools lab does not use the server.'}; /* LAB */
+async function fbInit(quiet){
  if(FB){if(!quiet)soloKeep();return FB}
  if(!fbP)fbP=(async()=>{
   if(!window.firebase){for(const x of ['app','auth','database'])await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-'+x+'-compat.js')}
@@ -4032,7 +4234,7 @@ addEventListener('hashchange',()=>{const m=/^#([A-Za-z0-9]{4})$/.exec(location.h
    Everything is best-effort: if it fails, the game itself is not affected. */
 const SOLO={id:null,t0:0,seq:0,e:null,q:[],pend:[],busy:false,inflight:0,off:false,idle:0,failAt:0};
 function soloId(){const a='abcdefghijklmnopqrstuvwxyz0123456789';let s='';try{const r=crypto.getRandomValues(new Uint8Array(20));for(const x of r)s+=a[x%36]}catch(e){for(let i=0;i<20;i++)s+=a[Math.random()*36|0]}return s}
-function soloBegin(v,first){SOLO.id=null;return; /* LAB */
+function soloBegin(v,first){
  try{
   SOLO.id=soloId();SOLO.t0=performance.now();SOLO.seq=0;SOLO.e=null;SOLO.pend=[];
   soloPush({n:N,lv:mode,f:first||1,rv:rv,clk:clk,rl:RL,board:v.join(''),t:'ts'});
@@ -4077,18 +4279,18 @@ async function soloFlush(){
  if(SOLO.q.length&&!SOLO.failAt)soloFlush();
 }
 
-/* A solo / same-device game is kept in this browser (LABLS) after every move, so a reload or a closed tab does not lose it.
+/* A solo / same-device game is kept in this browser (localStorage) after every move, so a reload or a closed tab does not lose it.
    It is rebuilt by replaying the moves; the redo stack is not kept. The same server record (solo/<id>) is continued. */
-function clearSaved(){try{LABLS.removeItem('12321.game')}catch(e){}}
+function clearSaved(){try{localStorage.removeItem('12321.game')}catch(e){}}
 function saveGame(){
  if(net||RP||!cur||$('gm').hidden)return;
  try{
-  LABLS.setItem('12321.game',JSON.stringify({rl:RL,n:N,m:mode,rv,clk,f:firstP,v:start,mv:log.map(l=>[l.a,l.b,l.ms==null?-1:l.ms,l.st==null?-1:l.st]),ud:ud,bid:mode==CBM&&CB?CB.id:null,ff:over&&log.length&&log[log.length-1].r==3?1:0,ab:over&&log.length&&log[log.length-1].r==4?log[log.length-1].ab:0,
+  localStorage.setItem('12321.game',JSON.stringify({rl:RL,n:N,m:mode,rv,clk,f:firstP,v:start,mv:log.map(l=>[l.a,l.b,l.ms==null?-1:l.ms,l.st==null?-1:l.st]),ud:ud,bid:mode==CBM&&CB?CB.id:null,ff:over&&log.length&&log[log.length-1].r==3?1:0,ab:over&&log.length&&log[log.length-1].r==4?log[log.length-1].ab:0,
    sid:SOLO.id,seq:SOLO.seq,e:SOLO.e,ms:SOLO.id?Math.round(performance.now()-SOLO.t0):0,pend:SOLO.pend}));
  }catch(e){}
 }
 function resumeSaved(){
- let g=null;try{g=JSON.parse(LABLS.getItem('12321.game')||'null')}catch(e){}
+ let g=null;try{g=JSON.parse(localStorage.getItem('12321.game')||'null')}catch(e){}
  if(!g)return false;
  if(g.rl!==RL||![7,8,9].includes(g.n)||!Array.isArray(g.v)||g.v.length!=g.n*g.n||!Array.isArray(g.mv)||!((g.m>=0&&g.m<=6)||g.m==TUT||(g.m==CBM&&cbGet(g.bid)))){clearSaved();return false}
  if(g.m==CBM){const b=cbGet(g.bid);CB={id:b.id,name:cbName(b),code:b.code,fp:b.fp||''}}
@@ -4102,7 +4304,7 @@ function resumeSaved(){
   SOLO.q=(g.pend||[]).slice();SOLO.pend=SOLO.q.slice();
   if(SOLO.id&&SOLO.q.length){soloFlush();soloSchedule(90000)}
   if(g.m==CBM&&!over){if(g.ff)cbForfeit('');else if(g.ab)cbAbortGame(g.ab)}
-  info=over?info:'Játék visszaállítva.';
+  info=over?info:'Game restored.';
   head();render();sched();
   return true;
  }catch(e){RP=false;clearSaved();return false}
@@ -4112,29 +4314,29 @@ function resumeSaved(){
    The simple numbers come straight from the finished game. The rest is worked out afterwards by replaying the game from its start board, one turn per time slice,
    last turn first, so the page stays usable; the numbers fill in while it runs. A threat check that runs out of time is counted as "too complex", never guessed. */
 const RROWS=[
- {k:'sw',t:'Cserék',x:'Hány cserét végzett az egyes játékos.'},
- {k:'rd',t:'Utak',x:'Az egyes játékosok által elfoglalt utak; egy később meghosszabbított út egynek számít.'},
- {k:'tl',t:'Mezők',x:'A játékos valamelyik útjához tartozó mezők; ahol egy piros és egy kék út keresztezi egymást, az a mező mindkettőnek számít.'},
- {k:'tps',t:'Mező cserénként',x:'A játékos mezőinek száma osztva a cseréi számával.'},
- {k:'su',t:'Előkészítő cserék',x:'Semmit sem foglaló cserék, amelyek elhasználták az egyetlen szabad előkészítő cserét.'},
- {k:'ud',t:'Visszavonások',x:'A visszavonás gombbal visszavett cserék (a gép ellen minden visszavonás nálad számít, online játékban n/a).'},
- {k:'tm',t:'Fenyegetések',x:'Ahányszor a játékos a következő cseréjével nyerhetett volna, így az ellenfélnek meg kellett akadályoznia. Az el nem hárított fenyegetés véget vet a játéknak.'},
- {k:'s1',t:'Elhárított fenyegetés: 1 kiút',x:'Az ellenfél fenyegetései, amelyeket a játékos akkor hárított el, amikor pontosan egy csere tudta elhárítani őket.'},
- {k:'s2',t:'Elhárított fenyegetés: több kiút',x:'Az ellenfél fenyegetései, amelyeket a játékos akkor hárított el, amikor több különböző csere is elháríthatta őket.'},
- {k:'m1',t:'Kihagyott győzelem (1 csere)',x:'Ahányszor a játékos egy cserével nyerhetett volna, de mást lépett.'},
- {k:'m2',t:'Kihagyott győzelem (2 csere)',x:'Ahányszor a játékos olyan nyerő fenyegetést állíthatott volna fel, amelyet az ellenfél nem tudott volna elhárítani, de mást lépett.'}
+ {k:'sw',t:'Swaps',x:'How many swaps each player made.'},
+ {k:'rd',t:'Roads',x:'Roads each player claimed; a road that was later made longer counts once.'},
+ {k:'tl',t:'Tiles',x:'Tiles that belong to a road of the player; a tile where a Red and a Blue road cross counts for both.'},
+ {k:'tps',t:'Tiles per swap',x:'The tiles a player owns divided by the swaps the player made.'},
+ {k:'su',t:'Setup swaps',x:'Swaps that claimed nothing and used up the one free setup swap.'},
+ {k:'ud',t:'Undos',x:'Swaps taken back with the undo button (against the computer all undos count for you, online games show n/a).'},
+ {k:'tm',t:'Threats made',x:'Times the player could win with the next swap, so the opponent had to stop it. A threat that is not stopped ends the game.'},
+ {k:'s1',t:'Threats stopped: 1 way out',x:'Threats of the opponent that the player stopped when exactly one swap could stop them.'},
+ {k:'s2',t:'Threats stopped: several ways out',x:'Threats of the opponent that the player stopped when several different swaps could stop them.'},
+ {k:'m1',t:'Missed wins (1 swap)',x:'Times the player could have won with one swap but played something else.'},
+ {k:'m2',t:'Missed wins (2 swaps)',x:'Times the player could have set up a winning threat that the opponent could not stop, but played something else.'}
 ];
 const RTYPE={
- roadF:'Oldalak összekötve · Kikényszerített',
- roadA:'Oldalak összekötve · Elkerülhető',
- roadU:'Oldalak összekötve',
- setupF:'Előkészítő csere szabály · Kikényszerített',
- setupA:'Előkészítő csere szabály · Elkerülhető',
- setupU:'Előkészítő csere szabály',
- draw:'Döntetlen',
- last:'Utolsó mező elfoglalva',
- forfeit:'A bot megszegte a szabályokat',
- aborted:'Játék leállítva'
+ roadF:'Sides connected · Forced',
+ roadA:'Sides connected · Avoidable',
+ roadU:'Sides connected',
+ setupF:'Setup swap lost · Forced',
+ setupA:'Setup swap lost · Avoidable',
+ setupU:'Setup swap lost',
+ draw:'Draw',
+ last:'Last tile claimed',
+ forfeit:'Bot broke the rules',
+ aborted:'Game stopped'
 };
 function resRoads(s,p){ /* a road that was made longer later leaves its shorter version in segs: count only roads not contained in another road of the same player */
  const g=s.segs.filter(x=>x.o==p);let n=0;
@@ -4147,7 +4349,7 @@ function resAxes(s,p){ /* which pairs of opposite sides p connects */
  for(const ax of rv==1?[0,1]:[p==1?0:1]){
   const lo=new Set(),hi=new Set();
   for(const x of own){const pos=ax==0?(x/N)|0:x%N;if(pos==0)lo.add(f(x));if(pos==N-1)hi.add(f(x))}
-  for(const r of lo)if(hi.has(r)){out.push(ax==0?'fent–lent':'bal–jobb');break}
+  for(const r of lo)if(hi.has(r)){out.push(ax==0?'top–bottom':'left–right');break}
  }
  return out;
 }
@@ -4233,10 +4435,10 @@ function resRun(R){
 }
 function resBuild(R){
  const L=net?net.seat:1,Rr=3-L,box=$('res');
- const cap=p=>{const a=[];if(net)a.push(p==net.seat?'Te':'Barát');else if(mode>0)a.push(p==1?'Te':oppNm());if(R.end.w==p)a.push('Győztes');return a.join(' · ')};
+ const cap=p=>{const a=[];if(net)a.push(p==net.seat?'You':'Friend');else if(mode>0)a.push(p==1?'You':oppNm());if(R.end.w==p)a.push('Winner');return a.join(' · ')};
  const hd=p=>`<div class="${p==1?'rt':'bt'}">${name(p)}<small>${cap(p)||'&nbsp;'}</small></div>`;
- let h='<h2>Eredmény</h2><div id="rend" data-k="end"></div><div class="rhd">'+hd(L)+'<div></div>'+hd(Rr)+'</div>';
- for(const r of RROWS){if(r.k=='su'&&!clk)continue;h+=`<div class="rr" data-k="${r.k}"><b class="rv"></b><div class="rlb"><span>${r.t}</span><button type="button" class="ib" aria-expanded="false" aria-label="Mit jelent: „${r.t}”?">i</button></div><b class="rv"></b><div class="rx" hidden>${r.x}</div></div>`}
+ let h='<h2>Game result</h2><div id="rend" data-k="end"></div><div class="rhd">'+hd(L)+'<div></div>'+hd(Rr)+'</div>';
+ for(const r of RROWS){if(r.k=='su'&&!clk)continue;h+=`<div class="rr" data-k="${r.k}"><b class="rv"></b><div class="rlb"><span>${r.t}</span><button type="button" class="ib" aria-expanded="false" aria-label="What does “${r.t}” mean?">i</button></div><b class="rv"></b><div class="rx" hidden>${r.x}</div></div>`}
  box.innerHTML=h+'<div id="rprog"></div>';box.dataset.l=L;box.dataset.k=R.key;box.dataset.e='';
 }
 function resFill(){
@@ -4253,24 +4455,24 @@ function resFill(){
  /* how it ended */
  const e=R.end,w=e.w,l=3-w;
  const t=e.kind=='draw'?'draw':e.kind=='aborted'?'aborted':e.kind=='last'?'last':e.kind=='forfeit'?'forfeit':R.ek===null?null:e.kind+(R.ek=='F'?'F':R.ek=='A'?'A':'U');
- let h=w?`<div class="rt1 ${w==1?'rt':'bt'}">${name(w)} nyert</div>`:'<div class="rt1">'+(e.kind=='aborted'?'Nincs győztes':'Döntetlen')+'</div>';h+=tmResHtml(); /* LAB: stars */
+ let h=w?`<div class="rt1 ${w==1?'rt':'bt'}">${name(w)} won</div>`:'<div class="rt1">'+(e.kind=='aborted'?'No winner':'Draw')+'</div>';h+=tmResHtml(); /* stars */
  if(t){
   const dt=[];
-  if(e.kind=='road')dt.push('Összekötött oldalak: '+e.axes.join(' és '));
-  if(e.kind=='setup')dt.push(name(l)+' kétszer egymás után nem foglalt semmit');
-  if(t=='roadF')dt.push(name(l)+' nem tudta megakadályozni');
-  if(t=='roadA')dt.push(R.ed&&R.ed.ways>=2?name(l)+' többféleképpen is megakadályozhatta volna':R.ed&&R.ed.ways==1?name(l)+' megakadályozhatta volna':name(l)+' utolsó cseréje tette lehetővé');
-  if(t=='roadU')dt.push('Túl bonyolult eldönteni, megakadályozható lett volna-e');
-  if(t=='setupF')dt.push(name(l)+': nem maradt mezőt foglaló cseréje');
-  if(t=='setupA')dt.push(name(l)+': '+R.ed.claims+' mezőt foglaló cseréje lett volna, de egyiket sem játszotta meg');
-  if(t=='draw')dt.push('Nem maradt szabad mező');
-  if(t=='forfeit')dt.push(name(l)+' botja szabálytalan választ adott vagy hibával leállt');
-  if(t=='aborted')dt.push('A bot '+(CB_AB[e.ab]||'le lett állítva'));
-  if(t=='last')dt.push('Kettőnél kevesebb szabad mező maradt, így nincs több lehetséges csere');
+  if(e.kind=='road')dt.push('Connected '+e.axes.join(' and '));
+  if(e.kind=='setup')dt.push(name(l)+' claimed nothing twice in a row');
+  if(t=='roadF')dt.push(name(l)+' had no way to stop it');
+  if(t=='roadA')dt.push(R.ed&&R.ed.ways>=2?name(l)+' had several ways to stop it':R.ed&&R.ed.ways==1?name(l)+' had a way to stop it':name(l)+'’s last swap made it possible');
+  if(t=='roadU')dt.push('Too complex to tell if it could be stopped');
+  if(t=='setupF')dt.push(name(l)+' had no swap left that claims a tile');
+  if(t=='setupA')dt.push(name(l)+' had '+R.ed.claims+(R.ed.claims==1?' swap that claims':' swaps that claim')+' a tile and played none');
+  if(t=='draw')dt.push('No free tiles left');
+  if(t=='forfeit')dt.push(name(l)+'’s bot gave an illegal answer or stopped with an error');
+  if(t=='aborted')dt.push('The bot '+(CB_AB[e.ab]||'was stopped'));
+  if(t=='last')dt.push('Fewer than two free tiles are left, so no swap is possible');
   h+=`<div class="rt2"><span>${RTYPE[t]}</span></div><div class="rt3">${dt.join(' · ')}</div>`;
- }else h+='<div class="rt3">Ellenőrzés…</div>';
+ }else h+='<div class="rt3">Checking…</div>';
  if(box.dataset.e!==h){box.dataset.e=h;$('rend').innerHTML=h}
- $('rprog').textContent=!fin?'A játék elemzése… '+R.done+' / '+R.n+' csere':(R.cap1||R.cap2)?'Néhány cserét túl bonyolult volt teljesen ellenőrizni, ezért a fenyegetések és a kihagyott győzelmek száma a valósnál kisebb lehet.':'';
+ $('rprog').textContent=!fin?'Analysing the game… '+R.done+' of '+R.n+' swaps':(R.cap1||R.cap2)?'Some swaps were too complex to check completely, so the threat and missed-win numbers can be too low.':'';
 }
 $('res').addEventListener('click',e=>{
  const b=e.target.closest('.ib');if(!b||!RES)return;
@@ -4288,7 +4490,7 @@ function resUpdate(){
  const R=resStart();RES=R;resBuild(R);box.hidden=false;resFill();resRun(R);
 }
 /* ===== PLAYER PROFILE (save code) =====
-   Each browser keeps a save code (16 random characters from AL) in LABLS. The profile lives on the server at players/<code>:
+   Each browser keeps a save code (16 random characters from AL) in localStorage. The profile lives on the server at players/<code>:
    nm = display name, pid = public player number (also written into the anonymous game logs; the save code never is), c = created,
    w/<1-6>/s = won at least once against that computer opponent (strategy shown), w/<k>/c = won without undo (next opponent unlocked),
    h/<game id> = finished games (start board and swaps included, for the history and the download).
@@ -4298,13 +4500,13 @@ function resUpdate(){
 const PFK='12321.prof',PQK='12321.pq',PIDAL='abcdefghijklmnopqrstuvwxyz0123456789';
 const CODERE=/^[A-HJKMNP-Z2-9]{16}$/;
 const STRAT=['',
- 'Archie mindig azt a cserét játssza, amely éppen most a legtöbb mezőt foglalja el, kis előnyben részesítve az új sorokba és oszlopokba érő utakat. Sosem nézi, mit építesz, ezért nem hárítja el a fenyegetéseidet: ha egy cserével nyerhetsz, hagyja.',
- 'Bruno az első útjával választ egy irányt, fentről lefelé vagy balról jobbra, és az egész játék alatt abba az irányba épít. Ha van nyerő cseréje, megjátssza, és ha neked van, elzárja, de csak egy lépéssel lát előre, így a két lépésnyire lévő veszélyt nem veszi észre.',
- 'Cal két lépéssel lát előre: minden jelölt cseréjénél megnézi az összes mezőt foglaló válaszodat, és azt a cserét játssza, amely után a legjobb válaszod mellett is a legjobban áll. Ismeri az előkészítő csere szabályát, és elzárja a nyerő cseréidet. Az előrelátása az első válaszodnál véget ér, így az olyan terv, amelyhez két cseréd kell, láthatatlan számára.',
- 'Dana legfeljebb négy lépéssel előre keres (az ő cseréje, a válaszod, az ő cseréje, a válaszod), de csak a legígéretesebb cserék között és csak néhány másodpercig. Ha azonnal nyerhet, megteszi. Amikor csak tud, mezőt foglal, akkor is, ha jobb lenne egy foglalást későbbre tartogatni, így egy hosszú játékban hamarabb elfogyhatnak a foglalásai, mint neked.',
- 'Edgar úgy játszik, mint Dana, amíg a tábla meg nem telik. Amikor nagyjából 18 szabad mező marad, a játék hátralévő részét pontosan kiszámolja, a semmit sem foglaló cserékkel együtt, mert a végét az dönti el, ki foglal utoljára. Ha neked nyerő cseréd van, minden cserét megvizsgál, és csak olyat játszik, amely után nem nyerhetsz azonnal. A legjobb esélyed a középjáték, mielőtt a pontos számolása elkezdődik.',
- 'Fern sosem épít az oldalak felé. Először minden olyan cserét elzár, amellyel nyerhetnél. Egyébként azt a cserét játssza, amely után a legtöbb élő nyitott útvége marad neki: olyan útvégek, amelyek következő mezője szabad, és a szükséges szám még megtalálható a táblán. A késői játékra fogad, ahol az nyer, aki utoljára tud mezőt foglalni.'];
-STRAT[8]='A Gyakorló lassan, de biztosan halad, csak a túlsó szélt próbálja elérni.';
+ 'Archie always plays the swap that claims the most tiles right now, with a small preference for roads that reach new rows and columns. He never looks at what you are building, so he does not stop your threats: once you can win with one swap, he lets you.',
+ 'Bruno picks one direction with his first road, top to bottom or left to right, and keeps building that way for the whole game. He takes a winning swap when he has one and blocks your winning swap when you have one, but he looks only one move ahead, so he cannot see danger that is two moves away.',
+ 'Cal looks two moves ahead: for each of his candidate swaps he checks every claiming reply you could make, and plays the swap that leaves him best off after your best answer. He knows the setup swap rule and blocks your winning swaps. His lookahead ends after your first reply, so a plan that needs two of your swaps is invisible to him.',
+ 'Dana searches up to four moves ahead (her swap, your reply, her swap, your reply), but only among the most promising swaps and only for a couple of seconds. If she can win at once, she does it. She claims tiles whenever she can, even when keeping a claim for later would be better, so in a long game she can run out of claims before you do.',
+ 'Edgar plays like Dana until the board fills up. When about 18 free tiles are left, he calculates the rest of the game exactly, including swaps that claim nothing, because the end is decided by who makes the last claim. When you have a winning swap, he checks every swap and plays only one after which you cannot win at once. Your best chance is the middle game, before his exact calculation starts.',
+ 'Fern never builds toward the sides. She first stops any swap that would let you win. Otherwise she plays the swap that leaves her the most live open road ends: ends whose next tile is free and whose needed number can still be found on the board. She is betting on the late game, where the last player able to claim a tile wins.'];
+STRAT[8]='Tutorial makes slow and steady progress, just trying to reach the other edge.';
 function rnd(n,al){let s='';try{const r=crypto.getRandomValues(new Uint32Array(n));for(const x of r)s+=al[x%al.length]}catch(e){for(let i=0;i<n;i++)s+=al[Math.random()*al.length|0]}return s}
 const fmtCode=c=>c.replace(/(.{4})(?=.)/g,'$1-');
 const normCode=s=>(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -4312,15 +4514,15 @@ const tmo=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({msg:'Th
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function newProfile(){return {code:rnd(16,AL),pid:rnd(12,PIDAL),nm:'player'+(1000+(Math.random()*9000|0)),c:Date.now(),w:{},h:{},srv:false}}
 function pfLocal(){
- let p=null;try{p=JSON.parse(LABLS.getItem(PFK)||'null')}catch(e){}
- try{PQ=JSON.parse(LABLS.getItem(PQK)||'[]');if(!Array.isArray(PQ))PQ=[]}catch(e){PQ=[]}
+ let p=null;try{p=JSON.parse(localStorage.getItem(PFK)||'null')}catch(e){}
+ try{PQ=JSON.parse(localStorage.getItem(PQK)||'[]');if(!Array.isArray(PQ))PQ=[]}catch(e){PQ=[]}
  if(!p||!CODERE.test(p.code||'')){p=newProfile()}
  p.w=p.w||{};p.h=p.h||{};if(!p.pid)p.pid=rnd(12,PIDAL);if(!p.nm)p.nm='player'+(1000+(Math.random()*9000|0));
  return p;
 }
 let PQ=[],PF=null,pfBusy=false,pfOff=false,pfRetry=0,pfNote='',pfCodeShown=false,pfMsg={};
 PF=pfLocal();
-function pfSave(){try{LABLS.setItem(PFK,JSON.stringify(PF));LABLS.setItem(PQK,JSON.stringify(PQ))}catch(e){}}
+function pfSave(){try{localStorage.setItem(PFK,JSON.stringify(PF));localStorage.setItem(PQK,JSON.stringify(PQ))}catch(e){}}
 pfSave();
 function applyU(P,u){
  for(const k in u){
@@ -4330,13 +4532,13 @@ function applyU(P,u){
  }
 }
 /* queue a write for the current profile; the first one also creates the record */
-function pfQueue(u){for(const k in u)if(!k.startsWith('w/'))delete u[k];applyU(PF,u);pfSave();return; /* LAB: wins, unlocks and stars stay in the lab's own browser storage; nothing is sent */
+function pfQueue(u){
  if(!PF.srv){u=Object.assign({pid:PF.pid,nm:PF.nm,c:PF.c},u);PF.srv=true}
  applyU(PF,u);PQ.push({code:PF.code,u});pfSave();pfFlush();
 }
 function pfIdle(){if(!net&&FB&&!SOLO.off&&(!SOLO.id||over||$('gm').hidden))soloSchedule(5000)}
 async function pfOnline(){await tmo(fbInit(true));if(SOLO.off){FB.db.goOnline();SOLO.off=false}}
-async function pfFlush(){return; /* LAB */
+async function pfFlush(){
  if(pfBusy||!PQ.length)return;
  pfBusy=true;
  try{
@@ -4348,7 +4550,7 @@ async function pfFlush(){return; /* LAB */
 }
 /* at page start: fetch the profile of the stored code. A record that is gone although this device had created it was deleted (here or on another device):
    start a fresh profile. If the server cannot be reached, keep using the local copy and never make a new code. */
-async function pfLoad(){return; /* LAB */
+async function pfLoad(){
  try{
   await pfOnline();
   const code=PF.code,r=(await tmo(FB.db.ref('players/'+code).once('value'))).val();
@@ -4385,9 +4587,9 @@ function pfGameEnd(){
   if(!old||old.mv!==e.mv||old.ud!==e.ud||old.w!==e.w||old.fv!==2)u['h/'+gid]=e;
   let note='';
   if(!net&&mode>=1&&mode<=6&&w==1){
-   if(!pfWon(mode)){u['w/'+mode+'/s']=1;note=LV[mode]+' stratégiája mostantól megtalálható a menüben.'}
-   if(!ud[1]){const st=tmStars(),old=pfStars(mode);STARRES={n:st,prev:old,undo:false};if(st>old)u['w/'+mode+'/st']=st; /* LAB: stars */
-    if(!pfClean(mode)){u['w/'+mode+'/c']=1;note+=(note?' ':'')+(mode<6?'Új ellenfél feloldva: '+LV[mode+1]+'.':'Gratulálunk, legyőzted az utolsó ellenfelet!')}}
+   if(!pfWon(mode)){u['w/'+mode+'/s']=1;note=LV[mode]+'’s strategy is now in the menu.'}
+   if(!ud[1]){const st=tmStars(),old=pfStars(mode);STARRES={n:st,prev:old,undo:false};if(st>old)u['w/'+mode+'/st']=st; /* stars */
+    if(!pfClean(mode)){u['w/'+mode+'/c']=1;note+=(note?' ':'')+(mode<6?'New opponent unlocked: '+LV[mode+1]+'.':'Congratulations, you beat the last opponent!')}}
    else STARRES={undo:true};
   }
   if(Object.keys(u).length)pfQueue(u);
@@ -4398,11 +4600,11 @@ function pfGameEnd(){
 function showStrat(k){
  let h='<h2>'+LV[k]+'</h2>';
  if(k==TUT)h+='<p>'+STRAT[TUT]+'</p>';
- else if(!pfWon(k))h+='<p>Nyerj legalább egy játékot '+LV[k]+' ellen, hogy lásd a stratégiáját.</p><p>'+(k<6?'Ha visszavonás nélkül nyersz, a következő ellenfelet is feloldod ('+LV[k+1]+'), és csillagokat szerzel':'Ha visszavonás nélkül nyersz, csillagokat szerzel')+': ★ minden eszközzel, ★★ egy eszközzel, ★★★ eszközök nélkül.</p>';
+ else if(!pfWon(k))h+='<p>Win at least one game against '+LV[k]+' to see the strategy.</p><p>'+(k<6?'If you win without using undo, you also unlock the next opponent, '+LV[k+1]+', and earn stars':'If you win without using undo, you earn stars')+': ★ with all tools, ★★ with one tool, ★★★ with no tools.</p>';
  else{
   h+='<p>'+STRAT[k]+'</p>';
-  if(k<6)h+='<p class="pfs">'+(pfClean(k)?'Visszavonás nélkül legyőzted: '+LV[k]+', így '+LV[k+1]+' feloldva.':'Győzd le visszavonás nélkül: '+LV[k]+', hogy feloldd: '+LV[k+1]+'.')+'</p>';
-  else h+='<p class="pfs">'+(pfClean(k)?'Visszavonás nélkül legyőzted Fernt.':'Le tudod győzni Fernt visszavonás nélkül?')+'</p>';
+  if(k<6)h+='<p class="pfs">'+(pfClean(k)?'You beat '+LV[k]+' without undo, so '+LV[k+1]+' is unlocked.':'Beat '+LV[k]+' without using undo to unlock '+LV[k+1]+'.')+'</p>';
+  else h+='<p class="pfs">'+(pfClean(k)?'You beat Fern without undo.':'Can you beat Fern without using undo?')+'</p>';
  }
  $('sgb').innerHTML=h;$('sgo').hidden=false;$('sgx').focus();
 }
@@ -4586,7 +4788,7 @@ function dlFile(name,text,type){
  const u=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'})),a=document.createElement('a');
  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
 }
-$('rbv').textContent='Szabályverzió: '+RL+' · Játékszabály-változat: '+HTP_REV;
+$('rbv').textContent='Rules version '+RL+' · How to play revision '+HTP_REV;
 
 pfLoad();
 </script>
@@ -4685,11 +4887,11 @@ const BOTS=(()=>{
   api.freeTiles=function(s){s=S(s);var o=[];for(var i=0;i<N*N;i++)if(free(s,i))o.push(i);return o};
   api.swaps=function(s){return pairs(S(s))};
   api.canClaim=function(s,a,b,p){s=S(s);chk(s,a,b);return pf(s,a,b,P(s,p)).length>0};
-  /* LAB: claimCount: how many new tiles the swap would claim for the player. Same run search as canClaim (numbers swapped for a moment, then back),
+  /* claimCount: how many new tiles the swap would claim for the player. Same run search as canClaim (numbers swapped for a moment, then back),
      no copy, nothing locked. Road completion only joins tiles that are already the player's, so it never adds new tiles and is not needed here. */
   api.claimCount=function(s,a,b,p){s=S(s);p=P(s,p);chk(s,a,b);var f=pf(s,a,b,p);if(!f.length)return 0;var seen={},n=0,i,k,c,x;
    for(i=0;i<f.length;i++){c=f[i].cells;for(k=0;k<c.length;k++){x=c[k];if(seen[x])continue;seen[x]=1;if(s.lh[x]!==p&&s.lv[x]!==p)n++}}return n};
-  /* LAB: sides: copy, swap, the full claiming rules, then one win check for that player (are two opposite sides connected). true / false. */
+  /* sides: copy, swap, the full claiming rules, then one win check for that player (are two opposite sides connected). true / false. */
   api.sides=function(s,a,b,p){s=S(s);p=P(s,p);chk(s,a,b);var t=clone(s);t.nw=0;play(t,a,b,p);return wins(t,p)};
   api.claims=function(s,a,b,p){
    s=S(s);p=P(s,p);chk(s,a,b);
@@ -4704,7 +4906,6 @@ const BOTS=(()=>{
    st[p]=n?0:st[p]+1;
    /* the same end checks, in the same order, as the game after every swap */
    if(wins(t,p))res={winner:p,how:'connected'};
-   else if(wins(t,3-p))res={winner:3-p,how:'connected'};
    else if(clk&&st[p]>=CAPL)res={winner:3-p,how:'setup'};
    else if(!hasMove(t))res={winner:p,how:'last'};
    var ns=wrap(t.v,t.lh,t.lv,t.segs,3-p,s.me,st,s.swaps+1,res);
@@ -5093,7 +5294,7 @@ const BOTS=(()=>{
   RP=true; /* the test drives the game's own swap code in replay mode: nothing is saved, logged or sent. Close reloads the page. */
   $('menu').hidden=true;$('gm').hidden=true;$('ol').hidden=true;
   let box=$('bto');
-  if(!box){box=document.createElement('div');box.id='bto';box.innerHTML='<div id="btp" role="dialog" aria-modal="true" aria-label="Bot self-test"><button class="n" id="btx" aria-label="Bezárás">✕</button><div id="btb"></div></div>';document.body.appendChild(box)}
+  if(!box){box=document.createElement('div');box.id='bto';box.innerHTML='<div id="btp" role="dialog" aria-modal="true" aria-label="Bot self-test"><button class="n" id="btx" aria-label="Close">✕</button><div id="btb"></div></div>';document.body.appendChild(box)}
   box.hidden=false;
   $('btx').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);location.reload()};
   const rows=[],T0=now();
@@ -5329,7 +5530,7 @@ const SIMS=(()=>{
    stk[p]=n?0:stk[p]+1;
    const L={p,a,b,n:nt,segs:t.segs.slice(sb),ms:Math.round(ms)};if(stp!=null)L.st=stp;log.push(L);
    let w=0,r=0;
-   if(wins(t,p))w=p;else if(wins(t,3-p))w=3-p;else if(clk&&stk[p]>=CAPL){w=3-p;r=1}else if(!hasMove(t)){w=p;r=2}
+   if(wins(t,p))w=p;else if(clk&&stk[p]>=CAPL){w=3-p;r=1}else if(!hasMove(t)){w=p;r=2}
    if(w){L.w=w;if(r)L.r=r;res={w,r}}
    s=t;p=3-p;
   }
@@ -5424,10 +5625,10 @@ const reduce=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{m
 
 function makeDemo(host){
  host.setAttribute('role','img');
- host.setAttribute('aria-label','Animált példa: Piros és Kék felváltva cserél fel két mezőt, hogy utakat foglaljon. Piros összeköti a tábla tetejét és alját, és nyer.');
+ host.setAttribute('aria-label','Animated example: Red and Blue take turns swapping two tiles to claim roads. Red connects the top and the bottom of the board and wins.');
  if(host.id=='dm1'){
   host.classList.add('lk');host.setAttribute('role','button');host.tabIndex=0;
-  host.setAttribute('aria-label','Játékszabály. Animált példa egy játékra; aktiváld a szabályok megnyitásához.');
+  host.setAttribute('aria-label','How to play. Animated example of a game; activate to open the rules.');
   const open=()=>{const a=document.getElementById('rl2');if(a)a.click()};
   host.addEventListener('click',open);
   host.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();open()}});
@@ -5457,7 +5658,7 @@ function makeDemo(host){
   for(const sg of st.sg)for(let k=0;k<sg[1].length-1;k++){
    const [x1,y1]=ctr(sg[1][k]),[x2,y2]=ctr(sg[1][k+1]);
    const col=OC[sg[0]],B=5,hz=y1==y2,lx=Math.min(x1,x2),ty=Math.min(y1,y2),dx=Math.sign(x2-x1),dy=Math.sign(y2-y1),rr=S*.4;
-   h+='<line x1="'+(x1+dx*rr)+'" y1="'+(y1+dy*rr)+'" x2="'+(x2-dx*rr)+'" y2="'+(y2-dy*rr)+'" style="stroke:'+col+'" stroke-width="15" stroke-linecap="round"/>';
+   h+=roadTab(x1,y1,x2,y2,rr,col);
    h+=hz?'<rect x="'+(lx+S/2-B)+'" y="'+(ty-S/2+2)+'" width="'+(MG+2*B)+'" height="'+(S-4)+'" style="fill:'+col+'"/>'
         :'<rect x="'+(lx-S/2+2)+'" y="'+(ty+S/2-B)+'" width="'+(S-4)+'" height="'+(MG+2*B)+'" style="fill:'+col+'"/>';
   }

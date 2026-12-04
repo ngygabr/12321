@@ -66,14 +66,15 @@ const WIN=[{k:'d1',t:'Last 24 hours'},{k:'d5',t:'Last 5 days'},{k:'all',t:'Overa
 let D=null,USER=null;
 
 /* ---------- sign-in ---------- */
-$('signin').onclick=async()=>{
+async function signIn(){
  note('');
  try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
  catch(e){note('Sign-in failed: '+esc(e.message||e.code)+'. If a popup blocker stopped it, allow popups for this page and try again.',true)}
-};
+}
+$('signin').onclick=signIn;
 auth.onAuthStateChanged(u=>{
  USER=u&&!u.isAnonymous?u:null;
- if(!USER){$('who').innerHTML='<button class="pri" id="signin2">Sign in with Google</button>';$('signin2').onclick=$('signin').onclick;$('refresh').hidden=$('export').hidden=true;return}
+ if(!USER){$('who').innerHTML='<button class="pri" id="signin2">Sign in with Google</button>';$('signin2').onclick=signIn;$('refresh').hidden=$('export').hidden=true;return}
  $('who').innerHTML='<span>'+esc(USER.email||'')+'</span><span class="mute">· ID <code id="uid">'+esc(USER.uid)+'</code></span><button id="cp">Copy ID</button><button id="so">Sign out</button>';
  $('cp').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(USER.uid);
  $('so').onclick=()=>auth.signOut();

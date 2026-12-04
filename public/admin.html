@@ -110,7 +110,7 @@ function build(st,so,pl,ex){
   const tools=ent.filter(x=>x.startsWith('t.')).map(x=>x.slice(2).split(',')[0]);
   const last=ent.length?+ent[ent.length-1].split(',').pop():0;
   const x={id,pid,t:g.t,mode:g.lv,n:g.n,swaps:ent.filter(x=>/^\d/.test(x)).length,undos:ent.filter(x=>x.startsWith('u,')).length,tools,dur:last,
-   e:g.e===undefined?null:g.e,online:false};
+   e:g.e===undefined?null:g.e,online:false,tm:g.tm||null};
   games.push(x);soloById[id]=x;
  }
  const players={},seen=(pid,t)=>{if(!pid||excl.has(pid)||!(t>0))return;const p=players[pid]||(players[pid]={pid,first:t,games:[]});if(t<p.first)p.first=t};
@@ -120,7 +120,7 @@ function build(st,so,pl,ex){
   for(const gid in (p.h||{})){
    const h=p.h[gid];if(!h)continue;
    const s=soloById[gid];
-   if(s){s.tm=h.tm||null;s.histUndos=h.ud}
+   if(s){s.tm=s.tm||h.tm||null;s.histUndos=h.ud}
    else if(h.m==7&&typeof h.t=='number'){games.push({id:gid,pid:p.pid,t:h.t,mode:7,n:h.n,swaps:h.sw||0,undos:0,tools:[],dur:0,e:h.w||0,online:true,me:h.me})}
   }
  }
@@ -226,12 +226,15 @@ function secMilestones(){
  ]),'Number of players who did this for the first time in the period.');
 }
 function secTools(){
- const uses=w=>{const a=[];for(const g of D.games)if(inW(g.t,w))for(const id of g.tools)a.push(id.startsWith('u:')?'custom':id);return a};
+ /* every tool use split by the game's tool mode: uses in "all tools" games / uses in "one tool" games */
+ const mo=g=>!g.tm?'?':String(g.tm).startsWith('one')?'one':g.tm;
+ const uses=w=>{const a=[];for(const g of D.games)if(inW(g.t,w))for(const id of g.tools)a.push({id:id.startsWith('u:')?'custom':id,m:mo(g)});return a};
+ const split=(w,f)=>{const u=uses(w).filter(f);if(!u.length)return null;const k=u.filter(x=>x.m=='?').length;return u.filter(x=>x.m=='all').length+' / '+u.filter(x=>x.m=='one').length+(k?' (+'+k+' ?)':'')};
  const ids=['danger','most','connect','sim','partner','live','custom'];
- const rows=[{t:'Tool uses',x:'every time a tool showed its result',f:w=>uses(w).length},
-  ...ids.map(id=>({t:TOOLN[id],sub:1,f:w=>{const n=uses(w).filter(x=>x==id).length;return n||null}})),
+ const rows=[{t:'Tool uses, all tools / one tool',x:'every time a tool showed its result, by the game’s tool mode',f:w=>split(w,()=>true)},
+  ...ids.map(id=>({t:TOOLN[id],sub:1,f:w=>split(w,x=>x.id==id)})),
   {t:'Games with at least one tool use',x:'of games where tools were allowed',f:w=>{const g=D.games.filter(x=>inW(x.t,w)&&vsComputer(x)&&x.tm&&x.tm!='none');return g.length?pct(g.filter(x=>x.tools.length).length,g.length)+' of '+g.length:null}}];
- return card('Tools',table(rows));
+ return card('Tools',table(rows),'“(+n ?)” = uses in unfinished games from before 4 December, whose tool mode is unknown.');
 }
 function secBots(){
  const B=[];for(const pid in D.stats)for(const id in (D.stats[pid].bots||{}))B.push(D.stats[pid].bots[id]);

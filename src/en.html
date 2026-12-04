@@ -4275,7 +4275,7 @@ function soloBegin(v,first){
  try{
   SOLO.id=soloId();SOLO.t0=performance.now();SOLO.seq=0;SOLO.e=null;SOLO.pend=[];
   soloPush({n:N,lv:mode,f:first||1,rv:rv,clk:clk,rl:RL,board:v.join(''),t:'ts'});
-  if(PF&&PF.pid)soloPush({pid:PF.pid});
+  if(PF&&PF.pid)soloPush({pid:PF.pid});if(mode>0)soloPush({tm:tmTxt()}); /* tool mode of the game, for the dashboard */
  }catch(e){SOLO.id=null}
 }
 function soloStop(wait){SOLO.id=null;clearTimeout(SOLO.idle);if(SOLO.q.length||SOLO.inflight)soloFlush();soloSchedule(wait||5000)}

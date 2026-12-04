@@ -66,7 +66,7 @@
         },
         "lv": {
           ".write": "auth != null && !data.exists() && $id.matches(/^[a-z0-9]{16,24}$/)",
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 6"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
         },
         "f": {
           ".write": "auth != null && !data.exists() && $id.matches(/^[a-z0-9]{16,24}$/)",
@@ -91,7 +91,7 @@
         "m": {
           "$k": {
             ".write": "auth != null && !data.exists() && $id.matches(/^[a-z0-9]{16,24}$/) && $k.matches(/^[0-9]{1,4}$/) && root.child('solo').child($id).child('board').exists()",
-            ".validate": "newData.isString() && newData.val().matches(/^([0-9]{1,2},[0-9]{1,2}|[ur]),[0-9]{1,8}$/)"
+            ".validate": "newData.isString() && newData.val().matches(/^([0-9]{1,2},[0-9]{1,2}|[ur]|t\\.[a-z]{2,12}|t\\.u:[a-z0-9]{6,16}),[0-9]{1,8}$/)"
           }
         },
         "e": {
@@ -144,6 +144,118 @@
         "h": {
           "$g": {
             ".validate": "$g.matches(/^[A-Za-z0-9]{1,40}$/) && newData.hasChildren(['t','m'])"
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "stats": {
+      "$pid": {
+        ".validate": "$pid.matches(/^[a-z0-9]{12}$/)",
+        "ctx": {
+          "firstRef": {
+            ".write": "auth != null && !data.exists()",
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+          },
+          "firstReferrer": {
+            ".write": "auth != null && !data.exists()",
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+          },
+          "timeZone": {
+            ".write": "auth != null",
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+          },
+          "browserLang": {
+            ".write": "auth != null",
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+          },
+          "input": {
+            ".write": "auth != null",
+            ".validate": "newData.val() === 'touch' || newData.val() === 'mouse'"
+          },
+          "lastSeenAt": {
+            ".write": "auth != null",
+            ".validate": "newData.isNumber()"
+          },
+          "activeDays": {
+            ".write": "auth != null",
+            ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "settings": {
+          "scheme": {
+            ".write": "auth != null",
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+          },
+          "shape": {
+            ".write": "auth != null",
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+          },
+          "language": {
+            ".write": "auth != null",
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 8"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "ms": {
+          "$k": {
+            ".write": "auth != null && !data.exists()",
+            ".validate": "$k.matches(/^[A-Za-z]{2,32}$/) && newData.isNumber()"
+          }
+        },
+        "bots": {
+          "$b": {
+            ".validate": "$b.matches(/^[a-z0-9]{6,16}$/)",
+            "createdAt": {
+              ".write": "auth != null && !data.exists()",
+              ".validate": "newData.isNumber()"
+            },
+            "versions": {
+              ".write": "auth != null",
+              ".validate": "newData.isNumber()"
+            },
+            "sim": {
+              "$o": {
+                ".validate": "$o.matches(/^(a[0-9]{1,2}|bot)$/)",
+                "games": {
+                  ".write": "auth != null",
+                  ".validate": "newData.isNumber()"
+                },
+                "wins": {
+                  ".write": "auth != null",
+                  ".validate": "newData.isNumber()"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "tools": {
+          "$t": {
+            ".validate": "$t.matches(/^[a-z0-9]{6,16}$/)",
+            "createdAt": {
+              ".write": "auth != null && !data.exists()",
+              ".validate": "newData.isNumber()"
+            },
+            "versions": {
+              ".write": "auth != null",
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         },
         "$other": {

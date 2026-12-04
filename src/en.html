@@ -690,7 +690,7 @@ body.tlm .tcz{display:block}
 
 This document aims to define 12321 for anyone who intends to write their own game engine or process the game logs with other tools. It only describes the rules, says nothing about strategy.
 
-**Rules version 5 · Rulebook revision 2.** Two numbers identify what you are reading:
+**Rules version 5 · Rulebook revision 3.** Two numbers identify what you are reading:
 
 - The **rules version** says which rules a game was played under. Every game log carries it. If a log says a different rules version than this document, this document may not describe that game: see the changelog at the end.
 - The **rulebook revision** counts changes to this text (wording, examples) that did not change the rules.
@@ -1068,7 +1068,7 @@ The first condition always holds. The other two are best effort: the generator h
 
 ## Game logs
 
-**Log format 3.** The log format below is specified here first. The download buttons on the game's profile page produce it. It is **log format 3**.
+**Log format 4.** The log format below is specified here first. The download buttons on the game's profile page produce it. It is **log format 4**.
 
 The download comes in two forms that contain exactly the same information. Use the **text** form for reading yourself and for giving to a chatbot. Use the **JSON** form if you want to build your own tool or program.
 
@@ -1092,7 +1092,7 @@ The download comes in two forms that contain exactly the same information. Use t
 **Text form, shortened example** (the first swap of Example 1; the dots stand for the omitted swaps and the full end board):
 
 ```text
-12321 GAME LOG | log format 3 | rules version 5 | rulebook revision 2
+12321 GAME LOG | log format 4 | rules version 5 | rulebook revision 3
 Tiles: column letter + row number, A1 = top left. Grids: numbers on the left, locks on the right
 (first mark = row road owner, second mark = column road owner; R Red, B Blue, . none).
 
@@ -1122,7 +1122,7 @@ END   (values | locks)
 
 ```json
 {
-  "format": 3, "rules": 5, "rulebook": 2,
+  "format": 4, "rules": 5, "rulebook": 3,
   "games": [{
     "game": 1,
     "mode": "computer", "opponent": "Archie", "size": 7,
@@ -1150,6 +1150,12 @@ Allowed values: `mode` is `computer`, `online` or `two_players`; `opponent` is t
 - Each swap has **steps**: how many steps a custom bot used for that swap (null for people and built-in opponents). A step is a function call or a loop round in the bot's code, counted the same on every device. The text form has a steps column only when the game has at least one bot swap, written short (for example 150k, 2.7M).
 - **end** can also be `bot_forfeit` (the bot gave an illegal answer or stopped with an error; the other player wins) or `aborted` (no winner). For `aborted`, `reason` is `step_budget` (the bot used its whole budget of 100 million steps), `stopped_by_player` (the player stopped a bot that thought for more than 30 seconds) or `bot_could_not_run`. An aborted game is not a draw: the rules have none; the game was stopped from outside.
 
+**Log format 4.** Adds to format 3:
+
+- Games against the computer or your own bot have **tool_mode** and **tool_uses**. `tool_mode` is `none`, `one` or `all` (which tools the game allowed). `tool_uses` lists every time a tool showed its result, in order: `after_swap` (how many swaps had been made in the game at that moment), `tool` (`danger`, `most`, `connect`, `sim`, `partner`, `live`, or `custom` for your own tool) and `name` (the tool's name; null for a custom tool that was deleted since). Choosing new input tiles runs a tool again, so it counts as another use. Uses after swaps that were later undone stay listed, so `after_swap` can be larger than the swaps of the finished line of play.
+- `tool_uses` is an empty list when no tool was used, and null when tool use was not recorded (games saved before log format 4). Online and two-player games have neither key.
+- The text form has a **TOOLS** section between SWAPS and END, for example "TOOLS  (tool mode: all)" followed by one line per use such as "after swap 4: Am I in danger?", or "no tool used".
+
 ## Checking your own engine
 
 If you build an engine from this document, or a chatbot reads it, these checks show whether the rules were understood. The claiming and winning rules above were tested this way: an engine written from this text alone gave the same roads, locks, new-tile counts and wins as the game over 97,000 random swaps.
@@ -1174,6 +1180,7 @@ A log lists only the finished line of play, so undone swaps cannot be replayed. 
 | --- | --- | --- |
 | 1 | 2026-11-16 | First draft. |
 | 2 | 2026-11-21 | Log format 3 (custom bots, simulations, steps, bot_forfeit and aborted endings); Your bots mode. |
+| 3 | 2026-12-04 | Log format 4: tool mode and tool uses. |
 </script>
 <script type="text/plain" id="tkt">
 # 12321 – Tool kit
@@ -1814,6 +1821,9 @@ Give it this whole file. A good first request: "Write a 12321 bot that follows t
    any = true: any tile may be input (also road tiles); otherwise only free (swappable) tiles.
    "Me" is Red: against the computer and your bots the person always plays Red. */
 var TL={id:null,inp:[],out:new Set(),key:''},TLOG=[];
+/* tool uses of the current game, for the game log: [swaps made so far, tool id]; a new game starts an empty list */
+let TU=[];
+function tuAdd(id){if(net||over||RP||!cur)return;TU.push([log.length,id]);soloEv('t.'+id);saveGame()}
 const TL_ME=1,TL_OPP=2;
 const TOOLS=[
  {id:'danger',name:'Am I in danger?',inp:0,fill:true,
@@ -2180,6 +2190,7 @@ async function tlCompute(){
  if(seq!==TL.seq||TL.id!==t.id||key!==tlKey())return; /* a newer click, another tool, or the board changed meanwhile */
  TL.run=false;
  if(r.err){TL.bad[t.id]=r.err;TL.out=new Set()}else{delete TL.bad[t.id];TL.out=new Set(r.tiles)}
+ if(!r.err)tuAdd(t.id);
  TLOG.push({at:new Date().toISOString(),tool:t.custom?'custom "'+t.name+'"':t.id,n:N,swaps:log.length,turn,over:!!over,inp:inp.map(i=>tn(i,N)),out:(r.tiles||[]).map(i=>tn(i,N)).sort(),
   steps:r.steps||0,budget:st.budget,err:r.err||'',ms:Math.round(performance.now()-t0)});
  tlPanel();render();
@@ -2355,7 +2366,7 @@ function twOpen(id){
  const u=id?TLU.find(t=>t.id==id):null;
  if(TL.id)tlOff(),render();
  TW={id:u?u.id:'',c0:u?u.code:TL_CODE.starter,n0:u?u.name:'My custom tool',busy:false,chk:null};
- twDraw();$('two').hidden=false;$('two').scrollTop=0;$('twx').focus();
+ twDraw();$('two').hidden=false;$('two').scrollTop=0;$('twx').focus();stMs('toolWorkshopOpened');
 }
 function twDraw(keep){
  const code=keep?$('twc').value:TW.c0,nm=keep?$('twn').value:TW.n0;
@@ -2400,11 +2411,11 @@ async function twSave(){
  const v=await twVerify(code);
  if(!TW)return;TW.busy=false;
  if(v.err){twSay('Not saved. '+v.err,'bad');return}
- const rec={id:TW.id||rnd(10,PIDAL),name,code,set:v.set,t:Date.now()},old=TLU.slice();
+ const rec={id:TW.id||rnd(10,PIDAL),name,code,set:v.set,t:Date.now()},old=TLU.slice(),prevCode=(TLU.find(t=>t.id===rec.id)||{}).code;
  const i=TLU.findIndex(t=>t.id===rec.id);if(i>=0)TLU[i]=rec;else TLU.push(rec);
  if(!tlStoreU()){TLU=old;twSay('Not saved: this browser does not allow the game to store data (private mode or storage is full).','bad');return}
  delete TL.bad['u:'+rec.id];
- const isNew=!TW.id;TW.id=rec.id;TW.c0=code;TW.n0=name;
+ const isNew=!TW.id;TW.id=rec.id;TW.c0=code;TW.n0=name;stToolSaved(rec.id,isNew,prevCode!==code);
  twDraw(true);tlBuild();twSay(isNew?(document.body.classList.contains('tlm')?'Saved. Close the workshop to find it in the tools card.':'Saved. Close the workshop to find it under “Your tools” in the tools panel.'):'Saved.','ok');
 }
 function twDelete(){
@@ -3506,7 +3517,7 @@ function init(v0,first){
  N=+$('size').value;mode=+$('mode').value;streak=[0,0,0];ud=[0,0,0];
  buildLN();
  const v=Array.isArray(v0)?v0:genBoard();
- GID=rnd(16,PIDAL);tTurn=performance.now();tPend=null;firstP=first||1;cur=mk(v);start=v.slice();log=[];sel=null;sel2=null;turn=first||1;over=false;moves=0;info='';hist=[];fut=[];tok++;busy=false;bAxis={1:null,2:null};
+ GID=rnd(16,PIDAL);tTurn=performance.now();tPend=null;firstP=first||1;cur=mk(v);start=v.slice();log=[];TU=[];sel=null;sel2=null;turn=first||1;over=false;moves=0;info='';hist=[];fut=[];tok++;busy=false;bAxis={1:null,2:null};
  render();
  if(RP)return;
  if(net){soloStop();clearSaved()}else{soloBegin(v,first);saveGame()}
@@ -3558,9 +3569,9 @@ function stDraw(){
 const LANGS=[['en','English'],['hu','Magyar']];
 const LANG=(()=>{try{const l=localStorage.getItem('12321.lang');return LANGS.some(x=>x[0]==l)?l:'en'}catch(e){return 'en'}})();
 $('cog').onclick=()=>{if(!$('stp').hidden||!$('logp').hidden)stClose();else stOpen(true)}; /* one more tap closes the layer and any log box */
-$('stc').onclick=()=>{sc=(sc+1)%SCHEMES.length;try{localStorage.setItem('12321.scheme',sc)}catch(e){}applyScheme();stDraw();if(!busy)render()};
+$('stc').onclick=()=>{sc=(sc+1)%SCHEMES.length;try{localStorage.setItem('12321.scheme',sc)}catch(e){}stSettings();applyScheme();stDraw();if(!busy)render()};
 $('stl').onclick=()=>{const i=LANGS.findIndex(x=>x[0]==LANG),nx=LANGS[(i+1)%LANGS.length][0];try{saveGame()}catch(e){}try{localStorage.setItem('12321.lang',nx)}catch(e){}location.reload()};
-$('sts').onclick=()=>{tabSh=(tabSh+1)%TABS.length;try{localStorage.setItem('12321.tab',tabSh)}catch(e){}stDraw();if(!busy)render()};
+$('sts').onclick=()=>{tabSh=(tabSh+1)%TABS.length;try{localStorage.setItem('12321.tab',tabSh)}catch(e){}stSettings();stDraw();if(!busy)render()};
 function logOpen(k){const p=$('logp');if(!p.hidden&&LOGK==k){p.hidden=true;stSync();return}LOGK=k;p.hidden=false;stSync();$('logt').value=logText();$('logc').textContent='Copy';try{p.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
 $('stg').onclick=()=>{stOpen(false);logOpen(0)};$('stt').onclick=()=>{stOpen(false);logOpen(1)};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&(!$('stp').hidden||!$('logp').hidden)){stClose();$('cog').focus()}});
@@ -3587,7 +3598,7 @@ $('hint').onclick=e=>{
  const l=$('hint');l.textContent='No hint available';
  hintMsgT=setTimeout(()=>{l.textContent='Give me a hint';hintMsgT=0},2000);
 };
-$('rl').onclick=e=>{e.preventDefault();$('rbo').hidden=false;$('rbo').scrollTop=0;$('rbx').focus()};
+$('rl').onclick=e=>{e.preventDefault();stMs('howToPlayOpened');if(!$('gm').hidden&&!over)stMs('howToPlayMidGame');$('rbo').hidden=false;$('rbo').scrollTop=0;$('rbx').focus()};
 const closeRb=()=>{$('rbo').hidden=true;$('rl').focus()};
 $('rbx').onclick=closeRb;
 $('rbo').onclick=e=>{if(e.target==$('rbo'))closeRb()};
@@ -3831,7 +3842,7 @@ function cbOpen(id){
  const b=id?cbGet(id):null;
  if(WS&&WS.sim&&WS.sim.ctl)WS.sim.ctl.cancel();
  WS={id:b?b.id:'',c0:b?b.code:CB_STARTER,n0:b?cbName(b):'My custom bot',busy:false,chk:null,sim:null,simN:5,simO:'a1',simZ:sz};
- wsDraw();$('bwo').hidden=false;$('bwo').scrollTop=0;$('bwx').focus();
+ wsDraw();$('bwo').hidden=false;$('bwo').scrollTop=0;$('bwx').focus();stMs('botWorkshopOpened');
 }
 function wsDraw(keep){
  const code=keep?$('bwc').value:WS.c0,nm=keep?$('bwn').value:WS.n0;
@@ -3866,10 +3877,10 @@ async function wsSave(){
  if(!WS)return;wsBusy(false);
  if(e){wsSay('Not saved. '+cbErr(e),'bad');return}
  const fp=await BOTS.fingerprint(code);
- const rec={id:WS.id||rnd(10,PIDAL),name:name||'My custom bot',code,fp,t:Date.now()},old=CBL.slice();
+ const rec={id:WS.id||rnd(10,PIDAL),name:name||'My custom bot',code,fp,t:Date.now()},old=CBL.slice(),prevFp=(cbGet(rec.id)||{}).fp;
  const i=CBL.findIndex(b=>b.id===rec.id);if(i>=0)CBL[i]=rec;else CBL.push(rec);
  if(!cbStore()){CBL=old;wsSay('Not saved: this browser does not allow the game to store data (private mode or storage is full).','bad');return}
- const isNew=!WS.id;WS.id=rec.id;WS.c0=code;WS.n0=rec.name;
+ const isNew=!WS.id;WS.id=rec.id;WS.c0=code;WS.n0=rec.name;stBotSaved(rec.id,isNew,prevFp!==fp);
  wsDraw(true);wsSay(isNew?'Saved. Close the workshop and pick it in the menu to play it.':'Saved.','ok');
 }
 async function wsCheck(){
@@ -4017,6 +4028,7 @@ function wsSimStart(){
   else if(ev=='game'){S.res=all.slice();bar(S.res.length/G);$('bwsres').innerHTML=wsSimRes(S,false)}
   else if(ev=='end'||ev=='error'){
    S.ctl=null;S.res=all.slice();
+   if(ev=='end')stSim(WS.id,S);
    $('bwsp').hidden=true;$('bwsr').disabled=false;$('bwt').disabled=false;$('bwso').disabled=false;
    for(const x of document.querySelectorAll('.bwng button'))x.disabled=false;
    $('bwsres').innerHTML=wsSimRes(S,true);
@@ -4078,7 +4090,7 @@ $('onote').textContent='';
 $('mk').onclick=createRoom;
 $('jn').onclick=()=>{const c=$('jc').value.trim().toUpperCase();if(!/^[A-Z0-9]{4}$/.test(c)){menuNote('Type the 4-character code from your friend.');return}joinFlow(c,false)};
 $('cont').onclick=()=>joinFlow(lastRoom(),false);
-$('rl2').onclick=e=>{e.preventDefault();$('rbo').hidden=false;$('rbo').scrollTop=0;$('rbx').focus()};
+$('rl2').onclick=e=>{e.preventDefault();stMs('howToPlayOpened');$('rbo').hidden=false;$('rbo').scrollTop=0;$('rbx').focus()};
 $('mb').onclick=()=>{if(net)ask('Leave this game? You can come back with code '+net.code+'.','Leave',showMenu);else if(log.length&&!over)ask('Leave this game? Your progress will be lost.','Leave',showMenu);else showMenu()};
 $('new').onclick=e=>{const go=ev=>working($('new'),()=>init(),ev);if(log.length&&!over)ask('Start a new game? The current game will be lost.','New game',()=>go());else go(e)};
 let fitT=0;const refit=()=>{if(cur)render()};
@@ -4126,7 +4138,7 @@ async function createRoom(){
   N=sz;buildLN();const board=genBoard().join('');
   for(let t=0;t<6;t++){
    const code=rcode();
-   try{await FB.db.ref('rooms/'+code).set({n:sz,a:FB.uid,g:0,rl:RL,act:FB.ts,games:{0:{board,f:'a'}}})}
+   try{await FB.db.ref('rooms/'+code).set({n:sz,a:FB.uid,g:0,rl:RL,act:FB.ts,games:{0:{board,f:'a'}}});stMs('roomCreated')}
    catch(e){if(e.code=='PERMISSION_DENIED'&&t<5)continue;throw e}
    await enterRoom(code);return;
   }
@@ -4150,7 +4162,7 @@ async function enterRoom(code){
  if((r.rl||1)!==RL)throw {msg:'This game was started with a different version of 12321 (the rules differ). Reload the page; if that does not help, start a new game from the menu.'}
  if(r.a!==FB.uid&&r.b!==FB.uid){
   if(r.b)throw {msg:'This game already has two players.'};
-  try{await ref.child('b').set(FB.uid)}
+  try{await ref.child('b').set(FB.uid);stMs('roomJoined')}
   catch(e){const r2=(await ref.once('value')).val();if(r2&&r2.b&&r2.b!==FB.uid)throw {msg:'This game already has two players.'};throw e}
  }
  remember(code);
@@ -4310,7 +4322,7 @@ function clearSaved(){try{localStorage.removeItem('12321.game')}catch(e){}}
 function saveGame(){
  if(net||RP||!cur||$('gm').hidden)return;
  try{
-  localStorage.setItem('12321.game',JSON.stringify({rl:RL,n:N,m:mode,rv,clk,f:firstP,v:start,mv:log.map(l=>[l.a,l.b,l.ms==null?-1:l.ms,l.st==null?-1:l.st]),ud:ud,bid:mode==CBM&&CB?CB.id:null,ff:over&&log.length&&log[log.length-1].r==3?1:0,ab:over&&log.length&&log[log.length-1].r==4?log[log.length-1].ab:0,
+  localStorage.setItem('12321.game',JSON.stringify({rl:RL,n:N,m:mode,rv,clk,f:firstP,v:start,mv:log.map(l=>[l.a,l.b,l.ms==null?-1:l.ms,l.st==null?-1:l.st]),ud:ud,tu:TU,bid:mode==CBM&&CB?CB.id:null,ff:over&&log.length&&log[log.length-1].r==3?1:0,ab:over&&log.length&&log[log.length-1].r==4?log[log.length-1].ab:0,
    sid:SOLO.id,seq:SOLO.seq,e:SOLO.e,ms:SOLO.id?Math.round(performance.now()-SOLO.t0):0,pend:SOLO.pend}));
  }catch(e){}
 }
@@ -4324,7 +4336,7 @@ function resumeSaved(){
   $('menu').hidden=true;$('ol').hidden=true;$('gm').hidden=false;
   RP=true;init(g.v,g.f);
   for(const [a,b,ms,st] of g.mv){if(over)break;doMove(a,b);log[log.length-1].ms=ms>=0?ms:null;if(st>=0)log[log.length-1].st=st}
-  RP=false;ud=Array.isArray(g.ud)&&g.ud.length==3?g.ud.map(x=>+x||0):[0,0,0];
+  RP=false;TU=Array.isArray(g.tu)?g.tu.filter(x=>Array.isArray(x)&&x.length==2):[];ud=Array.isArray(g.ud)&&g.ud.length==3?g.ud.map(x=>+x||0):[0,0,0];
   SOLO.id=g.sid||null;SOLO.seq=g.seq||0;SOLO.e=g.e===undefined?null:g.e;SOLO.t0=performance.now()-(g.ms||0);
   SOLO.q=(g.pend||[]).slice();SOLO.pend=SOLO.q.slice();
   if(SOLO.id&&SOLO.q.length){soloFlush();soloSchedule(90000)}
@@ -4604,12 +4616,12 @@ function pfGameEnd(){
   const gid=net?'o'+net.code+'g'+net.gen+'x'+pfHash(start.join('')):(SOLO.id||GID);
   const e={t:Date.now(),m,n:N,f:firstP,me,w,e:L.r==4?'a':L.r==3?'f':L.r==2?'l':L.r?'s':w?'c':'x',sw:log.length,ud:net?-1:mode>0?ud[1]:ud[1]+ud[2],rl:RL,b:start.join(''),mv:log.map(l=>l.a+','+l.b).join(';')};
   if(m==CBM&&CB){e.bn=CB.name;e.bf=CB.fp||'';e.sp=log.map(l=>l.st==null?'':l.st).join(';');if(L.r==4)e.ab=L.ab}
-  e.fv=2;e.tm=tmTxt();e.ms=log.map(l=>l.ms==null?'':l.ms).join(';');e.nt=log.map(l=>l.n||0).join(';');
+  e.fv=3;e.tu=TU.map(x=>x[0]+':'+x[1]).join(';');e.tm=tmTxt();e.ms=log.map(l=>l.ms==null?'':l.ms).join(';');e.nt=log.map(l=>l.n||0).join(';');
   e.rd=log.map(l=>(l.segs||[]).map(g=>g.o+(Math.abs(g.cells[1]-g.cells[0])==1?'H':'V')+g.cells.join('.')).join('/')).join(';');
   e.ev=cur.v.join('');e.elh=cur.lh.join('');e.elv=cur.lv.join('');
   const old=PF.h[gid];
   const u={};
-  if(!old||old.mv!==e.mv||old.ud!==e.ud||old.w!==e.w||old.fv!==2)u['h/'+gid]=e;
+  if(!old||old.mv!==e.mv||old.ud!==e.ud||old.w!==e.w||old.fv!==3||old.tu!==e.tu)u['h/'+gid]=e;
   let note='';
   if(!net&&mode>=1&&mode<=6&&w==1){
    if(!pfWon(mode)){u['w/'+mode+'/s']=1;note=LV[mode]+'’s strategy is now in the menu.'}
@@ -4632,6 +4644,7 @@ function showStrat(k){
   else h+='<p class="pfs">'+(pfClean(k)?'You beat Fern without undo.':'Can you beat Fern without using undo?')+'</p>';
  }
  $('sgb').innerHTML=h;$('sgo').hidden=false;$('sgx').focus();
+ if(k!=TUT&&pfWon(k))stMs('strategyViewed');
 }
 $('sgx').onclick=()=>{$('sgo').hidden=true};
 $('sgo').onclick=e=>{if(e.target==$('sgo'))$('sgo').hidden=true};
@@ -4694,7 +4707,7 @@ function pfDraw(){
  h+='<h3>What is stored</h3><p class="pfx">Under your save code: your display name, which computer opponents you have beaten, and your finished games. Separately, every game is logged anonymously so that the game itself can be studied and improved; these logs carry a random player number that groups your games together but is linked to nothing else. If you delete your data, your name, save code and profile are deleted; the anonymous game logs are kept.</p>';
  $('pfb').innerHTML=h;
 }
-function pfOpen(){pfMsg={};pfCodeShown=false;pfAll=false;pfDraw();$('pfo').hidden=false;$('pfo').scrollTop=0;$('pfx').focus()}
+function pfOpen(){stMs('profileOpened');pfMsg={};pfCodeShown=false;pfAll=false;pfDraw();$('pfo').hidden=false;$('pfo').scrollTop=0;$('pfx').focus()}
 function pfClose(){$('pfo').hidden=true;pfMsg={}}
 function pfSay(k,t){pfMsg[k]=t;const e=$({n:'pfnm',c:'pfcm',i:'pfim',d:'pfdm'}[k]);if(e)e.textContent=t}
 $('pbtn').onclick=pfOpen;
@@ -4736,7 +4749,7 @@ $('pfb').addEventListener('click',async e=>{
   ask(has?'Switch to this save code? Your current progress ('+n+(n==1?' game':' games')+') stays under your current code '+fmtCode(PF.code)+', which will be forgotten on this device. Copy it first if you want to keep it.':'Switch to this save code?','Switch',()=>{
    PF={code:c,pid:r.pid||rnd(12,PIDAL),nm:r.nm||'player',c:r.c||Date.now(),w:r.w||{},h:r.h||{},srv:true};
    for(const it of PQ)if(it.code==c)applyU(PF,it.u);
-   pfSave();pfCodeShown=false;pfMsg={i:'Done. This device now uses the code you entered.'};if(!$('menu').hidden)drawMenu();pfDraw();
+   pfSave();pfCodeShown=false;stMs('saveCodeEntered');pfMsg={i:'Done. This device now uses the code you entered.'};if(!$('menu').hidden)drawMenu();pfDraw();
   },'Cancel');
  }
  else if(id=='pfha'){pfAll=true;pfDraw()}
@@ -4761,11 +4774,11 @@ $('pfb').addEventListener('click',async e=>{
 $('pfb').addEventListener('keydown',e=>{if(e.key=='Enter'){if(e.target.id=='pfn')$('pfns').click();else if(e.target.id=='pfi')$('pfiu').click()}});
 
 {const hm=/^#([A-Za-z0-9]{4})$/.exec(location.hash);if(hm)joinFlow(hm[1].toUpperCase(),true);else if(!resumeSaved())showMenu()}
-/* ===== GAME LOG EXPORT (log format 3) and the analysis rulebook =====
+/* ===== GAME LOG EXPORT (log format 4) and the analysis rulebook =====
    Finished games are stored with their computed results (fv 2): per swap the time (ms, from the start of the player's own turn to the swap, animations excluded),
    the new tiles and the new roads, plus the end board with its locks. The export only formats what was stored, it never replays the rules,
    so an old game stays correct when the rules change. The text and the JSON form are made from the same object. */
-const HTP_REV=1,RB_REV=2,LOGF=3;
+const HTP_REV=1,RB_REV=3,LOGF=4;
 const tn=(i,n)=>String.fromCharCode(65+i%n)+(((i/n)|0)+1),cn=p=>p==1?'red':'blue',capw=s=>s?s[0].toUpperCase()+s.slice(1):'';
 function gameObj(g,k){
  const n=g.n,v=g.b.split('').map(Number),rows=a=>{const o=[];for(let r=0;r<n;r++)o.push(a.slice(r*n,r*n+n).join(''));return o};
@@ -4789,6 +4802,12 @@ function gameObj(g,k){
  if(g.m==CBM)o.custom_bot={name:g.bn||null,fingerprint:g.bf||null};
  if(g.sim)o.players={red:g.sim.red,blue:g.sim.blue};
  if(g.rl!==RL)o.rules=g.rl;
+ /* log format 4: the tool mode and every tool use (null = not recorded, games from before format 4 or modes without tools) */
+ if(!g.sim&&(g.m>=1&&g.m!=7)){
+  o.tool_mode=g.tm?(String(g.tm).startsWith('one')?'one':g.tm):null;
+  o.tool_uses=g.fv>=3?(g.tu?g.tu.split(';').map(x=>{const k=x.indexOf(':'),id=x.slice(k+1),u=id.startsWith('u:')?TLU.find(t=>'u:'+t.id==id):null,b=TOOLS.find(t=>t.id==id);
+   return {after_swap:+x.slice(0,k),tool:b?id:'custom',name:b?b.name:u?u.name:null}}):[]):null;
+ }
  return o;
 }
 function gameText(o){
@@ -4805,11 +4824,17 @@ function gameText(o){
  const hasSt=o.swaps.some(x=>x.steps!=null),fs=v=>v==null?'-':v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?Math.round(v/1e3)+'k':String(v);
  L.push('','SWAPS',' #  player  swap               time   '+(hasSt?'steps   ':'')+'new tiles  setup swap  new roads');
  for(const s of o.swaps)L.push((String(s.n).padStart(2)+'  '+capw(s.player).padEnd(8)+(s.a+'('+s.va+') <-> '+s.b+'('+s.vb+')').padEnd(19)+(s.seconds==null?'-':s.seconds.toFixed(1)).padEnd(7)+(hasSt?fs(s.steps).padEnd(8):'')+String(s.new_tiles).padEnd(11)+(s.setup_swap?'yes':'no').padEnd(12)+(s.roads.length?s.roads.map(r=>capw(r.owner)+' '+r.direction+' '+r.tiles.join(' ')+' ('+r.values.join(' ')+')').join('; '):'-')).trimEnd());
+ if(o.tool_uses!==undefined){
+  L.push('','TOOLS  (tool mode: '+(o.tool_mode||'-')+')');
+  if(o.tool_uses===null)L.push('not recorded');
+  else if(!o.tool_uses.length)L.push('no tool used');
+  else for(const u of o.tool_uses)L.push('after swap '+u.after_swap+': '+(u.tool=='custom'?'custom tool '+(u.name?'"'+u.name+'"':'(deleted)'):u.name));
+ }
  L.push('','END   (values | locks)',hdr+'        '+AB.join('  '));
  o.end.values.forEach((r,i)=>L.push(' '+(i+1)+'  '+r.split('').join(' ')+'       '+(i+1)+'  '+o.end.locks[i].join(' ')));
  return L.join('\n');
 }
-function pfExportable(){return pfGames().filter(g=>g.fv==2&&g.ev&&g.elh&&g.elv&&g.b&&g.mv)}
+function pfExportable(){return pfGames().filter(g=>(g.fv==2||g.fv==3)&&g.ev&&g.elh&&g.elv&&g.b&&g.mv)}
 function exportGames(cnt){let G=pfExportable();if(cnt>0)G=G.slice(0,cnt);return G.reverse().map((g,i)=>gameObj(g,i+1))} /* oldest first, numbered from 1 */
 function exportJSON(cnt){return JSON.stringify({format:LOGF,rules:RL,rulebook:RB_REV,games:exportGames(cnt)},null,1)}
 const rbText=()=>($('rbt').textContent||'').trim()+'\n';
@@ -4819,12 +4844,79 @@ function exportText(cnt,withRb){
  return withRb?rbText()+'\n'+'='.repeat(78)+'\n\n'+body:body;
 }
 function dlFile(name,text,type){
+ if(DLMS[name])stMs(DLMS[name]);
  const u=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'})),a=document.createElement('a');
  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
 }
 $('rbv').textContent='Rules version '+RL+' · How to play revision '+HTP_REV;
 
+/* ===== PLAYER STATS (stats/<pid>) =====
+   What players do outside games, for the owner's dashboard: context of the visit, current settings, first-time milestones,
+   and small records per custom bot and tool (never their code). Everything about games themselves comes from the game logs.
+   Every write is a single path, queued in localStorage and sent when online; a refused write (a milestone that already
+   exists, or one the rules reject) is dropped, so it can never block the others. */
+const STQK='12321.stq',STMK='12321.stm',STDK='12321.std';
+let STQ=[],STM={},stBusy=false,stRetry=0;
+try{STQ=JSON.parse(localStorage.getItem(STQK)||'[]');if(!Array.isArray(STQ))STQ=[]}catch(e){STQ=[]}
+try{STM=JSON.parse(localStorage.getItem(STMK)||'{}')||{}}catch(e){STM={}}
+function stSave(){try{localStorage.setItem(STQK,JSON.stringify(STQ));localStorage.setItem(STMK,JSON.stringify(STM))}catch(e){}}
+function stPut(p,v){if(!PF||!PF.pid)return;STQ.push({pid:PF.pid,p,v});if(STQ.length>200)STQ.shift();stSave();stFlush()}
+async function stFlush(){
+ if(stBusy||!STQ.length)return;
+ stBusy=true;
+ try{
+  await pfOnline();
+  while(STQ.length){
+   const it=STQ[0],v=it.v==='ts'?FB.ts:(it.v&&it.v.inc!==undefined)?firebase.database.ServerValue.increment(it.v.inc):it.v;
+   try{await tmo(FB.db.ref('stats/'+it.pid+'/'+it.p).set(v))}
+   catch(e){if(!(e&&(e.code=='PERMISSION_DENIED'||/permission/i.test(e.code||e.message||''))))throw e}
+   STQ.shift();stSave();
+  }
+ }catch(e){clearTimeout(stRetry);stRetry=setTimeout(stFlush,30000)}
+ stBusy=false;pfIdle();
+}
+/* a milestone is written once per player: the first time it happens */
+function stMs(k){try{if(!PF||!PF.pid)return;const m=STM[PF.pid]||(STM[PF.pid]={});if(m[k])return;m[k]=1;stPut('ms/'+k,'ts')}catch(e){}}
+function stSettings(){try{stPut('settings/scheme',SCHEMES[sc].name);stPut('settings/shape',TABS[tabSh]);stPut('settings/language',LANG)}catch(e){}}
+/* once per page load: where the player came from (first visit only), time zone, language, input, last visit, active days */
+function stVisit(){
+ try{
+  const q=new URLSearchParams(location.search),ref=(q.get('ref')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,40);
+  if(q.has('ref')){q.delete('ref');const r=q.toString();history.replaceState(null,'',location.pathname+(r?'?'+r:'')+location.hash)}
+  let rd='';try{if(document.referrer){const h=new URL(document.referrer).hostname;if(h&&h!==location.hostname)rd=h.slice(0,100)}}catch(e){}
+  const m=STM[PF.pid]||(STM[PF.pid]={});
+  if(!m._ctx){m._ctx=1;stPut('ctx/firstRef',ref||'none');stPut('ctx/firstReferrer',rd||'none')}
+  let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+  stPut('ctx/timeZone',tz.slice(0,60)||'unknown');
+  stPut('ctx/browserLang',(navigator.language||'unknown').slice(0,20));
+  stPut('ctx/input',window.matchMedia&&matchMedia('(pointer:coarse)').matches?'touch':'mouse');
+  stPut('ctx/lastSeenAt','ts');
+  const d=new Date(),day=PF.pid+':'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+  let ld='';try{ld=localStorage.getItem(STDK)||''}catch(e){}
+  if(ld!==day){try{localStorage.setItem(STDK,day)}catch(e){}stPut('ctx/activeDays',{inc:1})}
+  stSettings();
+ }catch(e){}
+}
+function stBotSaved(id,isNew,changed){
+ if(isNew){stMs('botSaved');stPut('bots/'+id+'/createdAt','ts');stPut('bots/'+id+'/versions',{inc:1})}
+ else if(changed){stMs('botRevised');stPut('bots/'+id+'/versions',{inc:1})}
+}
+function stToolSaved(id,isNew,changed){
+ if(isNew){stMs('toolSaved');stPut('tools/'+id+'/createdAt','ts');stPut('tools/'+id+'/versions',{inc:1})}
+ else if(changed){stMs('toolRevised');stPut('tools/'+id+'/versions',{inc:1})}
+}
+/* a finished (or stopped) simulation: games played and won by the bot (always side A = player 1) per opponent */
+function stSim(id,S){
+ try{
+  const n=S.res.length;if(!id||!n)return;
+  const key=S.cfg.B.kind=='ai'?'a'+S.cfg.B.lv:'bot',w=S.res.filter(r=>r.res&&r.res.w==1).length;
+  stMs('botSimulated');stPut('bots/'+id+'/sim/'+key+'/games',{inc:n});stPut('bots/'+id+'/sim/'+key+'/wins',{inc:w});
+ }catch(e){}
+}
+const DLMS={'12321-games.txt':'historyDownloaded','12321-games.json':'historyDownloaded','12321-rulebook.md':'rulebookDownloaded','12321-bot-kit.md':'botKitDownloaded','12321-tool-kit.md':'toolKitDownloaded'};
+
 pfLoad();
+stVisit();
 </script>
 <script>
 /* acorn 8.18.0 (JavaScript parser, used to count a bot's steps) – MIT License, Copyright (C) 2012-2022 by various contributors, https://github.com/acornjs/acorn */

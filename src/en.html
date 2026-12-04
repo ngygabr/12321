@@ -2560,7 +2560,7 @@ const SCHEMES=[
 /* Road connector shape: the short "tab" along a road that points at the two numbers. The plate over the gap between the tiles is the same in all shapes. */
 const TABS=['Round','Square','Triangle','None'];
 /* the same names in English for the player statistics, so they do not depend on the game's language */
-const TABS_ID=['Round','Square','Triangle','None'],SCHEME_ID=['Grey','Green','Plain'];
+const TABS_ID=['rnd','sqr','tri','none'],SCHEME_ID=['Grey','Green','Plain'];
 let tabSh=0;try{tabSh=+localStorage.getItem('12321.tab')||0}catch(e){}
 if(!(tabSh>=0&&tabSh<TABS.length))tabSh=0;
 /* One mark in the chosen shape (Settings: round, square, triangle): its base is centred on (ex,ey) moved b0 px along (ux,uy),

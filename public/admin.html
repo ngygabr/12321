@@ -254,7 +254,8 @@ function secBots(){
 }
 function secSettings(){
  /* settings saved by the Hungarian game before the names were stored in English */
-const HU_ID={'Kerek':'Round','Szögletes':'Square','Háromszög':'Triangle','Nincs':'None','Szürke':'Grey','Zöld':'Green','Egyszínű':'Plain'};
+/* connector shapes are stored as rnd, sqr, tri, none; earlier values were the full names (in English or Hungarian) */
+const HU_ID={'Round':'rnd','Square':'sqr','Triangle':'tri','None':'none','Kerek':'rnd','Szögletes':'sqr','Háromszög':'tri','Nincs':'none','Szürke':'Grey','Zöld':'Green','Egyszínű':'Plain'};
 const val=(w,f)=>[...activePids(w)].map(p=>f(D.stats[p]||{})).filter(Boolean).map(x=>HU_ID[x]||x);
  return card('Settings and devices',table([
   {t:'Colour scheme',html:true,f:w=>chips(val(w,s=>(s.settings||{}).scheme))},

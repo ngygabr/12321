@@ -470,7 +470,7 @@ GX = [
  ('<span class="stl">Language</span>', '<span class="stl">Nyelv</span>'),
  ('<span class="stl">Copy game log</span>', '<span class="stl">Játéknapló másolása</span>'),
  ('<span class="stl">Copy tool log</span>', '<span class="stl">Eszköznapló másolása</span>'),
- ("const TABS=['Round','Square','Triangle'];", "const TABS=['Kerek','Szögletes','Háromszög'];"),
+ ("const TABS=['Round','Square','Triangle','None'];", "const TABS=['Kerek','Szögletes','Háromszög','Nincs'];"),
  ("{name:'Grey',", "{name:'Szürke',"),
  ("{name:'Green',", "{name:'Zöld',"),
  ("{name:'Plain',", "{name:'Egyszínű',"),

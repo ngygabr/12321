@@ -2558,13 +2558,16 @@ const SCHEMES=[
  {name:'Plain',n:['#bfbfbf','#bfbfbf','#bfbfbf','#bfbfbf','#bfbfbf'],fs:[27,30,34,38,42],tf:'#18222c',red:'#e0382d',blue:'#2f6fd6',bg:'#eef1f4'}
 ];
 /* Road connector shape: the short "tab" along a road that points at the two numbers. The plate over the gap between the tiles is the same in all shapes. */
-const TABS=['Round','Square','Triangle'];
+const TABS=['Round','Square','Triangle','None'];
+/* the same names in English for the player statistics, so they do not depend on the game's language */
+const TABS_ID=['rnd','sqr','tri','none'],SCHEME_ID=['Grey','Green','Plain'];
 let tabSh=0;try{tabSh=+localStorage.getItem('12321.tab')||0}catch(e){}
 if(!(tabSh>=0&&tabSh<TABS.length))tabSh=0;
 /* One mark in the chosen shape (Settings: round, square, triangle): its base is centred on (ex,ey) moved b0 px along (ux,uy),
    it is w px wide and reaches d px from (ex,ey) in the direction (ux,uy). */
 function markShape(ex,ey,ux,uy,w,b0,d,col){
  const px=Math.abs(uy),py=Math.abs(ux),h=w/2,P=(a,q)=>(ex+ux*a+px*q).toFixed(1)+','+(ey+uy*a+py*q).toFixed(1),st='" style="fill:'+col+'"/>';
+ if(tabSh==3)return ''; /* None: no marks and no road tabs; the plates between road tiles stay */
  if(tabSh==2)return '<polygon points="'+P(b0,-h)+' '+P(b0,h)+' '+P(d,0)+st;
  if(tabSh==1)return '<polygon points="'+P(b0,-h)+' '+P(b0,h)+' '+P(d,h)+' '+P(d,-h)+st;
  const e=Math.max(b0,d-h);return '<path d="M'+P(b0,-h)+'L'+P(e,-h)+'A'+h+','+h+' 0 0,'+(px*uy-py*ux<0?1:0)+' '+P(e,h)+'L'+P(b0,h)+'Z'+st;
@@ -4877,7 +4880,7 @@ async function stFlush(){
 }
 /* a milestone is written once per player: the first time it happens */
 function stMs(k){try{if(!PF||!PF.pid)return;const m=STM[PF.pid]||(STM[PF.pid]={});if(m[k])return;m[k]=1;stPut('ms/'+k,'ts')}catch(e){}}
-function stSettings(){try{stPut('settings/scheme',SCHEMES[sc].name);stPut('settings/shape',TABS[tabSh]);stPut('settings/language',LANG)}catch(e){}}
+function stSettings(){try{stPut('settings/scheme',SCHEME_ID[sc]||SCHEMES[sc].name);stPut('settings/shape',TABS_ID[tabSh]);stPut('settings/language',LANG)}catch(e){}}
 /* once per page load: where the player came from (first visit only), time zone, language, input, last visit, active days */
 function stVisit(){
  try{

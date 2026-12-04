@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>12321 – Admin</title>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--fg:#18222c;--mute:#5b6773;--line:#dde3e9;--red:#e0382d;--blue:#2f6fd6;--ok:#2e8b57;--bad:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+header h1{font-size:18px;margin:0 8px 0 0}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+button{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid #b8c2cc;background:#fff;color:var(--fg);cursor:pointer}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.mute{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 16px}
+.card h2{font-size:16px;margin:0 0 10px}
+.card h3{font-size:14px;margin:14px 0 6px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.sub td:first-child{padding-left:22px;color:var(--mute)}
+tr.grp td{font-weight:600;background:#f6f8fa}
+.split{font-size:12.5px;line-height:1.5}
+.msg{padding:10px 12px;border-radius:8px;background:#fff6e0;border:1px solid #f0d58a;margin:0 0 16px}
+.msg.bad{background:#fdecea;border-color:#f3b4ad}
+code{background:#f1f3f5;padding:1px 5px;border-radius:5px;font-size:12.5px}
+.chips span{display:inline-block;margin:2px 6px 2px 0}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+svg text{font-size:11px;fill:var(--mute)}
+#who{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+ <h1>12321 admin</h1>
+ <div id="who"><button class="pri" id="signin">Sign in with Google</button></div>
+ <div class="right"><span class="mute" id="stamp"></span><button id="refresh" hidden>Refresh</button><button id="export" hidden>Export JSON</button></div>
+</header>
+<main>
+ <div id="note" class="msg" hidden></div>
+ <div id="app"><p class="mute">Sign in to see the numbers. Only the owner's Google account can read the game data.</p></div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* ===== 12321 admin dashboard =====
+   Reads stats/, solo/ (live game logs), players/ (profiles with finished-game history) and admin/exclude (the owner's own
+   browsers, left out of every number). Everything is computed here in the browser at each load.
+   Runs as a separate Firebase app ("admin"), so signing in with Google here never touches the game's anonymous sign-in. */
+const FBCFG={apiKey:"AIzaSyClY9T0hkpG2UOhRK3g_Ch994eYDMOxPeY",authDomain:"project-523229263760528315.firebaseapp.com",databaseURL:"https://project-523229263760528315-default-rtdb.europe-west1.firebasedatabase.app",projectId:"project-523229263760528315",storageBucket:"project-523229263760528315.firebasestorage.app",messagingSenderId:"36209652182",appId:"1:36209652182:web:b1e4f5eb3ae8cf18eaf477"};
+const app=firebase.initializeApp(FBCFG,'admin'),auth=app.auth(),db=app.database();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const OPP={1:'Archie',2:'Bruno',3:'Cal',4:'Dana',5:'Edgar',6:'Fern',8:'Tutorial',9:'Own bot'};
+const OPP_ORDER=[8,1,2,3,4,5,6,9];
+const MODE={0:'Two players',7:'Online friend'};
+const TOOLN={danger:'Am I in danger?',most:'My swap with the most tiles',connect:'Could be connected',sim:'Simulate swap',partner:'Partner finder',live:'Live ends',custom:'Custom tools'};
+const WIN=[{k:'d1',t:'Last 24 hours'},{k:'d5',t:'Last 5 days'},{k:'all',t:'Overall'}];
+let D=null,USER=null;
+
+/* ---------- sign-in ---------- */
+$('signin').onclick=async()=>{
+ note('');
+ try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
+ catch(e){note('Sign-in failed: '+esc(e.message||e.code)+'. If a popup blocker stopped it, allow popups for this page and try again.',true)}
+};
+auth.onAuthStateChanged(u=>{
+ USER=u&&!u.isAnonymous?u:null;
+ if(!USER){$('who').innerHTML='<button class="pri" id="signin2">Sign in with Google</button>';$('signin2').onclick=$('signin').onclick;$('refresh').hidden=$('export').hidden=true;return}
+ $('who').innerHTML='<span>'+esc(USER.email||'')+'</span><span class="mute">· ID <code id="uid">'+esc(USER.uid)+'</code></span><button id="cp">Copy ID</button><button id="so">Sign out</button>';
+ $('cp').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(USER.uid);
+ $('so').onclick=()=>auth.signOut();
+ $('refresh').hidden=false;load();
+});
+$('refresh').onclick=()=>load();
+$('export').onclick=()=>{if(!D)return;const b=new Blob([JSON.stringify(D.raw,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='12321-admin-export-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove()};
+function note(h,bad){const n=$('note');n.hidden=!h;n.innerHTML=h||'';n.className='msg'+(bad?' bad':'')}
+
+/* ---------- loading ---------- */
+async function load(){
+ $('app').innerHTML='<p class="mute">Loading…</p>';note('');
+ try{
+  const [st,so,pl,ex]=await Promise.all(['stats','solo','players','admin/exclude'].map(p=>db.ref(p).once('value').then(s=>s.val()||{})));
+  D=build(st,so,pl,ex);
+  $('export').hidden=false;$('stamp').textContent='Updated '+new Date().toLocaleTimeString();
+  render();
+ }catch(e){
+  const denied=/permission/i.test((e&&(e.code||e.message))||'');
+  $('app').innerHTML='';
+  note(denied?'Signed in, but this Google account cannot read the game data yet. Send this ID to Claude so it can be added to the database rules: <code>'+esc(USER&&USER.uid)+'</code>':'Could not load the data: '+esc(e&&(e.message||e.code)),true);
+ }
+}
+
+/* ---------- turning the raw data into games and players ---------- */
+function build(st,so,pl,ex){
+ const excl=new Set(Object.keys(ex||{})),now=Date.now();
+ const since={d1:now-864e5,d5:now-5*864e5,all:0};
+ const games=[],soloById={};
+ for(const id in so){
+  const g=so[id];if(!g||!g.board||typeof g.t!='number')continue;
+  const pid=g.pid||null;if(pid&&excl.has(pid))continue;
+  const ent=Object.keys(g.m||{}).map(Number).sort((a,b)=>a-b).map(k=>String(g.m[k]));
+  const tools=ent.filter(x=>x.startsWith('t.')).map(x=>x.slice(2).split(',')[0]);
+  const last=ent.length?+ent[ent.length-1].split(',').pop():0;
+  const x={id,pid,t:g.t,mode:g.lv,n:g.n,swaps:ent.filter(x=>/^\d/.test(x)).length,undos:ent.filter(x=>x.startsWith('u,')).length,tools,dur:last,
+   e:g.e===undefined?null:g.e,online:false};
+  games.push(x);soloById[id]=x;
+ }
+ const players={},seen=(pid,t)=>{if(!pid||excl.has(pid)||!(t>0))return;const p=players[pid]||(players[pid]={pid,first:t,games:[]});if(t<p.first)p.first=t};
+ for(const code in pl){
+  const p=pl[code];if(!p||!p.pid||excl.has(p.pid))continue;
+  seen(p.pid,p.c);
+  for(const gid in (p.h||{})){
+   const h=p.h[gid];if(!h)continue;
+   const s=soloById[gid];
+   if(s){s.tm=h.tm||null;s.histUndos=h.ud}
+   else if(h.m==7&&typeof h.t=='number'){games.push({id:gid,pid:p.pid,t:h.t,mode:7,n:h.n,swaps:h.sw||0,undos:0,tools:[],dur:0,e:h.w||0,online:true,me:h.me})}
+  }
+ }
+ for(const g of games)seen(g.pid,g.t);
+ for(const pid in st){if(excl.has(pid))continue;const s=st[pid]||{},c=s.ctx||{},t=Math.min(c.lastSeenAt||Infinity,...Object.values(s.ms||{}).filter(v=>typeof v=='number'));if(isFinite(t))seen(pid,t)}
+ games.sort((a,b)=>a.t-b.t);
+ for(const g of games)if(g.pid&&players[g.pid])players[g.pid].games.push(g);
+ const stats={};for(const pid in st)if(!excl.has(pid))stats[pid]=st[pid]||{};
+ return {now,since,games,players,stats,excl:[...excl],raw:{exported:new Date(now).toISOString(),excluded:[...excl],stats,solo:Object.fromEntries(Object.entries(so).filter(([k,g])=>!(g&&g.pid&&excl.has(g.pid)))),players:Object.fromEntries(Object.entries(pl).filter(([k,p])=>!(p&&p.pid&&excl.has(p.pid))).map(([k,p])=>[(p&&p.pid)||k,{pid:p&&p.pid,c:p&&p.c,w:p&&p.w,h:p&&p.h}]))}};
+}
+
+/* ---------- small helpers ---------- */
+const inW=(t,w)=>typeof t=='number'&&t>=D.since[w];
+const pct=(a,b)=>b?Math.round(100*a/b)+'%':'–';
+const fin=g=>g.e===1||g.e===2;
+const vsComputer=g=>g.mode>=1&&g.mode!=7;
+function counts(list){const m={};for(const x of list)m[x]=(m[x]||0)+1;return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function chips(list,max){const c=counts(list);if(!c.length)return '<span class="mute">–</span>';return '<div class="split chips">'+c.slice(0,max||8).map(([k,v])=>'<span>'+esc(k)+' <b>'+v+'</b></span>').join('')+(c.length>(max||8)?'<span class="mute">+'+(c.length-(max||8))+' more</span>':'')+'</div>'}
+function median(a){if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2}
+const mins=ms=>ms==null?'–':ms<60000?Math.round(ms/1000)+' s':(ms/60000).toFixed(1)+' min';
+function activePids(w){
+ const s=new Set();
+ for(const g of D.games)if(g.pid&&inW(g.t,w))s.add(g.pid);
+ for(const pid in D.stats){const c=D.stats[pid].ctx||{};if(inW(c.lastSeenAt,w))s.add(pid)}
+ return s;
+}
+const newPids=w=>Object.values(D.players).filter(p=>inW(p.first,w)).map(p=>p.pid);
+
+/* one table: a row per data point, a column per time window */
+function table(rows){
+ let h='<table><tr><th>Data point</th>'+WIN.map(x=>'<th class="n">'+x.t+'</th>').join('')+'</tr>';
+ for(const r of rows){
+  if(r.grp){h+='<tr class="grp"><td colspan="4">'+esc(r.grp)+'</td></tr>';continue}
+  h+='<tr'+(r.sub?' class="sub"':'')+'><td>'+esc(r.t)+(r.x?'<div class="mute split">'+esc(r.x)+'</div>':'')+'</td>'+WIN.map(x=>{const v=r.f(x.k);return '<td class="'+(r.html?'':'n')+'">'+(v==null?'<span class="mute">–</span>':r.html?v:esc(v))+'</td>'}).join('')+'</tr>';
+ }
+ return h+'</table>';
+}
+const card=(title,body,intro)=>'<section class="card"><h2>'+esc(title)+'</h2>'+(intro?'<p class="mute" style="margin:-4px 0 10px">'+esc(intro)+'</p>':'')+body+'</section>';
+
+/* ---------- the sections ---------- */
+function secPlayers(){
+ return card('Players',table([
+  {t:'Active players',x:'played or visited in the period',f:w=>activePids(w).size},
+  {t:'New players',x:'first seen in the period',f:w=>newPids(w).length},
+  {t:'Returning players',x:'active, but first seen earlier',f:w=>{if(w=='all')return null;const a=activePids(w),n=new Set(newPids(w));let k=0;for(const p of a)if(!n.has(p))k++;return k}},
+  {t:'Came back on another day',x:'of the new players: active on 2 or more days',f:w=>{const n=newPids(w);return n.length?pct(n.filter(p=>((D.stats[p]||{}).ctx||{}).activeDays>=2).length,n.length)+' of '+n.length:null}},
+  {t:'Where new players came from',x:'tagged link (?ref=), else the site that linked here',html:true,f:w=>chips(newPids(w).map(p=>{const c=(D.stats[p]||{}).ctx;if(!c)return 'not recorded';return c.firstRef&&c.firstRef!='none'?'ref: '+c.firstRef:c.firstReferrer&&c.firstReferrer!='none'?c.firstReferrer:'direct'}))}
+ ]));
+}
+function secGames(){
+ const G=w=>D.games.filter(g=>inW(g.t,w));
+ const rows=[
+  {t:'Games started',f:w=>G(w).length},
+  {t:'Finished',sub:1,f:w=>{const g=G(w);return g.filter(fin).length+' ('+pct(g.filter(fin).length,g.length)+')'}},
+  {t:'Left unfinished',sub:1,x:'no winner: left, closed or stopped',f:w=>{const g=G(w).filter(x=>!x.online);return g.filter(x=>!fin(x)).length+' ('+pct(g.filter(x=>!fin(x)).length,g.length)+')'}},
+  {grp:'By mode'},
+  {t:'Against the computer',sub:1,f:w=>G(w).filter(g=>g.mode>=1&&g.mode<=6).length},
+  {t:'Tutorial',sub:1,f:w=>G(w).filter(g=>g.mode==8).length},
+  {t:'Own bot',sub:1,f:w=>G(w).filter(g=>g.mode==9).length},
+  {t:'Two players',sub:1,f:w=>G(w).filter(g=>g.mode==0).length},
+  {t:'Online friend',sub:1,x:'finished games only',f:w=>G(w).filter(g=>g.mode==7).length},
+  {grp:'By board size'},
+  ...[7,8,9].map(n=>({t:n+'x'+n,sub:1,f:w=>G(w).filter(g=>g.n==n).length})),
+  {grp:'Against the computer: tools'},
+  {t:'No tools / one tool / all tools',x:'finished games',f:w=>{const g=G(w).filter(x=>vsComputer(x)&&fin(x)&&x.tm);if(!g.length)return null;const k=m=>g.filter(x=>m=='one'?String(x.tm).startsWith('one'):x.tm==m).length;return k('none')+' / '+k('one')+' / '+k('all')}},
+  {grp:'Length'},
+  {t:'Swaps per finished game',x:'median',f:w=>{const m=median(G(w).filter(fin).map(g=>g.swaps));return m==null?null:String(m)}},
+  {t:'Duration of a finished game',x:'median, solo games',f:w=>{const m=median(G(w).filter(g=>fin(g)&&!g.online&&g.dur>0).map(g=>g.dur));return m==null?null:mins(m)}},
+  {t:'Undos per finished game',x:'average, against the computer',f:w=>{const g=G(w).filter(x=>vsComputer(x)&&fin(x));return g.length?(g.reduce((s,x)=>s+x.undos,0)/g.length).toFixed(1):null}}
+ ];
+ return card('Games',table(rows));
+}
+function secOpponents(){
+ /* per opponent: games, the human's win share, and how often a loss was followed by another game by the same player */
+ const cell=(m,w)=>{
+  const g=D.games.filter(x=>x.mode==m&&inW(x.t,w));if(!g.length)return null;
+  const f=g.filter(fin),won=f.filter(x=>x.e===1),lost=f.filter(x=>x.e===2);
+  const back=lost.filter(l=>{const p=D.players[l.pid];return p&&p.games.some(x=>x.t>l.t)}).length;
+  const pl=new Set(g.map(x=>x.pid).filter(Boolean)),bt=new Set(won.map(x=>x.pid).filter(Boolean));
+  return '<div class="split"><b>'+g.length+'</b> games · '+pct(won.length,f.length)+' won<br>'+pl.size+' players, '+bt.size+' beat them<br>'+(lost.length?pct(back,lost.length)+' played on after a loss':'<span class="mute">no losses</span>')+'</div>';
+ };
+ const firstWin=m=>{
+  /* games each player needed before the first win against this opponent (players who have won) */
+  const a=[];for(const p of Object.values(D.players)){const g=p.games.filter(x=>x.mode==m&&fin(x));const i=g.findIndex(x=>x.e===1);if(i>=0)a.push(i+1)}
+  return a.length?median(a)+' (median of '+a.length+')':'–';
+ };
+ const rows=OPP_ORDER.map(m=>({t:OPP[m],x:'games to first win: '+firstWin(m),html:true,f:w=>cell(m,w)}));
+ return card('Opponents',table(rows),'Wins are the human player’s. “Played on after a loss” = the same player started another game later.');
+}
+function secMilestones(){
+ const MS=w=>k=>{let n=0;for(const pid in D.stats){const t=(D.stats[pid].ms||{})[k];if(inW(t,w))n++}return n};
+ const r=(k,t,x)=>({t,x,sub:1,f:w=>MS(w)(k)||null});
+ return card('Milestones and ladders',table([
+  {grp:'Learning and profile'},
+  r('howToPlayOpened','How to play opened'),r('howToPlayMidGame','How to play opened during a game'),r('strategyViewed','Revealed strategy read'),
+  r('profileOpened','Profile opened'),r('saveCodeEntered','Save code taken over from another device'),r('historyDownloaded','Game history downloaded'),r('rulebookDownloaded','Analysis rulebook downloaded'),
+  {grp:'Online'},
+  r('roomCreated','Created a room'),r('roomJoined','Joined a friend’s room'),
+  {grp:'Bot ladder'},
+  r('botWorkshopOpened','1. Opened the bot workshop'),r('botKitDownloaded','2. Downloaded the bot kit'),r('botSaved','3. Saved a bot'),r('botSimulated','4. Ran a simulation'),r('botRevised','5. Saved a changed version'),
+  {grp:'Tool ladder'},
+  r('toolWorkshopOpened','1. Opened the tool workshop'),r('toolKitDownloaded','2. Downloaded the tool kit'),r('toolSaved','3. Saved a tool'),r('toolRevised','4. Saved a changed version')
+ ]),'Number of players who did this for the first time in the period.');
+}
+function secTools(){
+ const uses=w=>{const a=[];for(const g of D.games)if(inW(g.t,w))for(const id of g.tools)a.push(id.startsWith('u:')?'custom':id);return a};
+ const ids=['danger','most','connect','sim','partner','live','custom'];
+ const rows=[{t:'Tool uses',x:'every time a tool showed its result',f:w=>uses(w).length},
+  ...ids.map(id=>({t:TOOLN[id],sub:1,f:w=>{const n=uses(w).filter(x=>x==id).length;return n||null}})),
+  {t:'Games with at least one tool use',x:'of games where tools were allowed',f:w=>{const g=D.games.filter(x=>inW(x.t,w)&&vsComputer(x)&&x.tm&&x.tm!='none');return g.length?pct(g.filter(x=>x.tools.length).length,g.length)+' of '+g.length:null}}];
+ return card('Tools',table(rows));
+}
+function secBots(){
+ const B=[];for(const pid in D.stats)for(const id in (D.stats[pid].bots||{}))B.push(D.stats[pid].bots[id]);
+ const T=[];for(const pid in D.stats)for(const id in (D.stats[pid].tools||{}))T.push(D.stats[pid].tools[id]);
+ const sim={};for(const b of B)for(const o in (b.sim||{})){const s=sim[o]||(sim[o]={g:0,w:0,bots:0});s.g+=b.sim[o].games||0;s.w+=b.sim[o].wins||0;s.bots++}
+ let h=table([
+  {t:'Bots created',f:w=>B.filter(b=>inW(b.createdAt,w)).length},
+  {t:'Bots with 2 or more versions',x:'created in the period',f:w=>B.filter(b=>inW(b.createdAt,w)&&(b.versions||0)>=2).length},
+  {t:'Tools created',f:w=>T.filter(t=>inW(t.createdAt,w)).length},
+  {t:'Tools with 2 or more versions',x:'created in the period',f:w=>T.filter(t=>inW(t.createdAt,w)&&(t.versions||0)>=2).length}
+ ]);
+ const so=Object.keys(sim).sort((a,b)=>(+a.slice(1)||99)-(+b.slice(1)||99));
+ h+='<h3>Bot simulations, all time</h3>';
+ h+=so.length?'<table><tr><th>Opponent</th><th class="n">Bots</th><th class="n">Games</th><th class="n">Bots won</th></tr>'+so.map(o=>'<tr><td>'+esc(o=='bot'?'Another own bot':OPP[+o.slice(1)]||o)+'</td><td class="n">'+sim[o].bots+'</td><td class="n">'+sim[o].g+'</td><td class="n">'+pct(sim[o].w,sim[o].g)+'</td></tr>').join('')+'</table>':'<p class="mute">No simulations yet.</p>';
+ return card('Bot and tool building',h,'Simulation totals have no dates, so they are shown for all time only.');
+}
+function secSettings(){
+ const val=(w,f)=>[...activePids(w)].map(p=>f(D.stats[p]||{})).filter(Boolean);
+ return card('Settings and devices',table([
+  {t:'Colour scheme',html:true,f:w=>chips(val(w,s=>(s.settings||{}).scheme))},
+  {t:'Connector shape',html:true,f:w=>chips(val(w,s=>(s.settings||{}).shape))},
+  {t:'Game language',html:true,f:w=>chips(val(w,s=>(s.settings||{}).language))},
+  {t:'Touch or mouse',html:true,f:w=>chips(val(w,s=>(s.ctx||{}).input))},
+  {t:'Time zone',html:true,f:w=>chips(val(w,s=>(s.ctx||{}).timeZone),5)},
+  {t:'Browser language',html:true,f:w=>chips(val(w,s=>(s.ctx||{}).browserLang),5)}
+ ]),'Current values of the players active in the period.');
+}
+/* overall only: new players and games per week, last 12 weeks */
+function secTrends(){
+ const wk=6048e5,end=D.now,start=end-12*wk;
+ const bucket=ts=>{const a=new Array(12).fill(0);for(const t of ts)if(t>=start&&t<end)a[Math.min(11,Math.floor((t-start)/wk))]++;return a};
+ const bars=(title,a)=>{
+  const W=340,H=150,pad=24,max=Math.max(1,...a),bw=(W-pad)/12;
+  let s='<svg viewBox="0 0 '+W+' '+(H+22)+'" width="100%" role="img" aria-label="'+esc(title)+'">';
+  for(let i=0;i<12;i++){const h=Math.round((H-14)*a[i]/max),x=pad+i*bw+3,y=H-h;
+   s+='<rect x="'+x+'" y="'+y+'" width="'+(bw-6)+'" height="'+h+'" rx="3" fill="#2f6fd6" fill-opacity="'+(i==11?1:.55)+'"></rect>';
+   if(a[i])s+='<text x="'+(x+(bw-6)/2)+'" y="'+(y-3)+'" text-anchor="middle">'+a[i]+'</text>';
+   const d=new Date(start+i*wk);if(i%2==0)s+='<text x="'+(x+(bw-6)/2)+'" y="'+(H+14)+'" text-anchor="middle">'+(d.getMonth()+1)+'/'+d.getDate()+'</text>';}
+  s+='<line x1="'+pad+'" x2="'+W+'" y1="'+H+'" y2="'+H+'" stroke="#c5cdd5"></line></svg>';
+  return '<div><h3>'+esc(title)+'</h3>'+s+'</div>';
+ };
+ return card('Trends (overall)','<div class="charts">'+bars('New players per week',bucket(Object.values(D.players).map(p=>p.first)))+bars('Games started per week',bucket(D.games.map(g=>g.t)))+bars('Active players per week',(()=>{const a=new Array(12).fill(0).map(()=>new Set());for(const g of D.games)if(g.pid&&g.t>=start&&g.t<end)a[Math.min(11,Math.floor((g.t-start)/wk))].add(g.pid);return a.map(s=>s.size)})())+'</div>','Weeks end now; the last bar is the current week.');
+}
+function secExclude(){
+ let mine=null;try{mine=(JSON.parse(localStorage.getItem('12321.prof')||'null')||{}).pid||null}catch(e){}
+ const isEx=mine&&D.excl.includes(mine);
+ let h='<p>Games and visits from these browsers are left out of every number above. Press the button once on each device you play on.</p>';
+ h+='<p>'+(mine?(isEx?'This browser (<code>'+esc(mine)+'</code>) is excluded. ':'This browser’s player ID is <code>'+esc(mine)+'</code>. ')+'<button id="exme"'+(isEx?' disabled':'')+'>This browser is me</button>':'<span class="mute">This browser has not played 12321 yet, so there is nothing to exclude here.</span>')+'</p>';
+ h+=D.excl.length?'<table><tr><th>Excluded player ID</th><th></th></tr>'+D.excl.map(p=>'<tr><td><code>'+esc(p)+'</code></td><td class="n"><button data-rm="'+esc(p)+'">Remove</button></td></tr>').join('')+'</table>':'<p class="mute">Nothing excluded yet.</p>';
+ return card('Your own play',h);
+}
+
+function render(){
+ const pl=Object.keys(D.players).length;
+ $('app').innerHTML=
+  '<p class="mute">'+pl+' players and '+D.games.length+' games in the data'+(D.excl.length?', '+D.excl.length+' excluded browser'+(D.excl.length>1?'s':''):'')+'.</p>'+
+  secPlayers()+secGames()+secOpponents()+secTools()+secMilestones()+secBots()+secSettings()+secTrends()+secExclude();
+ const ex=$('exme');if(ex)ex.onclick=async()=>{let mine=null;try{mine=JSON.parse(localStorage.getItem('12321.prof')).pid}catch(e){}if(!mine)return;try{await db.ref('admin/exclude/'+mine).set(true);load()}catch(e){note('Could not save: '+esc(e.message||e.code),true)}};
+ for(const b of document.querySelectorAll('[data-rm]'))b.onclick=async()=>{try{await db.ref('admin/exclude/'+b.dataset.rm).remove();load()}catch(e){note('Could not remove: '+esc(e.message||e.code),true)}};
+}
+</script>
+</body>
+</html>

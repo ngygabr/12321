@@ -3,6 +3,7 @@
 The 12321 board game, live at https://12321.web.app
 
 - `public/index.html` – the game
+- `public/admin.html` – the owner's dashboard (Google sign-in; only the owner's account can read the data)
 - `public/lab.html`, `public/lab_hu.html` – tools lab (English / Hungarian)
 
 ## Deploying

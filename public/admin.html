@@ -253,7 +253,9 @@ function secBots(){
  return card('Bot and tool building',h,'Simulation totals have no dates, so they are shown for all time only.');
 }
 function secSettings(){
- const val=(w,f)=>[...activePids(w)].map(p=>f(D.stats[p]||{})).filter(Boolean);
+ /* settings saved by the Hungarian game before the names were stored in English */
+const HU_ID={'Kerek':'Round','Szögletes':'Square','Háromszög':'Triangle','Nincs':'None','Szürke':'Grey','Zöld':'Green','Egyszínű':'Plain'};
+const val=(w,f)=>[...activePids(w)].map(p=>f(D.stats[p]||{})).filter(Boolean).map(x=>HU_ID[x]||x);
  return card('Settings and devices',table([
   {t:'Colour scheme',html:true,f:w=>chips(val(w,s=>(s.settings||{}).scheme))},
   {t:'Connector shape',html:true,f:w=>chips(val(w,s=>(s.settings||{}).shape))},

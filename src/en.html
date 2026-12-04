@@ -2550,13 +2550,38 @@ const SCHEMES=[
 const TABS=['Round','Square','Triangle'];
 let tabSh=0;try{tabSh=+localStorage.getItem('12321.tab')||0}catch(e){}
 if(!(tabSh>=0&&tabSh<TABS.length))tabSh=0;
-function roadTab(x1,y1,x2,y2,rr,col){
- const dx=Math.sign(x2-x1),dy=Math.sign(y2-y1);
- if(tabSh==2){ /* triangle: base on the plate edge, tip as far out as the round tab reaches */
-  const mx=(x1+x2)/2,my=(y1+y2)/2,hl=(Math.abs(x2-x1)+Math.abs(y2-y1)-2*rr)/2+7.5,P=(a,p)=>(mx+dx*a-dy*p).toFixed(1)+','+(my+dy*a+dx*p).toFixed(1);
-  return '<polygon points="'+P(hl,0)+' '+P(7.5,7.5)+' '+P(-7.5,7.5)+' '+P(-hl,0)+' '+P(-7.5,-7.5)+' '+P(7.5,-7.5)+'" style="fill:'+col+'"/>';
- }
- return '<line x1="'+(x1+dx*rr)+'" y1="'+(y1+dy*rr)+'" x2="'+(x2-dx*rr)+'" y2="'+(y2-dy*rr)+'" style="stroke:'+col+'" stroke-width="15" stroke-linecap="'+(tabSh==1?'square':'round')+'"/>';
+/* One mark in the chosen shape (Settings: round, square, triangle): its base is centred on (ex,ey) moved b0 px along (ux,uy),
+   it is w px wide and reaches d px from (ex,ey) in the direction (ux,uy). */
+function markShape(ex,ey,ux,uy,w,b0,d,col){
+ const px=Math.abs(uy),py=Math.abs(ux),h=w/2,P=(a,q)=>(ex+ux*a+px*q).toFixed(1)+','+(ey+uy*a+py*q).toFixed(1),st='" style="fill:'+col+'"/>';
+ if(tabSh==2)return '<polygon points="'+P(b0,-h)+' '+P(b0,h)+' '+P(d,0)+st;
+ if(tabSh==1)return '<polygon points="'+P(b0,-h)+' '+P(b0,h)+' '+P(d,h)+' '+P(d,-h)+st;
+ const e=Math.max(b0,d-h);return '<path d="M'+P(b0,-h)+'L'+P(e,-h)+'A'+h+','+h+' 0 0,'+(px*uy-py*ux<0?1:0)+' '+P(e,h)+'L'+P(b0,h)+'Z'+st;
+}
+/* The road tab between two joined tiles: it starts at the plate over the gap and points only into the tile with the lower value
+   (into the second tile if into2). Every mark on the board points "downhill", from the higher value to the lower one. */
+function roadTab(x1,y1,x2,y2,rr,col,into2){
+ const dx=Math.sign(x2-x1),dy=Math.sign(y2-y1),sd=into2?1:-1,hl=(Math.abs(x2-x1)+Math.abs(y2-y1)-2*rr)/2+7.5;
+ return markShape((x1+x2)/2,(y1+y2)/2,dx*sd,dy*sd,15,7,hl,col);
+}
+/* Marks on all other edges: where two neighbouring tiles differ by exactly 1 (and are not joined by a road), the lower tile gets a mark on that edge.
+   On a road tile it is in the colour of that side's border and reaches as far as a road tab; on a free tile it has the colour of the higher tile
+   (in a scheme with one colour for every tile, such as Plain: 30% darker than the tiles) and is 3 px shorter. Sizes follow the road tab, so they fit every board size. */
+function boardMarks(n,S,G,v,lh,lv,roads,OCl){
+ const J=new Set();for(const c of roads)for(let k=0;k<c.length-1;k++){const a=c[k],b=c[k+1];J.add(Math.min(a,b)+','+Math.max(a,b))}
+ const TN=SCHEMES[sc].n,PLN=TN.every(c=>c==TN[0]),PLC='#'+[1,3,5].map(k=>Math.round(parseInt(TN[0].substr(k,2),16)*.7).toString(16).padStart(2,'0')).join('');
+ const hl=(S+G-2*S*.4)/2+7.5,dr=hl-G/2,df=dr-3;
+ const edc=(t,hz)=>{const hh=lh[t],vv=lv[t];return hh&&vv&&hh!=vv?OCl[hz?hh:vv]:hh||vv?OCl[hh||vv]:null};
+ let h='';
+ for(let i=0;i<n*n;i++){const r=Math.floor(i/n),c=i%n,x=c*(S+G),y=r*(S+G);
+  for(const [j,hz] of [[c<n-1?i+1:-1,1],[r<n-1?i+n:-1,0]]){
+   if(j<0||Math.abs(v[i]-v[j])!=1||J.has(i+','+j))continue;
+   const lo=v[i]<v[j]?i:j,col=edc(lo,hz),fc=PLN?PLC:TN[Math.max(v[i],v[j])-1];
+   /* the shared edge as seen from the lower tile: its position and the direction into that tile */
+   const ex=hz?(lo==i?x+S:x+S+G):x+S/2,ey=hz?y+S/2:(lo==i?y+S:y+S+G),ux=hz?(lo==i?-1:1):0,uy=hz?0:(lo==i?-1:1);
+   h+=col?markShape(ex,ey,ux,uy,15,1,dr,col):markShape(ex,ey,ux,uy,15,0,df,fc);
+  }}
+ return h;
 }
 let sc=0;try{sc=+localStorage.getItem('12321.scheme')||0}catch(e){}
 if(!(sc>=0&&sc<SCHEMES.length))sc=0;
@@ -3312,10 +3337,10 @@ function render0(cap){
   const lx=Math.min(x1,x2),ty=Math.min(y1,y2);
   /* a rés kitöltése a játékos színével: a mezővel azonos szélességű sáv, ami összeolvad a kerettel */
   const dx=Math.sign(x2-x1),dy=Math.sign(y2-y1),rr=S*.4;
-  h+=roadTab(x1,y1,x2,y2,rr,col);
+  h+=roadTab(x1,y1,x2,y2,rr,col,cur.v[sg.cells[k+1]]<cur.v[sg.cells[k]]);
   h+=hz?`<rect x="${lx+S/2-B}" y="${ty-S/2+2}" width="${G+2*B}" height="${S-4}" fill="${col}"/>`:`<rect x="${lx-S/2+2}" y="${ty+S/2-B}" width="${S-4}" height="${G+2*B}" fill="${col}"/>`;
  }
- ov.innerHTML=h;
+ ov.innerHTML=boardMarks(N,S,G,cur.v,cur.lh,cur.lv,cur.segs.map(x=>x.cells),['',SCHEMES[sc].red,SCHEMES[sc].blue])+h;
  $('hint').parentNode.hidden=!(mode>0&&!net); /* hints only when playing the computer */
  $('status').hidden=!net;$('new').hidden=$('undo').hidden=$('redo').hidden=!!net;
  if(net&&!over)$('status').innerHTML=turn==net.seat?'<b>Your move</b>':`Waiting for <span class="${turn==1?'rt':'bt'}">${name(turn)}</span>…`;
@@ -3524,7 +3549,7 @@ function stDraw(){
  /* two tiles joined by a road piece, drawn like the board at full size (tile 84 px, gap 5 px) and shown small */
  const col=S_.red,B=5,T=84,gp=5,x1=T/2,x2=T+gp+T/2,y=T/2;let h='';
  for(const x of [0,T+gp])h+='<rect x="'+(x+B/2)+'" y="'+(B/2)+'" width="'+(T-B)+'" height="'+(T-B)+'" rx="6" style="fill:'+S_.n[2]+';stroke:'+col+'" stroke-width="'+B+'"/>';
- h+=roadTab(x1,y,x2,y,T*.4,col)+'<rect x="'+(T-B)+'" y="2" width="'+(gp+2*B)+'" height="'+(T-4)+'" style="fill:'+col+'"/>';
+ h+=roadTab(x1,y,x2,y,T*.4,col,true)+'<rect x="'+(T-B)+'" y="2" width="'+(gp+2*B)+'" height="'+(T-4)+'" style="fill:'+col+'"/>';
  $('stsp').innerHTML=h;$('stsn').textContent=TABS[tabSh];
  $('stln').textContent=(LANGS.find(x=>x[0]==LANG)||LANGS[0])[1];
 }
@@ -5667,11 +5692,11 @@ function makeDemo(host){
   for(const sg of st.sg)for(let k=0;k<sg[1].length-1;k++){
    const [x1,y1]=ctr(sg[1][k]),[x2,y2]=ctr(sg[1][k+1]);
    const col=OC[sg[0]],B=5,hz=y1==y2,lx=Math.min(x1,x2),ty=Math.min(y1,y2),dx=Math.sign(x2-x1),dy=Math.sign(y2-y1),rr=S*.4;
-   h+=roadTab(x1,y1,x2,y2,rr,col);
+   h+=roadTab(x1,y1,x2,y2,rr,col,st.v[sg[1][k+1]]<st.v[sg[1][k]]);
    h+=hz?'<rect x="'+(lx+S/2-B)+'" y="'+(ty-S/2+2)+'" width="'+(MG+2*B)+'" height="'+(S-4)+'" style="fill:'+col+'"/>'
         :'<rect x="'+(lx-S/2+2)+'" y="'+(ty+S/2-B)+'" width="'+(S-4)+'" height="'+(MG+2*B)+'" style="fill:'+col+'"/>';
   }
-  ov.innerHTML=h;
+  ov.innerHTML=boardMarks(NN,S,MG,st.v,st.lh,st.lv,st.sg.map(x=>x[1]),OC)+h;
  }
  /* the same two-tile swap animation as the real game: the tiles fly to each other's place (900 ms) */
  function fly(a,b){

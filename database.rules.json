@@ -106,6 +106,10 @@
           ".write": "auth != null && !data.exists() && $id.matches(/^[a-z0-9]{16,24}$/)",
           ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{12}$/)"
         },
+        "tm": {
+          ".write": "auth != null && !data.exists() && $id.matches(/^[a-z0-9]{16,24}$/) && root.child('solo').child($id).child('board').exists()",
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 30"
+        },
         "$other": {
           ".validate": false
         }

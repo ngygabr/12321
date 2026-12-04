@@ -1,5 +1,6 @@
 {
   "rules": {
+    ".read": "auth != null && auth.uid === 'hFgHWxaHp2Xsj1H4AKpC8PeTJgl1'",
     "rooms": {
       "$code": {
         ".read": "auth != null",
@@ -264,6 +265,14 @@
         },
         "$other": {
           ".validate": false
+        }
+      }
+    },
+    "admin": {
+      "exclude": {
+        "$pid": {
+          ".write": "auth != null && auth.uid === 'hFgHWxaHp2Xsj1H4AKpC8PeTJgl1'",
+          ".validate": "$pid.matches(/^[a-z0-9]{12}$/) && newData.val() === true"
         }
       }
     }

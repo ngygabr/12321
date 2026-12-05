@@ -341,11 +341,11 @@ body.tlm .tcz{display:block}
 <button id="cont" hidden></button>
 <div class="lbl">Board size</div>
 <div class="seg" id="szs"><button data-n="7">7×7</button><button data-n="8">8×8</button><button data-n="9">9×9</button></div>
-<button class="big sw" id="m0"><span>Two players</span><span>Creating board...</span></button>
 <button class="big" id="m1">Play the computer</button>
 <div class="pnl" id="p1" hidden><div id="lvs"></div><div class="lbl gol">Start the game</div><div class="gos"><button class="go sw" id="go1a"><span>All tools<i class="gst">★☆☆</i></span><span>Creating board...</span></button><button class="go sw" id="go1o"><span>One tool<i class="gst">★★☆</i></span><span>Creating board...</span></button><button class="go sw" id="go1"><span>No tools<i class="gst">★★★</i></span><span>Creating board...</span></button></div></div>
 <button class="big" id="m2">Play a friend online</button>
 <div class="pnl" id="p2" hidden><button class="go" id="mk">Create a game</button><div class="or">or</div><div class="row"><input type="text" id="jc" maxlength="4" placeholder="CODE" aria-label="Room code" autocomplete="off"><button class="n" id="jn">Join</button></div><div class="note" id="onote">Online play is coming soon.</div></div>
+<button class="big sw" id="m0"><span>Two players</span><span>Creating board...</span></button>
 <p class="rl"><a href="#" id="rl2">How to play</a></p>
 <div class="demo" id="dm1"></div>
 </div>
@@ -2562,8 +2562,8 @@ const SCHEMES=[
 const TABS=['Round','Square','Triangle','None'];
 /* the same names in English for the player statistics, so they do not depend on the game's language */
 const TABS_ID=['rnd','sqr','tri','none'],SCHEME_ID=['Grey','Green','Plain'];
-let tabSh=0;try{tabSh=+localStorage.getItem('12321.tab')||0}catch(e){}
-if(!(tabSh>=0&&tabSh<TABS.length))tabSh=0;
+let tabSh=2;try{const v=localStorage.getItem('12321.tab');if(v!==null)tabSh=+v}catch(e){} /* default: Triangle */
+if(!(tabSh>=0&&tabSh<TABS.length))tabSh=2;
 /* One mark in the chosen shape (Settings: round, square, triangle): its base is centred on (ex,ey) moved b0 px along (ux,uy),
    it is w px wide and reaches d px from (ex,ey) in the direction (ux,uy). */
 function markShape(ex,ey,ux,uy,w,b0,d,col){
@@ -2598,8 +2598,8 @@ function boardMarks(n,S,G,v,lh,lv,roads,OCl){
   }}
  return h;
 }
-let sc=0;try{sc=+localStorage.getItem('12321.scheme')||0}catch(e){}
-if(!(sc>=0&&sc<SCHEMES.length))sc=0;
+let sc=1;try{const v=localStorage.getItem('12321.scheme');if(v!==null)sc=+v}catch(e){} /* default: Green */
+if(!(sc>=0&&sc<SCHEMES.length))sc=1;
 function applyScheme(){
  const S_=SCHEMES[sc],st=document.documentElement.style;
  S_.n.forEach((c,i)=>st.setProperty('--n'+(i+1),c));

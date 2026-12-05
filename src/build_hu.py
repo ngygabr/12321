@@ -181,7 +181,7 @@ P("b.textContent=ok?'Copied ✓':'Select the text and copy it manually';setTimeo
   "b.textContent=ok?'Másolva ✓':'Jelöld ki a szöveget, és másold ki kézzel';setTimeout(()=>b.textContent='Másolás'")
 P("l.textContent='No hint available';", "l.textContent='Nincs elérhető tipp';")
 P("l.textContent='Give me a hint';", "l.textContent='Kérek egy tippet';")
-P("const LV=['','Archie','Bruno','Cal','Dana','Edgar','Fern','','Tutorial']", "const LV=['','Archie','Bruno','Cal','Dana','Edgar','Fern','','Gyakorló']")
+P("const LV=['','Archie','Bruno','Cooper','Dana','Edgar','Frankie','','Tutorial']", "const LV=['','Archie','Bruno','Cooper','Dana','Edgar','Frankie','','Gyakorló']")
 P("$('cfn').textContent=no||'Stay';", "$('cfn').textContent=no||'Maradok';")
 P("const cbName=b=>b&&b.name?b.name:'My custom bot';", "const cbName=b=>b&&b.name?b.name:'Saját bot';")
 P("(CB?CB.name:'Your bot')", "(CB?CB.name:'A botod')")
@@ -265,26 +265,27 @@ for o, n in RES: P(o, n)
 
 # ---------- strategies ----------
 STRAT = [
- ('Archie always plays the swap that claims the most tiles right now, with a small preference for roads that reach new rows and columns. He never looks at what you are building, so he does not stop your threats: once you can win with one swap, he lets you.',
-  'Archie mindig azt a cserét játssza, amely éppen most a legtöbb mezőt foglalja el, kis előnyben részesítve az új sorokba és oszlopokba érő utakat. Sosem nézi, mit építesz, ezért nem hárítja el a fenyegetéseidet: ha egy cserével nyerhetsz, hagyja.'),
- ('Bruno picks one direction with his first road, top to bottom or left to right, and keeps building that way for the whole game. He takes a winning swap when he has one and blocks your winning swap when you have one, but he looks only one move ahead, so he cannot see danger that is two moves away.',
-  'Bruno az első útjával választ egy irányt, fentről lefelé vagy balról jobbra, és az egész játék alatt abba az irányba épít. Ha van nyerő cseréje, megjátssza, és ha neked van, elzárja, de csak egy lépéssel lát előre, így a két lépésnyire lévő veszélyt nem veszi észre.'),
- ('Cal looks two moves ahead: for each of his candidate swaps he checks every claiming reply you could make, and plays the swap that leaves him best off after your best answer. He knows the setup swap rule and blocks your winning swaps. His lookahead ends after your first reply, so a plan that needs two of your swaps is invisible to him.',
-  'Cal két lépéssel lát előre: minden jelölt cseréjénél megnézi az összes mezőt foglaló válaszodat, és azt a cserét játssza, amely után a legjobb válaszod mellett is a legjobban áll. Ismeri az előkészítő csere szabályát, és elzárja a nyerő cseréidet. Az előrelátása az első válaszodnál véget ér, így az olyan terv, amelyhez két cseréd kell, láthatatlan számára.'),
- ('Dana searches up to four moves ahead (her swap, your reply, her swap, your reply), but only among the most promising swaps and only for a couple of seconds. If she can win at once, she does it. She claims tiles whenever she can, even when keeping a claim for later would be better, so in a long game she can run out of claims before you do.',
-  'Dana legfeljebb négy lépéssel előre keres (az ő cseréje, a válaszod, az ő cseréje, a válaszod), de csak a legígéretesebb cserék között és csak néhány másodpercig. Ha azonnal nyerhet, megteszi. Amikor csak tud, mezőt foglal, akkor is, ha jobb lenne egy foglalást későbbre tartogatni, így egy hosszú játékban hamarabb elfogyhatnak a foglalásai, mint neked.'),
- ('Edgar plays like Dana until the board fills up. When about 18 free tiles are left, he calculates the rest of the game exactly, including swaps that claim nothing, because the end is decided by who makes the last claim. When you have a winning swap, he checks every swap and plays only one after which you cannot win at once. Your best chance is the middle game, before his exact calculation starts.',
-  'Edgar úgy játszik, mint Dana, amíg a tábla meg nem telik. Amikor nagyjából 18 szabad mező marad, a játék hátralévő részét pontosan kiszámolja, a semmit sem foglaló cserékkel együtt, mert a végét az dönti el, ki foglal utoljára. Ha neked nyerő cseréd van, minden cserét megvizsgál, és csak olyat játszik, amely után nem nyerhetsz azonnal. A legjobb esélyed a középjáték, mielőtt a pontos számolása elkezdődik.'),
- ('Fern never builds toward the sides. She first stops any swap that would let you win. Otherwise she plays the swap that leaves her the most live open road ends: ends whose next tile is free and whose needed number can still be found on the board. She is betting on the late game, where the last player able to claim a tile wins.',
-  'Fern sosem épít az oldalak felé. Először minden olyan cserét elzár, amellyel nyerhetnél. Egyébként azt a cserét játssza, amely után a legtöbb élő nyitott útvége marad neki: olyan útvégek, amelyek következő mezője szabad, és a szükséges szám még megtalálható a táblán. A késői játékra fogad, ahol az nyer, aki utoljára tud mezőt foglalni.'),
- ('Tutorial makes slow and steady progress, just trying to reach the other edge.', 'A Gyakorló lassan, de biztosan halad, csak a túlsó szélt próbálja elérni.'),
+ ('Always plays the swap that claims the most tiles right now. He never looks at what you are building, no defense.',
+  'Mindig azt a cserét játssza, amely éppen most a legtöbb mezőt foglalja el. Sosem nézi, mit építesz, nem védekezik.'),
+ ('Picks one direction with his first road and keeps building that way for the whole game. Takes a winning swap when he has one and blocks your winning swap when you have one, but he looks only one move ahead.',
+  'Az első útjával választ egy irányt, és az egész játék alatt abba az irányba épít. Ha van nyerő cseréje, megjátssza, és ha neked van, elzárja, de csak egy lépéssel lát előre.'),
+ ('Plans two moves ahead: for each of his candidate swaps he checks every claiming reply you could make, and plays the swap that leaves him best off after your best answer. Keeps count of setup swaps and blocks your immediate winning swaps.',
+  'Két lépéssel előre tervez: minden jelölt cseréjénél megnézi az összes mezőt foglaló válaszodat, és azt a cserét játssza, amely után a legjobb válaszod mellett is a legjobban áll. Számon tartja az előkészítő cseréket, és elzárja az azonnali nyerő cseréidet.'),
+ ('Searches up to four moves ahead (her swap, your reply, her swap, your reply), but only among the most promising swaps. If she can win at once, she does it. She claims tiles whenever she can, which can become a weakness towards the end.',
+  'Legfeljebb négy lépéssel előre keres (az ő cseréje, a válaszod, az ő cseréje, a válaszod), de csak a legígéretesebb cserék között. Ha azonnal nyerhet, megteszi. Amikor csak tud, mezőt foglal, ami a játék vége felé gyengeséggé válhat.'),
+ ('Edgar plays like Dana until the board fills up. When only 18 free tiles are left, he calculates the rest of the game exactly, looking for ways he can make the last claim. When you have a winning swap, he checks every swap and plays only one after which you cannot win at once. Your middle game is crucial.',
+  'Edgar úgy játszik, mint Dana, amíg a tábla meg nem telik. Amikor már csak 18 szabad mező van hátra, a játék hátralévő részét pontosan kiszámolja, és azt keresi, hogyan foglalhat utoljára. Ha neked nyerő cseréd van, minden cserét megvizsgál, és csak olyat játszik, amely után nem nyerhetsz azonnal. A középjátékod döntő.'),
+ ('Defense and preparation from the start. Stops any swap that would let you win, plays the swap that leaves her the most live open road ends: ends whose next tile is free and whose needed number can still be found on the board. Setting up the board for the late game, where the last claim wins.',
+  'Védekezés és előkészítés az elejétől. Elzár minden cserét, amellyel nyerhetnél, és azt a cserét játssza, amely után a legtöbb élő nyitott útvége marad neki: olyan útvégek, amelyek következő mezője szabad, és a szükséges szám még megtalálható a táblán. A táblát a késői játékra készíti elő, ahol az utolsó foglalás nyer.'),
+ ('Makes slow progress, just trying to reach the other edge.',
+  'Lassan halad előre, csak a túlsó szélt próbálja elérni.'),
 ]
 for o, n in STRAT: P("'" + o + "'", "'" + n + "'")
 P("""h+='<p>Win at least one game against '+LV[k]+' to see the strategy.</p><p>'+(k<6?'If you win without using undo, you also unlock the next opponent, '+LV[k+1]+', and earn stars':'If you win without using undo, you earn stars')+': ★ with all tools, ★★ with one tool, ★★★ with no tools.</p>';""",
   """h+='<p>Nyerj legalább egy játékot '+LV[k]+' ellen, hogy lásd a stratégiáját.</p><p>'+(k<6?'Ha visszavonás nélkül nyersz, a következő ellenfelet is feloldod ('+LV[k+1]+'), és csillagokat szerzel':'Ha visszavonás nélkül nyersz, csillagokat szerzel')+': ★ minden eszközzel, ★★ egy eszközzel, ★★★ eszközök nélkül.</p>';""")
 P("(pfClean(k)?'You beat '+LV[k]+' without undo, so '+LV[k+1]+' is unlocked.':'Beat '+LV[k]+' without using undo to unlock '+LV[k+1]+'.')",
   "(pfClean(k)?'Visszavonás nélkül legyőzted: '+LV[k]+', így '+LV[k+1]+' feloldva.':'Győzd le visszavonás nélkül: '+LV[k]+', hogy feloldd: '+LV[k+1]+'.')")
-P("(pfClean(k)?'You beat Fern without undo.':'Can you beat Fern without using undo?')", "(pfClean(k)?'Visszavonás nélkül legyőzted Fernt.':'Le tudod győzni Fernt visszavonás nélkül?')")
+P("(pfClean(k)?'You beat Frankie without undo.':'Can you beat Frankie without using undo?')", "(pfClean(k)?'Visszavonás nélkül legyőzted Frankie-t.':'Le tudod győzni Frankie-t visszavonás nélkül?')")
 P("$('rbv').textContent='Rules version '+RL+' · How to play revision '+HTP_REV;", "$('rbv').textContent='Szabályverzió: '+RL+' · Játékszabály-változat: '+HTP_REV;")
 
 # ---------- tools ----------

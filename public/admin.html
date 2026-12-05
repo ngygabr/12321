@@ -58,7 +58,7 @@ const FBCFG={apiKey:"AIzaSyClY9T0hkpG2UOhRK3g_Ch994eYDMOxPeY",authDomain:"projec
 const app=firebase.initializeApp(FBCFG,'admin'),auth=app.auth(),db=app.database();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const OPP={1:'Archie',2:'Bruno',3:'Cal',4:'Dana',5:'Edgar',6:'Fern',8:'Tutorial',9:'Own bot'};
+const OPP={1:'Archie',2:'Bruno',3:'Cooper',4:'Dana',5:'Edgar',6:'Frankie',8:'Tutorial',9:'Own bot'};
 const OPP_ORDER=[8,1,2,3,4,5,6,9];
 const MODE={0:'Two players',7:'Online friend'};
 const TOOLN={danger:'Am I in danger?',most:'My swap with the most tiles',connect:'Could be connected',sim:'Simulate swap',partner:'Partner finder',live:'Live ends',custom:'Custom tools'};

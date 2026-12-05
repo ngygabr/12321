@@ -330,7 +330,7 @@ body.tlm .tcz{display:block}
 @media (pointer:coarse){#twc{font-size:16px}} /* phones zoom into text fields with smaller text */
 .c.ty{color:#ffe11a;text-shadow:1.5px 0 #111,-1.5px 0 #111,0 1.5px #111,0 -1.5px #111,1.5px 1.5px #111,-1.5px 1.5px #111,1.5px -1.5px #111,-1.5px -1.5px #111,0 0 3px #111}
 </style></head><body>
-<div hidden><select id="size" title="Board size"><option value="7" selected>7×7</option><option value="8">8×8</option><option value="9">9×9</option></select><select id="mode" title="Opponent (the computer plays Blue)"><option value="0">Two players</option><option value="1">Computer: Archie</option><option value="2">Computer: Bruno</option><option value="3">Computer: Cal</option><option value="4">Computer: Dana</option><option value="5">Computer: Edgar</option><option value="6">Computer: Fern</option><option value="8">Computer: Tutorial</option><option value="9">Computer: your bot</option></select></div>
+<div hidden><select id="size" title="Board size"><option value="7" selected>7×7</option><option value="8">8×8</option><option value="9">9×9</option></select><select id="mode" title="Opponent (the computer plays Blue)"><option value="0">Two players</option><option value="1">Computer: Archie</option><option value="2">Computer: Bruno</option><option value="3">Computer: Cooper</option><option value="4">Computer: Dana</option><option value="5">Computer: Edgar</option><option value="6">Computer: Frankie</option><option value="8">Computer: Tutorial</option><option value="9">Computer: your bot</option></select></div>
 <button id="pbtn" aria-label="Your profile" title="Your profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3.8 21c.9-4.4 4.2-6.6 8.2-6.6s7.3 2.2 8.2 6.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
 <div id="pfo" hidden><div id="pfp" role="dialog" aria-modal="true" aria-label="Your profile"><button class="n" id="pfx" aria-label="Close">✕</button><div id="pfb"></div></div></div>
 <div id="bwo" hidden><div id="bwp" role="dialog" aria-modal="true" aria-label="Bot workshop"><button class="n" id="bwx" aria-label="Close">✕</button><div id="bwb"></div></div></div><div id="two" hidden><div id="twp" role="dialog" aria-modal="true" aria-label="Tool workshop"><button class="n" id="twx" aria-label="Close">✕</button><div id="twb"></div></div></div><input type="file" id="bwf" accept=".js,.txt,.md,text/plain,text/javascript" hidden>
@@ -1061,7 +1061,7 @@ The first condition always holds. The other two are best effort: the generator h
 **Modes.**
 
 - *Two players*: two people on one device. Red starts.
-- *Computer*: the human plays Red, the computer plays Blue. There are seven computer opponents: Tutorial, Archie, Bruno, Cal, Dana, Edgar and Fern. They follow exactly the same rules as a human. This document does not describe how they choose their swaps.
+- *Computer*: the human plays Red, the computer plays Blue. There are seven computer opponents: Tutorial, Archie, Bruno, Cooper, Dana, Edgar and Frankie. They follow exactly the same rules as a human. This document does not describe how they choose their swaps.
 - *Your bots*: the human plays Red against a bot the player wrote in the game's bot workshop, which plays Blue. The bot follows the same rules. If it gives an illegal answer or stops with an error, it loses at once. If it uses its whole step budget, or the player stops it after it has thought for more than 30 seconds, the game ends with no winner. The workshop can also simulate games between a bot and another bot or a computer opponent, with no human player. These games unlock nothing and do not count in the statistics.
 - *Online friend*: two people on two devices. The player who created the room is Red. In a rematch the colours stay and the loser of the previous game moves first. There is no undo.
 
@@ -1780,7 +1780,7 @@ function bot(state) {
 
 20 games each on 7 × 7 (10 boards, each played twice), and the largest single move in 6 games on 9 × 9. Random boards, so your numbers will differ, and two runs can differ a lot.
 
-| Bot | vs Archie | vs Bruno | vs Cal | Largest move on 9 × 9 |
+| Bot | vs Archie | vs Bruno | vs Cooper | Largest move on 9 × 9 |
 | --- | --- | --- | --- | --- |
 | Starter | 19 of 20 | 13 of 20 | 6 of 20 | about 2.7 million steps |
 | Spoiler | 14 of 20 | 12 of 20 | 9 of 20 | about 22 million steps |
@@ -1806,7 +1806,7 @@ Spoiler looks further than the starter and still does not clearly win more: look
 - The workshop's **Examples** links put the starter, Spoiler or One way into the code box.
 - **Save** checks only that the code loads and defines `bot`.
 - **Check** plays one game of your bot against itself on the board size chosen in the menu and reports illegal answers, errors with their line, moves over the step budget, steps per move (average and largest) and thinking time. It goes on with a random swap after a problem, so you see more than the first one.
-- **Simulate** (for a saved bot) plays 1, 5, 20 or 50 games against a built-in opponent (Tutorial, Archie to Fern, locked ones too) or another of your bots, on 7 × 7, 8 × 8 or 9 × 9 (chosen in the Simulate section; it starts at the menu's size). Your bot is always Red. The built-in opponents think within the same budget as your bot: their steps are counted by the same rule, and each of them stops thinking by about 90 million steps a move, so they play the same on every device. Each board (start position) is played twice, once with each side moving first, so board luck and the first-move advantage cancel out; a single game, or the last of 5, has your bot moving first. The results show wins (moving first and second), problems, steps per move and thinking time, and the games can be downloaded as logs in the analysis log format (mode "simulation", with both players named, and the steps of every bot swap). Nothing is stored: closing the workshop discards them.
+- **Simulate** (for a saved bot) plays 1, 5, 20 or 50 games against a built-in opponent (Tutorial, Archie to Frankie, locked ones too) or another of your bots, on 7 × 7, 8 × 8 or 9 × 9 (chosen in the Simulate section; it starts at the menu's size). Your bot is always Red. The built-in opponents think within the same budget as your bot: their steps are counted by the same rule, and each of them stops thinking by about 90 million steps a move, so they play the same on every device. Each board (start position) is played twice, once with each side moving first, so board luck and the first-move advantage cancel out; a single game, or the last of 5, has your bot moving first. The results show wins (moving first and second), problems, steps per move and thinking time, and the games can be downloaded as logs in the analysis log format (mode "simulation", with both players named, and the steps of every bot swap). Nothing is stored: closing the workshop discards them.
 - Games against your bot are saved in your history and game logs as your bot (with a fingerprint of the code, never the code itself). Each bot swap records its steps. They unlock nothing and do not count in the statistics.
 
 ## Asking a chatbot for help
@@ -1893,7 +1893,7 @@ function tlPartner(a){
 }
 /* Live ends: lights the end tile of a road (either player) when the square just past it in the same line is on the board and free,
    the road's next number (1-5) is needed there, and a free tile with that number exists elsewhere to swap in (if the square already
-   holds the number, another free tile with the same number is needed for the swap). Same definition as the opponent Fern uses. */
+   holds the number, another free tile with the same number is needed for the swap). Same definition as the opponent Frankie uses. */
 function tlLive(){
  const s=cur,cnt=[0,0,0,0,0,0],out=new Set();
  for(let i=0;i<N*N;i++)if(!locked(s,i))cnt[s.v[i]]++;
@@ -2501,7 +2501,7 @@ document.addEventListener('input',e=>{if(TW&&e.target.id=='twc')twCount()});
 addEventListener('keydown',e=>{if(e.key=='Escape'&&TW&&$('cfo').hidden&&!$('two').hidden)twClose()});
 /* ===== GAME MODES AND STARS =====
    Against the computer there are three modes: all tools, one tool (chosen in the tools panel before the board is created), no tools.
-   A win without undo against a built-in opponent (Archie to Fern) unlocks the next opponent and earns stars: all tools ★, one tool ★★,
+   A win without undo against a built-in opponent (Archie to Frankie) unlocks the next opponent and earns stars: all tools ★, one tool ★★,
    no tools ★★★; the best is kept. A win with undo reveals the opponent's strategy, as before. The hint is gone in the lab. */
 var TMODE='all',TCHOSEN=null,STARRES=null;
 const TMK='12321.tmode';
@@ -3132,7 +3132,7 @@ function grandPick(me){
  return grandGuard(me)||masterPick(me,cm);
 }
 
-/* 6. level – Fern (the "reserve" player): never builds toward the sides. It stops the opponent's threats, and otherwise plays for live open road ends
+/* 6. level – Frankie (the "reserve" player): never builds toward the sides. It stops the opponent's threats, and otherwise plays for live open road ends
    (a road end whose next tile is still free and whose needed number is still free somewhere), because open ends are the claims left in the late game.
    Decision tree: 1. take an immediate win; 2. if the opponent can win with one swap, or can make a swap that creates an unstoppable threat, play a swap that
    stops it; among several such swaps prefer the one that leaves the most live open ends; 3. otherwise play the swap that leaves the most live open ends
@@ -3609,7 +3609,7 @@ $('rbo').onclick=e=>{if(e.target==$('rbo'))closeRb()};
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('rbo').hidden)closeRb()});
 $('undo').onclick=undo;
 $('redo').onclick=redo;
-const LV=['','Archie','Bruno','Cal','Dana','Edgar','Fern','','Tutorial'],TUT=8; /* the computer opponents A-F (levels 1-6, weakest to strongest except Fern, who plays a different game); Tutorial (8) is the beginner's opponent: always available, listed first (7 is the online-game code in the history) */
+const LV=['','Archie','Bruno','Cooper','Dana','Edgar','Frankie','','Tutorial'],TUT=8; /* the computer opponents A-F (levels 1-6, weakest to strongest except Frankie, who plays a different game); Tutorial (8) is the beginner's opponent: always available, listed first (7 is the online-game code in the history) */
 let sz=7,lvl=1,pm=0,cfCb=null;
 try{sz=+localStorage.getItem('12321.size')||7;lvl=+localStorage.getItem('12321.lvl')||1}catch(e){}
 if(![7,8,9].includes(sz))sz=7;if(!((lvl>=1&&lvl<=6)||lvl==TUT||lvl==9))lvl=1;
@@ -4544,13 +4544,13 @@ const PFK='12321.prof',PQK='12321.pq',PIDAL='abcdefghijklmnopqrstuvwxyz012345678
 const SAL='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'; /* no 0 O o 1 I l: they are easy to mix up on paper */
 const CODERE=/^[A-HJ-NP-Za-km-np-z2-9]{8}$/,OLDRE=/^[A-HJKMNP-Z2-9]{16}$/;
 const STRAT=['',
- 'Archie always plays the swap that claims the most tiles right now, with a small preference for roads that reach new rows and columns. He never looks at what you are building, so he does not stop your threats: once you can win with one swap, he lets you.',
- 'Bruno picks one direction with his first road, top to bottom or left to right, and keeps building that way for the whole game. He takes a winning swap when he has one and blocks your winning swap when you have one, but he looks only one move ahead, so he cannot see danger that is two moves away.',
- 'Cal looks two moves ahead: for each of his candidate swaps he checks every claiming reply you could make, and plays the swap that leaves him best off after your best answer. He knows the setup swap rule and blocks your winning swaps. His lookahead ends after your first reply, so a plan that needs two of your swaps is invisible to him.',
- 'Dana searches up to four moves ahead (her swap, your reply, her swap, your reply), but only among the most promising swaps and only for a couple of seconds. If she can win at once, she does it. She claims tiles whenever she can, even when keeping a claim for later would be better, so in a long game she can run out of claims before you do.',
- 'Edgar plays like Dana until the board fills up. When about 18 free tiles are left, he calculates the rest of the game exactly, including swaps that claim nothing, because the end is decided by who makes the last claim. When you have a winning swap, he checks every swap and plays only one after which you cannot win at once. Your best chance is the middle game, before his exact calculation starts.',
- 'Fern never builds toward the sides. She first stops any swap that would let you win. Otherwise she plays the swap that leaves her the most live open road ends: ends whose next tile is free and whose needed number can still be found on the board. She is betting on the late game, where the last player able to claim a tile wins.'];
-STRAT[8]='Tutorial makes slow and steady progress, just trying to reach the other edge.';
+ 'Always plays the swap that claims the most tiles right now. He never looks at what you are building, no defense.',
+ 'Picks one direction with his first road and keeps building that way for the whole game. Takes a winning swap when he has one and blocks your winning swap when you have one, but he looks only one move ahead.',
+ 'Plans two moves ahead: for each of his candidate swaps he checks every claiming reply you could make, and plays the swap that leaves him best off after your best answer. Keeps count of setup swaps and blocks your immediate winning swaps.',
+ 'Searches up to four moves ahead (her swap, your reply, her swap, your reply), but only among the most promising swaps. If she can win at once, she does it. She claims tiles whenever she can, which can become a weakness towards the end.',
+ 'Edgar plays like Dana until the board fills up. When only 18 free tiles are left, he calculates the rest of the game exactly, looking for ways he can make the last claim. When you have a winning swap, he checks every swap and plays only one after which you cannot win at once. Your middle game is crucial.',
+ 'Defense and preparation from the start. Stops any swap that would let you win, plays the swap that leaves her the most live open road ends: ends whose next tile is free and whose needed number can still be found on the board. Setting up the board for the late game, where the last claim wins.'];
+STRAT[8]='Makes slow progress, just trying to reach the other edge.';
 function rnd(n,al){let s='';try{const r=crypto.getRandomValues(new Uint32Array(n));for(const x of r)s+=al[x%al.length]}catch(e){for(let i=0;i<n;i++)s+=al[Math.random()*al.length|0]}return s}
 const normCode=s=>(s||'').replace(/[^A-Za-z0-9]/g,''); /* spaces and dashes from pasting are dropped; the case matters */
 const tmo=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({msg:'The server did not answer. Check your internet connection and try again.'}),ms||15000))]);
@@ -4676,7 +4676,7 @@ function showStrat(k){
  else{
   h+='<p>'+STRAT[k]+'</p>';
   if(k<6)h+='<p class="pfs">'+(pfClean(k)?'You beat '+LV[k]+' without undo, so '+LV[k+1]+' is unlocked.':'Beat '+LV[k]+' without using undo to unlock '+LV[k+1]+'.')+'</p>';
-  else h+='<p class="pfs">'+(pfClean(k)?'You beat Fern without undo.':'Can you beat Fern without using undo?')+'</p>';
+  else h+='<p class="pfs">'+(pfClean(k)?'You beat Frankie without undo.':'Can you beat Frankie without using undo?')+'</p>';
  }
  $('sgb').innerHTML=h;$('sgo').hidden=false;$('sgx').focus();
  if(k!=TUT&&pfWon(k))stMs('strategyViewed');

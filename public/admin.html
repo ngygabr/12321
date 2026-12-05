@@ -118,6 +118,7 @@ function build(st,so,pl,ex){
  for(const code in pl){
   const p=pl[code];if(!p||!p.pid||excl.has(p.pid))continue;
   seen(p.pid,p.c);
+  if(p.nm&&players[p.pid])players[p.pid].nm=p.nm; /* the automatic player name (player000042), the order in which profiles were created */
   for(const gid in (p.h||{})){
    const h=p.h[gid];if(!h)continue;
    const s=soloById[gid];
@@ -130,7 +131,7 @@ function build(st,so,pl,ex){
  games.sort((a,b)=>a.t-b.t);
  for(const g of games)if(g.pid&&players[g.pid])players[g.pid].games.push(g);
  const stats={};for(const pid in st)if(!excl.has(pid))stats[pid]=st[pid]||{};
- return {now,since,games,players,stats,excl:[...excl],raw:{exported:new Date(now).toISOString(),excluded:[...excl],stats,solo:Object.fromEntries(Object.entries(so).filter(([k,g])=>!(g&&g.pid&&excl.has(g.pid)))),players:Object.fromEntries(Object.entries(pl).filter(([k,p])=>!(p&&p.pid&&excl.has(p.pid))).map(([k,p])=>[(p&&p.pid)||k,{pid:p&&p.pid,c:p&&p.c,w:p&&p.w,h:p&&p.h}]))}};
+ return {now,since,games,players,stats,excl:[...excl],raw:{exported:new Date(now).toISOString(),excluded:[...excl],stats,solo:Object.fromEntries(Object.entries(so).filter(([k,g])=>!(g&&g.pid&&excl.has(g.pid)))),players:Object.fromEntries(Object.entries(pl).filter(([k,p])=>!(p&&p.pid&&excl.has(p.pid))).map(([k,p])=>[(p&&p.pid)||k,{pid:p&&p.pid,nm:p&&p.nm,c:p&&p.c,w:p&&p.w,h:p&&p.h}]))}};
 }
 
 /* ---------- small helpers ---------- */

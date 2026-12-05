@@ -116,12 +116,22 @@
         }
       }
     },
+    "meta": {
+      "playerCount": {
+        ".read": "auth != null",
+        ".write": "auth != null && newData.exists()",
+        ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+      },
+      "$other": {
+        ".validate": false
+      }
+    },
     "players": {
       "$code": {
         ".read": "auth != null && ($code.matches(/^[A-HJ-NP-Za-km-np-z2-9]{8}$/) || $code.matches(/^[A-HJKMNP-Z2-9]{16}$/))",
         ".write": "auth != null && ($code.matches(/^[A-HJ-NP-Za-km-np-z2-9]{8}$/) || $code.matches(/^[A-HJKMNP-Z2-9]{16}$/))",
         "nm": {
-          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 20"
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 20 && (!data.exists() || newData.val() === data.val())"
         },
         "pid": {
           ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{12}$/)"

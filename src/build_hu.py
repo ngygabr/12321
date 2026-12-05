@@ -556,7 +556,6 @@ GX = [
  ("pfSay('c','Copied.'),()=>{prompt('Copy your save code:',c)}", "pfSay('c','Kimásolva.'),()=>{prompt('Másold ki a mentési kódodat:',c)}"),
  ("pfSay('i','That is not a save code. It has 8 letters and digits, and capital and small letters count as different, like aB3dE7gH.')", "pfSay('i','Ez nem mentési kód. 8 betűből és számjegyből áll, a nagy- és kisbetű különbözik, például aB3dE7gH.')"),
  ("pfNote='Your save code is now shorter: 8 characters. You find it in your profile.'", "pfNote='A mentési kódod most rövidebb: 8 karakter. A profilodban találod.'"),
- ('placeholder="8 characters"', 'placeholder="8 karakter"'),
  ("pfSay('i','This is already the code of this device.')", "pfSay('i','Ez már ennek az eszköznek a kódja.')"),
  ("pfSay('i','Checking…')", "pfSay('i','Ellenőrzés…')"),
  ("pfSay('i','No profile was found with this code. Check the letters.')", "pfSay('i','Nincs profil ezzel a kóddal. Ellenőrizd a betűket.')"),

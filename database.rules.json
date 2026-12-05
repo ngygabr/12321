@@ -118,8 +118,8 @@
     },
     "players": {
       "$code": {
-        ".read": "auth != null && $code.matches(/^[A-HJKMNP-Z2-9]{16}$/)",
-        ".write": "auth != null && $code.matches(/^[A-HJKMNP-Z2-9]{16}$/)",
+        ".read": "auth != null && ($code.matches(/^[A-HJ-NP-Za-km-np-z2-9]{8}$/) || $code.matches(/^[A-HJKMNP-Z2-9]{16}$/))",
+        ".write": "auth != null && ($code.matches(/^[A-HJ-NP-Za-km-np-z2-9]{8}$/) || $code.matches(/^[A-HJKMNP-Z2-9]{16}$/))",
         "nm": {
           ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 20"
         },
@@ -128,6 +128,9 @@
         },
         "c": {
           ".validate": "newData.isNumber()"
+        },
+        "moved": {
+          ".validate": "newData.isString() && newData.val().matches(/^[A-HJ-NP-Za-km-np-z2-9]{8}$/)"
         },
         "w": {
           "$k": {

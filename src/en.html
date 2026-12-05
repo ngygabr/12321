@@ -210,6 +210,7 @@ a.sl{font-weight:600;font-size:.78rem;margin-left:6px;color:inherit;opacity:.8}
 .pfck{display:flex;align-items:center;gap:8px;font-size:.88rem;margin:8px 0 2px}
 .pfx a{color:inherit}
 .rbv{font-size:.82rem;opacity:.7;margin:0 0 6px}
+#pfi{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em}
 .pfc{flex:1;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:1.08rem;letter-spacing:.06em;padding:8px 10px;border-radius:10px;border:2px dashed var(--bd);background:var(--cell);user-select:all;word-break:break-all}
 .pfx{font-size:.86rem;opacity:.8;margin:6px 0}.pfm{font-size:.88rem;font-weight:700;margin:4px 0;min-height:1em}
 .pfw,.pfs{font-size:.88rem;font-weight:700;opacity:.85}
@@ -4530,15 +4531,18 @@ function resUpdate(){
  const R=resStart();RES=R;resBuild(R);box.hidden=false;resFill();resRun(R);
 }
 /* ===== PLAYER PROFILE (save code) =====
-   Each browser keeps a save code (16 random characters from AL) in localStorage. The profile lives on the server at players/<code>:
+   Each browser keeps a save code (8 random characters from SAL, upper and lower case) in localStorage. The profile lives on the server at players/<code>:
    nm = display name, pid = public player number (also written into the anonymous game logs; the save code never is), c = created,
    w/<1-6>/s = won at least once against that computer opponent (strategy shown), w/<k>/c = won without undo (next opponent unlocked),
    h/<game id> = finished games (start board and swaps included, for the history and the download).
    The server record is created lazily: at the first finished game, a name change, or when the code is revealed.
    Every write goes to separate child paths and only adds or replaces its own keys, so two devices using the same code never overwrite each other.
+   Codes made before December 2026 had 16 characters. A device that still holds one moves its profile to a new short code (pfMigrate):
+   the data is copied to players/<new>, and players/<old> keeps only moved=<new>, so a second device with the old code follows the pointer.
    Writes wait in a local queue (12321.pq) until the server confirms them; a copy of the profile is kept locally (12321.prof) so the menu works offline. */
 const PFK='12321.prof',PQK='12321.pq',PIDAL='abcdefghijklmnopqrstuvwxyz0123456789';
-const CODERE=/^[A-HJKMNP-Z2-9]{16}$/;
+const SAL='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'; /* no 0 O o 1 I l: they are easy to mix up on paper */
+const CODERE=/^[A-HJ-NP-Za-km-np-z2-9]{8}$/,OLDRE=/^[A-HJKMNP-Z2-9]{16}$/;
 const STRAT=['',
  'Archie always plays the swap that claims the most tiles right now, with a small preference for roads that reach new rows and columns. He never looks at what you are building, so he does not stop your threats: once you can win with one swap, he lets you.',
  'Bruno picks one direction with his first road, top to bottom or left to right, and keeps building that way for the whole game. He takes a winning swap when he has one and blocks your winning swap when you have one, but he looks only one move ahead, so he cannot see danger that is two moves away.',
@@ -4548,15 +4552,14 @@ const STRAT=['',
  'Fern never builds toward the sides. She first stops any swap that would let you win. Otherwise she plays the swap that leaves her the most live open road ends: ends whose next tile is free and whose needed number can still be found on the board. She is betting on the late game, where the last player able to claim a tile wins.'];
 STRAT[8]='Tutorial makes slow and steady progress, just trying to reach the other edge.';
 function rnd(n,al){let s='';try{const r=crypto.getRandomValues(new Uint32Array(n));for(const x of r)s+=al[x%al.length]}catch(e){for(let i=0;i<n;i++)s+=al[Math.random()*al.length|0]}return s}
-const fmtCode=c=>c.replace(/(.{4})(?=.)/g,'$1-');
-const normCode=s=>(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const normCode=s=>(s||'').replace(/[^A-Za-z0-9]/g,''); /* spaces and dashes from pasting are dropped; the case matters */
 const tmo=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({msg:'The server did not answer. Check your internet connection and try again.'}),ms||15000))]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function newProfile(){return {code:rnd(16,AL),pid:rnd(12,PIDAL),nm:'player'+(1000+(Math.random()*9000|0)),c:Date.now(),w:{},h:{},srv:false}}
+function newProfile(){return {code:rnd(8,SAL),pid:rnd(12,PIDAL),nm:'player'+(1000+(Math.random()*9000|0)),c:Date.now(),w:{},h:{},srv:false}}
 function pfLocal(){
  let p=null;try{p=JSON.parse(localStorage.getItem(PFK)||'null')}catch(e){}
  try{PQ=JSON.parse(localStorage.getItem(PQK)||'[]');if(!Array.isArray(PQ))PQ=[]}catch(e){PQ=[]}
- if(!p||!CODERE.test(p.code||'')){p=newProfile()}
+ if(!p||!(CODERE.test(p.code||'')||OLDRE.test(p.code||''))){p=newProfile()}
  p.w=p.w||{};p.h=p.h||{};if(!p.pid)p.pid=rnd(12,PIDAL);if(!p.nm)p.nm='player'+(1000+(Math.random()*9000|0));
  return p;
 }
@@ -4576,13 +4579,42 @@ function pfQueue(u){
  if(!PF.srv){u=Object.assign({pid:PF.pid,nm:PF.nm,c:PF.c},u);PF.srv=true}
  applyU(PF,u);PQ.push({code:PF.code,u});pfSave();pfFlush();
 }
+/* move a profile with an old 16-character code to a new 8-character code (see the header comment). Safe to repeat: the copy is written first, then the pointer. */
+let pfMig=null;
+function pfRekey(old,nc){PF.code=nc;for(const it of PQ)if(it.code==old)it.code=nc;pfSave()}
+function pfMigrate(){
+ if(!OLDRE.test(PF.code))return Promise.resolve();
+ if(!pfMig)pfMig=pfMigrate1().finally(()=>{pfMig=null});
+ return pfMig;
+}
+async function pfMigrate1(){
+ const old=PF.code;
+ await pfOnline();
+ const ref=FB.db.ref('players/'+old),r=(await tmo(ref.once('value'))).val();
+ if(PF.code!==old)return;
+ if(!r){
+  if(!(PF.srv&&!PQ.some(it=>it.code==old)))pfRekey(old,rnd(8,SAL)); /* a record that is gone although this device created it was deleted: pfLoad starts a fresh profile */
+  return;
+ }
+ let nc=r.moved&&CODERE.test(r.moved)?r.moved:'';
+ if(!nc){
+  for(let i=0;i<5&&!nc;i++){const c=rnd(8,SAL);if((await tmo(FB.db.ref('players/'+c).once('value'))).val()===null)nc=c}
+  if(!nc)throw new Error('no free code');
+  const rec={nm:r.nm||PF.nm,pid:r.pid||PF.pid,c:r.c||PF.c};if(r.w)rec.w=r.w;if(r.h)rec.h=r.h;
+  await tmo(FB.db.ref('players/'+nc).set(rec),30000);
+  await tmo(ref.update({moved:nc}));
+ }
+ pfRekey(old,nc);
+ pfNote='Your save code is now shorter: 8 characters. You find it in your profile.';
+ if(r.nm||r.pid||r.c||r.w||r.h){try{await tmo(ref.update({nm:null,pid:null,c:null,w:null,h:null}))}catch(e){}}
+}
 function pfIdle(){if(!net&&FB&&!SOLO.off&&(!SOLO.id||over||$('gm').hidden))soloSchedule(5000)}
 async function pfOnline(){await tmo(fbInit(true));if(SOLO.off){FB.db.goOnline();SOLO.off=false}}
 async function pfFlush(){
  if(pfBusy||!PQ.length)return;
  pfBusy=true;
  try{
-  await pfOnline();
+  await pfOnline();await pfMigrate();
   while(PQ.length){const it=PQ[0];await tmo(FB.db.ref('players/'+it.code).update(it.u));PQ.shift();pfSave()}
   pfOff=false;
  }catch(e){pfOff=true;clearTimeout(pfRetry);pfRetry=setTimeout(pfFlush,30000)}
@@ -4592,7 +4624,7 @@ async function pfFlush(){
    start a fresh profile. If the server cannot be reached, keep using the local copy and never make a new code. */
 async function pfLoad(){
  try{
-  await pfOnline();
+  await pfOnline();await pfMigrate();
   const code=PF.code,r=(await tmo(FB.db.ref('players/'+code).once('value'))).val();
   if(PF.code!==code)return;
   if(r){
@@ -4673,10 +4705,10 @@ function pfDraw(){
  h+='<p class="pfx">3–20 characters: letters, numbers, spaces, - _ . It doesn’t have to be unique, it is only a display name.</p><p class="pfm" id="pfnm">'+(pfMsg.n||'')+'</p>';
  /* save code */
  h+='<h3>Your save code</h3><p class="pfx">Your progress (unlocked opponents and game history) is stored under this code. Keep it somewhere safe, for example in a password manager or on paper. Enter it on another device or browser to continue there, or here after clearing your browser data. Anyone with the code can see and change your progress, so don’t share it. A lost code can’t be recovered.</p>';
- h+=pfCodeShown?'<div class="pfr"><div class="pfc" id="pfcv">'+fmtCode(C)+'</div><button class="n" id="pfcc">Copy</button></div>':'<div class="pfr"><div class="pfc">••••-••••-••••-••••</div><button class="n" id="pfcs">Show</button></div>';
+ h+=pfCodeShown?'<div class="pfr"><div class="pfc" id="pfcv">'+C+'</div><button class="n" id="pfcc">Copy</button></div>':'<div class="pfr"><div class="pfc">••••••••</div><button class="n" id="pfcs">Show</button></div>';
  h+='<p class="pfm" id="pfcm">'+(pfMsg.c||'')+'</p>';
  /* use another code */
- h+='<h3>I already have a save code</h3><div class="pfr"><input type="text" id="pfi" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" aria-label="Save code" autocomplete="off" spellcheck="false"><button class="n" id="pfiu">Use it</button></div>';
+ h+='<h3>I already have a save code</h3><div class="pfr"><input type="text" id="pfi" maxlength="12" aria-label="Save code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="n" id="pfiu">Use it</button></div>';
  h+='<p class="pfx">This device then continues with that code. The current code is forgotten here, so copy it first if it holds progress you want to keep.</p><p class="pfm" id="pfim">'+(pfMsg.i||'')+'</p>';
  /* statistics */
  h+='<h3>Statistics</h3>';
@@ -4737,19 +4769,19 @@ $('pfb').addEventListener('click',async e=>{
  }
  else if(id=='pfcs'){if(!PF.srv)pfQueue({});pfCodeShown=true;pfDraw()}
  else if(id=='pfcc'){
-  const c=fmtCode(PF.code);
+  const c=PF.code;
   (navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>pfSay('c','Copied.'),()=>{prompt('Copy your save code:',c)});
  }
  else if(id=='pfiu'){
   const c=normCode($('pfi').value);
-  if(!CODERE.test(c)){pfSay('i','That is not a save code. It has 16 letters and digits, like ABCD-EFGH-JKMN-PQRS.');return}
+  if(!CODERE.test(c)){pfSay('i','That is not a save code. It has 8 letters and digits, and capital and small letters count as different, like aB3dE7gH.');return}
   if(c===PF.code){pfSay('i','This is already the code of this device.');return}
   pfSay('i','Checking…');
   let r=null;
   try{await pfOnline();r=(await tmo(FB.db.ref('players/'+c).once('value'))).val();pfIdle()}catch(x){pfSay('i',x&&x.msg?x.msg:errMsg(x));return}
   if(!r){pfSay('i','No profile was found with this code. Check the letters.');return}
   const n=Object.keys(PF.h).length,has=n||Object.keys(PF.w).length;
-  ask(has?'Switch to this save code? Your current progress ('+n+(n==1?' game':' games')+') stays under your current code '+fmtCode(PF.code)+', which will be forgotten on this device. Copy it first if you want to keep it.':'Switch to this save code?','Switch',()=>{
+  ask(has?'Switch to this save code? Your current progress ('+n+(n==1?' game':' games')+') stays under your current code '+PF.code+', which will be forgotten on this device. Copy it first if you want to keep it.':'Switch to this save code?','Switch',()=>{
    PF={code:c,pid:r.pid||rnd(12,PIDAL),nm:r.nm||'player',c:r.c||Date.now(),w:r.w||{},h:r.h||{},srv:true};
    for(const it of PQ)if(it.code==c)applyU(PF,it.u);
    pfSave();pfCodeShown=false;stMs('saveCodeEntered');pfMsg={i:'Done. This device now uses the code you entered.'};if(!$('menu').hidden)drawMenu();pfDraw();
@@ -4760,7 +4792,7 @@ $('pfb').addEventListener('click',async e=>{
  else if(id=='pfdj'){dlFile('12321-games.json',exportJSON(+$('pfdn').value),'application/json')}
  else if(id=='pfrb'){e.preventDefault();dlFile('12321-rulebook.md',rbText(),'text/markdown')}
  else if(id=='pfff'){
-  ask('Forget the save code on this device? Your progress stays on the server, and you can come back by entering your code. Without the code it is lost. Copy it first: '+fmtCode(PF.code),'Forget',()=>pfReset(''),'Cancel');
+  ask('Forget the save code on this device? Your progress stays on the server, and you can come back by entering your code. Without the code it is lost. Copy it first: '+PF.code,'Forget',()=>pfReset(''),'Cancel');
  }
  else if(id=='pfdd'){
   ask('Delete your data? Your name, your save code and your game history are deleted on all devices. This cannot be undone.','Delete',async()=>{

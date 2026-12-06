@@ -67,6 +67,22 @@ for lg, path in langs.items():
 
 LOADER = """<!DOCTYPE html>
 <html><head><meta charset="utf-8">
+<!-- Link previews (Reddit, Facebook, Discord, Messenger, X ...). Crawlers do not run JavaScript, so these tags must be here in the static page, not in the game. English only. -->
+<meta name="description" content="Take turns swapping two tiles to build a road across the board. Play against the computer or a friend. Create your own computer opponent. Free, no registration, in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="12321">
+<meta property="og:title" content="12321">
+<meta property="og:description" content="Take turns swapping two tiles to build a road across the board. Play against the computer or a friend. Create your own computer opponent. Free, no registration, in your browser.">
+<meta property="og:url" content="https://12321.web.app/">
+<meta property="og:image" content="https://12321.web.app/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="12321: Swap numbers. Build the road.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="12321">
+<meta name="twitter:description" content="Take turns swapping two tiles to build a road across the board. Play against the computer or a friend. Create your own computer opponent. Free, no registration, in your browser.">
+<meta name="twitter:image" content="https://12321.web.app/og.png">
 <script>
 /* 12321 language loader. The game below is the English page (D); each other language is a list of edits [position, length, new text, ...] on it.
    The chosen language (Settings, saved as '12321.lang', default English) is applied here, then the page is written. Built by assemble.py. */

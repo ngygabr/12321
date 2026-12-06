@@ -522,6 +522,7 @@ GX = [
   "<h3>Mentési kódod</h3><p class=\"pfx\">Az előrehaladásod (feloldott ellenfelek és játékelőzmények) ezen a kódon van tárolva. Tartsd biztonságos helyen, például jelszókezelőben vagy papíron. Írd be egy másik eszközön vagy böngészőben, hogy ott folytasd, vagy itt, ha törölted a böngésző adatait. Aki ismeri a kódot, látja és módosíthatja az előrehaladásodat, ezért ne add oda senkinek. Az elveszett kód nem állítható vissza.</p>"),
  ("<h3>Your save code</h3><p class=\"pfx\">You get a save code when you finish your first game. With it you can continue on another device or after clearing your browser data.</p>",
   "<h3>Mentési kódod</h3><p class=\"pfx\">Az első befejezett játékod után kapsz egy mentési kódot. Vele egy másik eszközön vagy a böngészőadatok törlése után is folytathatod.</p>"),
+ ('<a href="#" class="ctcl">Contact me</a>', '<a href="#" class="ctcl">Írj nekem</a>'),
  ('id="pfcc">Copy</button>', 'id="pfcc">Másolás</button>'),
  ('id="pfcs">Show</button>', 'id="pfcs">Mutasd</button>'),
  ('<h3>I already have a save code</h3>', '<h3>Már van mentési kódom</h3>'),

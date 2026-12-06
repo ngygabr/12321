@@ -212,7 +212,8 @@ a.sl{font-weight:600;font-size:.78rem;margin-left:6px;color:inherit;opacity:.8}
 .rbv{font-size:.82rem;opacity:.7;margin:0 0 6px}
 #pfi{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em}
 .pfc{flex:1;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:1.08rem;letter-spacing:.06em;padding:8px 10px;border-radius:10px;border:2px dashed var(--bd);background:var(--cell);user-select:all;word-break:break-all}
-.pfx{font-size:.86rem;opacity:.8;margin:6px 0}.pfm{font-size:.88rem;font-weight:700;margin:4px 0;min-height:1em}
+.pfx{font-size:.86rem;opacity:.8;margin:6px 0}
+p.ctc{font-size:.9rem;margin:22px 0 4px}.pfm{font-size:.88rem;font-weight:700;margin:4px 0;min-height:1em}
 .pfw,.pfs{font-size:.88rem;font-weight:700;opacity:.85}
 .pfd{border-color:var(--rd)!important;color:var(--rd)!important}
 .pft{border-collapse:collapse;width:100%;font-size:.9rem}.pft th,.pft td{border-bottom:1px solid var(--bd);padding:4px 6px;text-align:left}.pft td:nth-child(2),.pft td:nth-child(3),.pft th:nth-child(2),.pft th:nth-child(3){text-align:center}.pft td:nth-child(4){font-size:.8rem;opacity:.75}.pft tr.lk{opacity:.5}
@@ -683,6 +684,7 @@ body.tlm .tcz{display:block}
 <li>When someone connects two sides, their road turns solid red or blue.</li>
 <li><i>New game</i> reshuffles the board. In an online game, <i>Rematch</i> does this once both players have pressed it. To change the board size or the mode, tap <i>← Menu</i>.</li>
 </ul>
+<p class="ctc"></p>
 </div></div>
 <script type="text/plain" id="rbt">
 # 12321 – Analysis rulebook
@@ -4766,6 +4768,7 @@ function pfDraw(){
  }
  h+='<p class="pfm" id="pfdm">'+(pfMsg.d||'')+'</p>';
  h+='<h3>What is stored</h3><p class="pfx">Under your save code: which computer opponents you have beaten, your finished games, and an automatic player name (for example player000042). Everything is logged anonymously so that the game itself can be studied and improved. If you delete your data, your save code, your profile and even your automatic player name are deleted. Only the anonymous game logs are kept, nothing links them to your devices anymore. Deleted save codes can not be recovered.</p>';
+ h+='<p class="ctc">'+ctcHtml()+'</p>';
  $('pfb').innerHTML=h;
 }
 function pfOpen(){stMs('profileOpened');pfMsg={};pfCodeShown=false;pfAll=false;pfDraw();$('pfo').hidden=false;$('pfo').scrollTop=0;$('pfx').focus()}
@@ -4833,6 +4836,13 @@ $('pfb').addEventListener('keydown',e=>{if(e.key=='Enter'){if(e.target.id=='pfi'
    Finished games are stored with their computed results (fv 2): per swap the time (ms, from the start of the player's own turn to the swap, animations excluded),
    the new tiles and the new roads, plus the end board with its locks. The export only formats what was stored, it never replays the rules,
    so an old game stays correct when the rules change. The text and the JSON form are made from the same object. */
+/* Contact: the address is not written out in the page; it is put together and shown only after a click on "Contact me" (against address harvesters). */
+let ctcOpen=false;
+const ctcAddr=()=>['12321game','googlegroups.com'].join('@');
+const ctcHtml=()=>ctcOpen?'<a href="mailto:'+ctcAddr()+'">'+ctcAddr()+'</a>':'<a href="#" class="ctcl">Contact me</a>';
+const ctcFill=()=>document.querySelectorAll('p.ctc').forEach(p=>p.innerHTML=ctcHtml());
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.ctcl');if(a){e.preventDefault();ctcOpen=true;ctcFill()}});
+ctcFill();
 const HTP_REV=1,RB_REV=3,LOGF=4;
 const tn=(i,n)=>String.fromCharCode(65+i%n)+(((i/n)|0)+1),cn=p=>p==1?'red':'blue',capw=s=>s?s[0].toUpperCase()+s.slice(1):'';
 function gameObj(g,k){

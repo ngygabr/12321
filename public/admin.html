@@ -58,8 +58,8 @@ const FBCFG={apiKey:"AIzaSyClY9T0hkpG2UOhRK3g_Ch994eYDMOxPeY",authDomain:"projec
 const app=firebase.initializeApp(FBCFG,'admin'),auth=app.auth(),db=app.database();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const OPP={1:'Archie',2:'Bruno',3:'Cooper',4:'Dana',5:'Edgar',6:'Frankie',8:'Tutorial',9:'Own bot'};
-const OPP_ORDER=[8,1,2,3,4,5,6,9];
+const OPP={1:'Archie',2:'Bruno',3:'Cooper',4:'Dana',5:'Edgar',6:'Frankie',10:'Hugo',8:'Tutorial',9:'Own bot'};
+const OPP_ORDER=[8,1,2,3,4,5,6,10,9];
 const MODE={0:'Two players',7:'Online friend'};
 const TOOLN={danger:'Am I in danger?',most:'My swap with the most tiles',connect:'Could be connected',sim:'Simulate swap',partner:'Partner finder',live:'Live ends',custom:'Custom tools'};
 const WIN=[{k:'d1',t:'Last 24 hours'},{k:'d5',t:'Last 5 days'},{k:'all',t:'Overall'}];
@@ -179,7 +179,7 @@ function secGames(){
   {t:'Finished',sub:1,f:w=>{const g=G(w);return g.filter(fin).length+' ('+pct(g.filter(fin).length,g.length)+')'}},
   {t:'Left unfinished',sub:1,x:'no winner: left, closed or stopped',f:w=>{const g=G(w).filter(x=>!x.online);return g.filter(x=>!fin(x)).length+' ('+pct(g.filter(x=>!fin(x)).length,g.length)+')'}},
   {grp:'By mode'},
-  {t:'Against the computer',sub:1,f:w=>G(w).filter(g=>g.mode>=1&&g.mode<=6).length},
+  {t:'Against the computer',sub:1,f:w=>G(w).filter(g=>((g.mode>=1&&g.mode<=6)||g.mode==10)).length},
   {t:'Tutorial',sub:1,f:w=>G(w).filter(g=>g.mode==8).length},
   {t:'Own bot',sub:1,f:w=>G(w).filter(g=>g.mode==9).length},
   {t:'Two players',sub:1,f:w=>G(w).filter(g=>g.mode==0).length},

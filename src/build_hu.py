@@ -181,7 +181,7 @@ P("b.textContent=ok?'Copied ✓':'Select the text and copy it manually';setTimeo
   "b.textContent=ok?'Másolva ✓':'Jelöld ki a szöveget, és másold ki kézzel';setTimeout(()=>b.textContent='Másolás'")
 P("l.textContent='No hint available';", "l.textContent='Nincs elérhető tipp';")
 P("l.textContent='Give me a hint';", "l.textContent='Kérek egy tippet';")
-P("const LV=['','Archie','Bruno','Cooper','Dana','Edgar','Frankie','','Tutorial']", "const LV=['','Archie','Bruno','Cooper','Dana','Edgar','Frankie','','Gyakorló']")
+P("const LV=['','Archie','Bruno','Cooper','Dana','Edgar','Frankie','','Tutorial','','Hugo']", "const LV=['','Archie','Bruno','Cooper','Dana','Edgar','Frankie','','Gyakorló','','Hugo']")
 P("$('cfn').textContent=no||'Stay';", "$('cfn').textContent=no||'Maradok';")
 P("const cbName=b=>b&&b.name?b.name:'My custom bot';", "const cbName=b=>b&&b.name?b.name:'Saját bot';")
 P("(CB?CB.name:'Your bot')", "(CB?CB.name:'A botod')")
@@ -279,13 +279,15 @@ STRAT = [
   'Védekezés és előkészítés az elejétől. Elzár minden cserét, amellyel nyerhetnél, és azt a cserét játssza, amely után a legtöbb élő nyitott útvége marad neki: olyan útvégek, amelyek következő mezője szabad, és a szükséges szám még megtalálható a táblán. A táblát a késői játékra készíti elő, ahol az utolsó foglalás nyer.'),
  ('Makes slow progress, just trying to reach the other edge.',
   'Lassan halad előre, csak a túlsó szélt próbálja elérni.'),
+ ('Maps the whole board at the start: where neighbouring numbers already differ by one, and which roads need the fewest swaps. He prefers separate roads that can be joined later to one long chain you can see coming, and he blocks the roads you could still extend or connect. As the board fills up, live road ends and the claims he has left matter more to him than reaching the edges. From 20 free tiles he searches to the end of the game. Before that, he does not look at your replies.',
+  'A játék elején feltérképezi az egész táblát: hol különböznek már eggyel a szomszédos számok, és mely utakhoz kell a legkevesebb csere. Egyetlen hosszú, messziről látható lánc helyett inkább külön utakat épít, amelyeket később össze tud kötni, és elzárja azokat az utakat, amelyeket még meghosszabbíthatnál vagy összeköthetnél. Ahogy a tábla megtelik, az élő útvégek és a még megmaradt foglalásai fontosabbak neki, mint a szélek elérése. 20 szabad mezőtől a játék végéig előre keres. Addig nem nézi a válaszaidat.'),
 ]
 for o, n in STRAT: P("'" + o + "'", "'" + n + "'")
-P("""h+='<p>Win at least one game against '+LV[k]+' to see the strategy.</p><p>'+(k<6?'If you win without using undo, you also unlock the next opponent, '+LV[k+1]+', and earn stars':'If you win without using undo, you earn stars')+': ★ with all tools, ★★ with one tool, ★★★ with no tools.</p>';""",
-  """h+='<p>Nyerj legalább egy játékot '+LV[k]+' ellen, hogy lásd a stratégiáját.</p><p>'+(k<6?'Ha visszavonás nélkül nyersz, a következő ellenfelet is feloldod ('+LV[k+1]+'), és csillagokat szerzel':'Ha visszavonás nélkül nyersz, csillagokat szerzel')+': ★ minden eszközzel, ★★ egy eszközzel, ★★★ eszközök nélkül.</p>';""")
-P("(pfClean(k)?'You beat '+LV[k]+' without undo, so '+LV[k+1]+' is unlocked.':'Beat '+LV[k]+' without using undo to unlock '+LV[k+1]+'.')",
-  "(pfClean(k)?'Visszavonás nélkül legyőzted: '+LV[k]+', így '+LV[k+1]+' feloldva.':'Győzd le visszavonás nélkül: '+LV[k]+', hogy feloldd: '+LV[k+1]+'.')")
-P("(pfClean(k)?'You beat Frankie without undo.':'Can you beat Frankie without using undo?')", "(pfClean(k)?'Visszavonás nélkül legyőzted Frankie-t.':'Le tudod győzni Frankie-t visszavonás nélkül?')")
+P("""h+='<p>Win at least one game against '+LV[k]+' to see the strategy.</p><p>'+(lvNext(k)?'If you win without using undo, you also unlock the next opponent, '+LV[lvNext(k)]+', and earn stars':'If you win without using undo, you earn stars')+': ★ with all tools, ★★ with one tool, ★★★ with no tools.</p>';""",
+  """h+='<p>Nyerj legalább egy játékot '+LV[k]+' ellen, hogy lásd a stratégiáját.</p><p>'+(lvNext(k)?'Ha visszavonás nélkül nyersz, a következő ellenfelet is feloldod ('+LV[lvNext(k)]+'), és csillagokat szerzel':'Ha visszavonás nélkül nyersz, csillagokat szerzel')+': ★ minden eszközzel, ★★ egy eszközzel, ★★★ eszközök nélkül.</p>';""")
+P("(pfClean(k)?'You beat '+LV[k]+' without undo, so '+LV[lvNext(k)]+' is unlocked.':'Beat '+LV[k]+' without using undo to unlock '+LV[lvNext(k)]+'.')",
+  "(pfClean(k)?'Visszavonás nélkül legyőzted: '+LV[k]+', így '+LV[lvNext(k)]+' feloldva.':'Győzd le visszavonás nélkül: '+LV[k]+', hogy feloldd: '+LV[lvNext(k)]+'.')")
+P("(pfClean(k)?'You beat '+LV[k]+' without undo.':'Can you beat '+LV[k]+' without using undo?')", "(pfClean(k)?'Visszavonás nélkül legyőzted: '+LV[k]+'.':'Le tudod győzni visszavonás nélkül: '+LV[k]+'?')")
 P("$('rbv').textContent='Rules version '+RL+' · How to play revision '+HTP_REV;", "$('rbv').textContent='Szabályverzió: '+RL+' · Játékszabály-változat: '+HTP_REV;")
 
 # ---------- tools ----------
@@ -409,7 +411,7 @@ GM = [
   """(r.prev?' – új legjobb!':' – az első csillagaid '+LV[mode]+' ellen!'):' – a legjobbad: '+starsTxt(r.prev))"""),
  ("""'<span class="str" aria-label="'+n+' of 3 stars">'""", """'<span class="str" aria-label="'+n+' csillag a 3-ból">'"""),
  ("""note=LV[mode]+'’s strategy is now in the menu.'""", """note=LV[mode]+' stratégiája mostantól megtalálható a menüben.'"""),
- ("""(mode<6?'New opponent unlocked: '+LV[mode+1]+'.':'Congratulations, you beat the last opponent!')""", """(mode<6?'Új ellenfél feloldva: '+LV[mode+1]+'.':'Gratulálunk, legyőzted az utolsó ellenfelet!')"""),
+ ("""(lvNext(mode)?'New opponent unlocked: '+LV[lvNext(mode)]+'.':'Congratulations, you beat the last opponent!')""", """(lvNext(mode)?'Új ellenfél feloldva: '+LV[lvNext(mode)]+'.':'Gratulálunk, legyőzted az utolsó ellenfelet!')"""),
  ("""<span class="sgt">Beat the previous opponent to unlock</span>""", """<span class="sgt">Feloldás: győzd le az előzőt</span>"""),
 ]
 for o, n in GM: P(o, n)

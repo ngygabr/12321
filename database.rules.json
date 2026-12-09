@@ -67,7 +67,7 @@
         },
         "lv": {
           ".write": "auth != null && !data.exists() && $id.matches(/^[a-z0-9]{16,24}$/)",
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10"
         },
         "f": {
           ".write": "auth != null && !data.exists() && $id.matches(/^[a-z0-9]{16,24}$/)",
@@ -144,7 +144,7 @@
         },
         "w": {
           "$k": {
-            ".validate": "$k.matches(/^[1-6]$/)",
+            ".validate": "$k.matches(/^([1-6]|10)$/)",
             "s": {
               ".validate": "newData.val() === 1"
             },

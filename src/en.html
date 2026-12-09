@@ -331,7 +331,7 @@ body.tlm .tcz{display:block}
 @media (pointer:coarse){#twc{font-size:16px}} /* phones zoom into text fields with smaller text */
 .c.ty{color:#ffe11a;text-shadow:1.5px 0 #111,-1.5px 0 #111,0 1.5px #111,0 -1.5px #111,1.5px 1.5px #111,-1.5px 1.5px #111,1.5px -1.5px #111,-1.5px -1.5px #111,0 0 3px #111}
 </style></head><body>
-<div hidden><select id="size" title="Board size"><option value="7" selected>7×7</option><option value="8">8×8</option><option value="9">9×9</option></select><select id="mode" title="Opponent (the computer plays Blue)"><option value="0">Two players</option><option value="1">Computer: Archie</option><option value="2">Computer: Bruno</option><option value="3">Computer: Cooper</option><option value="4">Computer: Dana</option><option value="5">Computer: Edgar</option><option value="6">Computer: Frankie</option><option value="8">Computer: Tutorial</option><option value="9">Computer: your bot</option></select></div>
+<div hidden><select id="size" title="Board size"><option value="7" selected>7×7</option><option value="8">8×8</option><option value="9">9×9</option></select><select id="mode" title="Opponent (the computer plays Blue)"><option value="0">Two players</option><option value="1">Computer: Archie</option><option value="2">Computer: Bruno</option><option value="3">Computer: Cooper</option><option value="4">Computer: Dana</option><option value="5">Computer: Edgar</option><option value="6">Computer: Frankie</option><option value="10">Computer: Hugo</option><option value="8">Computer: Tutorial</option><option value="9">Computer: your bot</option></select></div>
 <button id="pbtn" aria-label="Your profile" title="Your profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3.8 21c.9-4.4 4.2-6.6 8.2-6.6s7.3 2.2 8.2 6.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
 <div id="pfo" hidden><div id="pfp" role="dialog" aria-modal="true" aria-label="Your profile"><button class="n" id="pfx" aria-label="Close">✕</button><div id="pfb"></div></div></div>
 <div id="bwo" hidden><div id="bwp" role="dialog" aria-modal="true" aria-label="Bot workshop"><button class="n" id="bwx" aria-label="Close">✕</button><div id="bwb"></div></div></div><div id="two" hidden><div id="twp" role="dialog" aria-modal="true" aria-label="Tool workshop"><button class="n" id="twx" aria-label="Close">✕</button><div id="twb"></div></div></div><input type="file" id="bwf" accept=".js,.txt,.md,text/plain,text/javascript" hidden>
@@ -1063,7 +1063,7 @@ The first condition always holds. The other two are best effort: the generator h
 **Modes.**
 
 - *Two players*: two people on one device. Red starts.
-- *Computer*: the human plays Red, the computer plays Blue. There are seven computer opponents: Tutorial, Archie, Bruno, Cooper, Dana, Edgar and Frankie. They follow exactly the same rules as a human. This document does not describe how they choose their swaps.
+- *Computer*: the human plays Red, the computer plays Blue. There are eight computer opponents: Tutorial, Archie, Bruno, Cooper, Dana, Edgar, Frankie and Hugo. They follow exactly the same rules as a human. This document does not describe how they choose their swaps.
 - *Your bots*: the human plays Red against a bot the player wrote in the game's bot workshop, which plays Blue. The bot follows the same rules. If it gives an illegal answer or stops with an error, it loses at once. If it uses its whole step budget, or the player stops it after it has thought for more than 30 seconds, the game ends with no winner. The workshop can also simulate games between a bot and another bot or a computer opponent, with no human player. These games unlock nothing and do not count in the statistics.
 - *Online friend*: two people on two devices. The player who created the room is Red. In a rematch the colours stay and the loser of the previous game moves first. There is no undo.
 
@@ -1808,7 +1808,7 @@ Spoiler looks further than the starter and still does not clearly win more: look
 - The workshop's **Examples** links put the starter, Spoiler or One way into the code box.
 - **Save** checks only that the code loads and defines `bot`.
 - **Check** plays one game of your bot against itself on the board size chosen in the menu and reports illegal answers, errors with their line, moves over the step budget, steps per move (average and largest) and thinking time. It goes on with a random swap after a problem, so you see more than the first one.
-- **Simulate** (for a saved bot) plays 1, 5, 20 or 50 games against a built-in opponent (Tutorial, Archie to Frankie, locked ones too) or another of your bots, on 7 × 7, 8 × 8 or 9 × 9 (chosen in the Simulate section; it starts at the menu's size). Your bot is always Red. The built-in opponents think within the same budget as your bot: their steps are counted by the same rule, and each of them stops thinking by about 90 million steps a move, so they play the same on every device. Each board (start position) is played twice, once with each side moving first, so board luck and the first-move advantage cancel out; a single game, or the last of 5, has your bot moving first. The results show wins (moving first and second), problems, steps per move and thinking time, and the games can be downloaded as logs in the analysis log format (mode "simulation", with both players named, and the steps of every bot swap). Nothing is stored: closing the workshop discards them.
+- **Simulate** (for a saved bot) plays 1, 5, 20 or 50 games against a built-in opponent (Tutorial, Archie to Hugo, locked ones too) or another of your bots, on 7 × 7, 8 × 8 or 9 × 9 (chosen in the Simulate section; it starts at the menu's size). Your bot is always Red. The built-in opponents think within the same budget as your bot: their steps are counted by the same rule, and each of them stops thinking by about 90 million steps a move, so they play the same on every device. Each board (start position) is played twice, once with each side moving first, so board luck and the first-move advantage cancel out; a single game, or the last of 5, has your bot moving first. The results show wins (moving first and second), problems, steps per move and thinking time, and the games can be downloaded as logs in the analysis log format (mode "simulation", with both players named, and the steps of every bot swap). Nothing is stored: closing the workshop discards them.
 - Games against your bot are saved in your history and game logs as your bot (with a fingerprint of the code, never the code itself). Each bot swap records its steps. They unlock nothing and do not count in the statistics.
 
 ## Asking a chatbot for help
@@ -2503,7 +2503,7 @@ document.addEventListener('input',e=>{if(TW&&e.target.id=='twc')twCount()});
 addEventListener('keydown',e=>{if(e.key=='Escape'&&TW&&$('cfo').hidden&&!$('two').hidden)twClose()});
 /* ===== GAME MODES AND STARS =====
    Against the computer there are three modes: all tools, one tool (chosen in the tools panel before the board is created), no tools.
-   A win without undo against a built-in opponent (Archie to Frankie) unlocks the next opponent and earns stars: all tools ★, one tool ★★,
+   A win without undo against a built-in opponent (Archie to Hugo) unlocks the next opponent and earns stars: all tools ★, one tool ★★,
    no tools ★★★; the best is kept. A win with undo reveals the opponent's strategy, as before. The hint is gone in the lab. */
 var TMODE='all',TCHOSEN=null,STARRES=null;
 const TMK='12321.tmode';
@@ -2516,7 +2516,7 @@ const pfStars=k=>(PF&&PF.w&&PF.w[k]&&+PF.w[k].st)||0;
 const starsTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const starsHtml=n=>'<span class="str" aria-label="'+n+' of 3 stars">'+starsTxt(n)+'</span>';
 /* the Start buttons show stars only for the built-in opponents */
-function tmStarsVis(){const p=$('p1');if(p)p.classList.toggle('nost',!(lvl>=1&&lvl<=6))}
+function tmStarsVis(){const p=$('p1');if(p)p.classList.toggle('nost',!lvRanked(lvl))}
 function tmStart(m,tm){
  TMODE=tm;TCHOSEN=null;tmSave();
  if(TL.id)tlOff();
@@ -3304,6 +3304,319 @@ function tutPick(me){
  if(any)return [any.a,any.b];
  const pr=pairs(s);return pr.length?pr[Math.random()*pr.length|0]:null;
 }
+/* ---- Hugo's endgame search: the same rules as Edgar's exact solver (gsolve), but cheaper per position: a swap is tested for a claim only when a cheap
+   per-tile test says it can claim (most pairs are rejected without building the board), and a claim's position is built with road completion from the
+   newly claimed tiles only, as in the game itself ---- */
+const HGTT=new Map();let HGN=0,HGB=0,HGT=0,HGA=false,HGK=0;
+function hgCan(s,p,x,w){ /* with value w on free tile x (nothing else changed): does a claimable run of p pass through x? */
+ const v=s.v,r=(x/N)|0,c=x%N,opp=3-p;
+ for(let k=0;k<2;k++){
+  const lk=k?s.lv:s.lh,pos=k?r:c,st=k?N:1;
+  for(let d=-1;d<=1;d+=2){
+   let n=1,e=w;
+   for(let q=1;q<=pos;q++){const y=x-q*st;e-=d;if(lk[y]===opp||v[y]!==e)break;n++}
+   e=w;
+   for(let q=1;q<N-pos;q++){const y=x+q*st;e+=d;if(lk[y]===opp||v[y]!==e)break;n++}
+   if(n>=3)return true;
+  }
+ }
+ return false;
+}
+function hgRun(s,p,x){ /* does a claimable run of p pass through free tile x, with the values as they are now? */
+ const v=s.v,r=(x/N)|0,c=x%N,opp=3-p,w=v[x];
+ for(let k=0;k<2;k++){
+  const lk=k?s.lv:s.lh,pos=k?r:c,st=k?N:1;
+  for(let d=-1;d<=1;d+=2){
+   let n=1,e=w;
+   for(let q=1;q<=pos;q++){const y=x-q*st;e-=d;if(lk[y]===opp||v[y]!==e)break;n++}
+   e=w;
+   for(let q=1;q<N-pos;q++){const y=x+q*st;e+=d;if(lk[y]===opp||v[y]!==e)break;n++}
+   if(n>=3)return true;
+  }
+ }
+ return false;
+}
+function hgSim(s,a,b,f,p){ /* the position after p's claiming swap, by the game's own rule (road completion from the newly claimed tiles) */
+ const t={v:s.v.slice(),lh:s.lh.slice(),lv:s.lv.slice(),segs:s.segs.slice()};
+ const x=t.v[a];t.v[a]=t.v[b];t.v[b]=x;
+ const fresh=[];
+ for(const g of f){t.segs.push({o:g.o,cells:g.cells});const lk=g.ori=='H'?t.lh:t.lv;for(const c of g.cells){if(t.lh[c]!==p&&t.lv[c]!==p)fresh.push(c);lk[c]=p}}
+ complete(t,p,null,fresh);
+ return t;
+}
+function hgMoves(s,p){
+ const fr=[];for(let i=0;i<N*N;i++)if(!s.lh[i]&&!s.lv[i])fr.push(i);
+ const F=fr.length,C=[],v=s.v;
+ for(let x=0;x<F;x++)for(let w=1;w<=5;w++)C[x*6+w]=hgCan(s,p,fr[x],w);
+ const cap=[],non=[];let pass=null;
+ for(let x=0;x<F;x++){
+  const a=fr[x],ra=(a/N)|0,ca=a%N;
+  for(let y=x+1;y<F;y++){
+   const b=fr[y],rb=(b/N)|0,cb=b%N;
+   const near=(ra===rb&&cb-ca<=4&&ca-cb<=4)||(ca===cb&&rb-ra<=4);
+   let can;
+   if(near){const q=v[a];v[a]=v[b];v[b]=q;can=hgRun(s,p,a)||hgRun(s,p,b);v[b]=v[a];v[a]=q}
+   else can=C[x*6+v[b]]||C[y*6+v[a]];
+   if(can){const f=pf(s,a,b,p);if(f.length){cap.push({a,b,f});continue}}
+   if(v[a]===v[b]){if(!pass)pass={a,b,f:null}}else non.push({a,b,f:null});
+  }
+ }
+ return {fr:F,cap,non,pass};
+}
+function hgSolve(s,p,st,lk){
+ if(HGA)return 0;
+ const key=s.v.join('')+lk+p+st[1]+st[2],h=HGTT.get(key);
+ if(h!==undefined)return h;
+ if(++HGN>HGB||((HGN&31)==0&&aiClk()>HGT)){HGA=true;return 0}
+ const g=hgMoves(s,p);
+ if(g.fr<2){HGTT.set(key,-1);return -1}
+ let best=-1;
+ for(const m of g.cap){
+  const t=hgSim(s,m.a,m.b,m.f,p),st2=st.slice();st2[p]=0;
+  const v=wins(t,p)?1:-hgSolve(t,3-p,st2,lockKey(t));
+  if(HGA)return 0;
+  if(v>best)best=v;if(best==1)break;
+ }
+ if(best<1&&st[p]<CAPL-1){
+  const st2=st.slice();st2[p]++;
+  const list=hgNonOrder(s,p,g);
+  for(const m of list){
+   [s.v[m.a],s.v[m.b]]=[s.v[m.b],s.v[m.a]];
+   const v=-hgSolve(s,3-p,st2,lk);
+   [s.v[m.a],s.v[m.b]]=[s.v[m.b],s.v[m.a]];
+   if(HGA)return 0;
+   if(v>best)best=v;if(best==1)break;
+  }
+ }
+ HGTT.set(key,best);return best;
+}
+function hgPick(me,dl,nodes){ /* exact: {win:[moves that win], lost:true} or null when the budget ran out */
+ HGTT.clear();HGN=0;HGA=false;HGB=nodes||1e9;HGT=dl;
+ const s=clone(cur),st=streak.slice(),lk=lockKey(s),g=hgMoves(s,me),win=[];
+ if(g.fr<2)return null;
+ const cands=g.cap.map(m=>[m,true]).concat(hgNonOrder(s,me,g).map(m=>[m,false]));
+ for(const [m,cap] of cands){
+  const st2=st.slice();let v;
+  if(cap){const t=hgSim(s,m.a,m.b,m.f,me);st2[me]=0;v=wins(t,me)?1:-hgSolve(t,3-me,st2,lockKey(t))}
+  else{if(st[me]>=CAPL-1)continue;st2[me]++;[s.v[m.a],s.v[m.b]]=[s.v[m.b],s.v[m.a]];v=-hgSolve(s,3-me,st2,lk);[s.v[m.a],s.v[m.b]]=[s.v[m.b],s.v[m.a]]}
+  if(HGA)return null;
+  if(v==1){win.push(m);break}
+ }
+ return {win,lost:!win.length};
+}
+/* ---- selective look-ahead for the late middle game: the same search, but of the non-claiming swaps only HGK per position are tried
+   (the plain pass first, then the swaps that take a tile out of the opponent's claims, then ones that prepare a claim of one's own) ---- */
+function hgNonOrder(s,p,g){
+ if(!HGK)return g.pass?[g.pass].concat(g.non):g.non;
+ const opp=3-p,oc=hgMoves(s,opp).cap,hot=new Map();
+ for(const m of oc){hot.set(m.a,(hot.get(m.a)||0)+1);hot.set(m.b,(hot.get(m.b)||0)+1)}
+ const sc=[];
+ for(const m of g.non){
+  let k=(hot.get(m.a)||0)+(hot.get(m.b)||0);
+  if(k===0)continue;
+  sc.push([k+Math.random()*.5,m]);
+ }
+ sc.sort((x,y)=>y[0]-x[0]);
+ const out=[];if(g.pass)out.push(g.pass);else if(g.non.length)out.push(g.non[(Math.random()*g.non.length)|0]);
+ for(let i=0;i<sc.length&&out.length<HGK;i++)out.push(sc[i][1]);
+ return out;
+}
+/* 10. level – Hugo: plays from a map of the whole board instead of from the longest chain, and searches the endgame.
+   THE MAP. Every straight window of 3, 4 or 5 tiles in a row or column, with every number pattern that is a road (1-2-3, 3-2-1, 2-3-4-5 ...), is a "lane".
+   A lane costs one unit for each free tile that holds the wrong number (more when that number is getting scarce); a lane through a tile that is locked
+   with the wrong number, or locked by the opponent in the same direction, cannot be used at all. Tiles that already fit stay where they are (they are the anchors,
+   about half of the board). The cheapest chain of lanes that touches one side and the opposite side, where neighbouring lanes share a tile, is the PLAN; its
+   price is the number of tiles still to be fixed. The map is built again for both players after every candidate swap, so a claim is valued by what it does to
+   the two plans, not by how many tiles it takes: a cheap anchor-rich route beats a bigger claim, and a claim that sits on the opponent's cheapest route (or locks
+   a tile it needs with the same direction) is a defence at the same time.
+   CONNECTABLE LATER. The price of the best second plan that avoids the tiles the first one still has to change counts a little, so roads that can be joined in
+   more than one way beat a single thin line. A long visible chain is a little worse than the same progress in separate pieces that the map can still join.
+   THE GAME CLOCK. Early on mainly the two plans count. As tiles get locked, live open road ends (Frankie's count) count more and more, the opponent's live ends
+   count against us, and so does the number of claiming swaps each side still has (the side that runs out of claims loses). When the plan is out of reach,
+   live ends become the main aim.
+   THE ENDGAME. From 20 free tiles Hugo searches to the end of the game: every claiming swap, and of the non-claiming swaps only the plain pass and a few that take
+   tiles out of the opponent's claims; from 13 free tiles every swap (exact). If the search finds a win, he plays it; otherwise the steps below decide.
+   Decision tree: 1. an immediate win; 2. the endgame search (above); 3. a claim after which the win cannot be stopped (Edgar);
+   4. threats: the opponent's winning swaps and the claims that would give it an unstoppable threat are collected (Frankie); 5. candidates: every claiming swap
+   plus the non-claiming swaps that fix a tile of our plan or break a tile of the opponent's; 6. rank them by the map score, look at the best ones in detail;
+   7. the best that leaves the opponent no winning swap and kills the unstoppable threats (the survival filter), else the best that at least stops the immediate wins.
+   Thinking limits are shares of the move's step cap, counted from where each phase starts, so a long endgame search still leaves room for the checks. */
+let CAN=0,CAL=null,CAB=null;
+const CAINF=1e9,CAU=4;
+const CAW={opp:1.1,spare:.35,hide:.3,kap:.7,a0:.10,a1:.45,unl:1.35,l0:.2,top:24,mob:1.5,egx:13,egs:20,egk:2,egf:.4}; /* the weights and the endgame limits */
+function caInit(){
+ if(CAN===N&&CAL)return;
+ CAN=N;CAL=[];CAB=Array.from({length:N*N*5},()=>[]);
+ for(let o=0;o<2;o++)for(let ln=0;ln<N;ln++)for(let len=3;len<=5;len++)for(let st=0;st+len<=N;st++)for(let sg=-1;sg<=1;sg+=2)for(let x0=1;x0<=5;x0++){
+  const xe=x0+sg*(len-1);if(xe<1||xe>5)continue;
+  const cells=[],vals=[],sts=[];
+  for(let k=0;k<len;k++){const c=o==0?ln*N+st+k:(st+k)*N+ln;cells.push(c);vals.push(x0+sg*k);sts.push(c*5+x0+sg*k-1)}
+  const id=CAL.length;CAL.push({o,cells,vals,sts});
+  for(const t of sts)CAB[t].push(id);
+ }
+}
+function caCosts(s,p){ /* the price of every lane for player p in position s */
+ caInit();
+ const opp=3-p,v=s.v,sup=[0,0,0,0,0,0],out=new Array(CAL.length);
+ for(let i=0;i<N*N;i++)if(!locked(s,i))sup[v[i]]++;
+ for(let id=0;id<CAL.length;id++){
+  const L=CAL[id],lk=L.o==0?s.lh:s.lv,cl=L.cells,vl=L.vals;
+  let c=0,mine=true,touch=false;
+  for(let k=0;k<cl.length;k++){
+   const x=cl[k];
+   if(s.lh[x]||s.lv[x]){if(lk[x]===opp||v[x]!==vl[k]){c=CAINF;break}if(lk[x]!==p)mine=false}
+   else{mine=false;if(v[x]!==vl[k]){const n=sup[vl[k]];if(!n){c=CAINF;break}c+=CAU+(n<=1?3:n==2?2:n==3?1:0)}else if(sup[vl[k]]>1)touch=true}
+  }
+  /* a lane that needs no change is a road only if it already is one; otherwise it still needs a swap that touches one of its free tiles (with an equal number) */
+  if(c==0&&!mine)c=touch?CAU/2:CAINF;
+  out[id]=c;
+ }
+ return out;
+}
+function caRun(s,ax,cost,ban){ /* cheapest chain of lanes from one side to the opposite one (bucket Dijkstra); ban = tiles the chain may not need to change */
+ const NN=N*N*5,dist=new Array(NN).fill(CAINF),par=new Array(NN).fill(-1),parS=new Array(NN).fill(-1),done=new Array(CAL.length).fill(0);
+ const MX=CAU*N*2,B=Array.from({length:MX+1},()=>[]);
+ for(let c=0;c<N*N;c++)if((ax==0?(c/N)|0:c%N)==0)for(let k=0;k<5;k++){dist[c*5+k]=0;B[0].push(c*5+k)}
+ for(let d=0;d<=MX;d++){
+  const q=B[d];
+  for(let qi=0;qi<q.length;qi++){
+   const st=q[qi];if(dist[st]!==d)continue;
+   const cell=(st/5)|0;
+   if((ax==0?(cell/N)|0:cell%N)==N-1)return {d,t:st,par,parS};
+   const ls=CAB[st];
+   for(let li=0;li<ls.length;li++){
+    const id=ls[li];if(done[id])continue;done[id]=1;
+    const c=cost[id];if(c>=CAINF)continue;
+    const L=CAL[id];
+    if(ban){let bad=false;for(let k=0;k<L.cells.length;k++){const x=L.cells[k];if(ban.has(x)&&!locked(s,x)&&s.v[x]!==L.vals[k]){bad=true;break}}if(bad)continue}
+    const nd=d+c;
+    if(nd>MX)continue;
+    for(const t of L.sts)if(nd<dist[t]){dist[t]=nd;par[t]=id;parS[t]=st;B[nd].push(t)}
+   }
+  }
+ }
+ return {d:CAINF,t:-1,par,parS};
+}
+function caGaps(s,r){ /* the free tiles the chain of run r still has to change: tile -> number it needs */
+ const g=new Map();let t=r.t;
+ while(t>=0&&r.par[t]>=0){
+  const L=CAL[r.par[t]];
+  for(let k=0;k<L.cells.length;k++){const x=L.cells[k];if(!locked(s,x)&&s.v[x]!==L.vals[k])g.set(x,L.vals[k])}
+  t=r.parS[t];
+ }
+ return g;
+}
+function caPlan(s,p,full){ /* {d1: price of the plan, d2: price of the best spare plan (full only), gaps: tiles the plan has to change} */
+ const cost=caCosts(s,p),axes=rv==1?[0,1]:[p==1?0:1];
+ let best=null,bax=0,other=CAINF;
+ for(const ax of axes){const r=caRun(s,ax,cost,null);if(!best||r.d<best.d){if(best)other=Math.min(other,best.d);best=r;bax=ax}else other=Math.min(other,r.d)}
+ const gaps=best.d<CAINF?caGaps(s,best):new Map();
+ let d2=other;
+ if(full&&best.d<CAINF&&gaps.size){const r2=caRun(s,bax,cost,new Set(gaps.keys()));if(r2.d<d2)d2=r2.d}
+ return {d1:best.d,d2,gaps,cost};
+}
+const CAG=(d,n)=>d>=CAINF?n:Math.min(d/CAU,n);
+function caStat(s,me,full){ /* the numbers the score is made of */
+ const opp=3-me,pm=caPlan(s,me,full),po=caPlan(s,opp,false);
+ return {pm,po,gm:CAG(pm.d1,2*N),go:CAG(po.d1,2*N),sp:full?CAG(pm.d2,2*N)-CAG(pm.d1,2*N):0};
+}
+function caMob(s,p){ /* how many swaps would claim something for p (the claims left decide the end of the game) */
+ const fr=[];for(let i=0;i<N*N;i++)if(!locked(s,i))fr.push(i);
+ let n=0;
+ for(let x=0;x<fr.length;x++)for(let y=x+1;y<fr.length;y++){
+  const a=fr[x],b=fr[y];
+  if(s.v[a]===s.v[b])continue;
+  [s.v[a],s.v[b]]=[s.v[b],s.v[a]];const ok=runThru(s.v,a)||runThru(s.v,b);[s.v[a],s.v[b]]=[s.v[b],s.v[a]];
+  if(ok&&pf(s,a,b,p).length)n++;
+ }
+ return n;
+}
+function caScore(s,me,st,al,full){
+ const stt=full?caStat(s,me,true):caStat(s,me,false);
+ const eff=stt.gm+(full?CAW.spare*Math.min(stt.sp,4):0);
+ const race=CAW.opp*stt.go-eff;
+ const live=rsvLive(s,me)-CAW.kap*rsvLive(s,3-me);
+ let hide=0;
+ if(full&&stt.gm>2){hide=CAW.hide*Math.max(0,Math.floor(prog(s,me))-3)}
+ let mob=0;
+ if(full&&al>0)mob=CAW.mob*al*Math.log((1+caMob(s,me))/(1+caMob(s,3-me)))/Math.LN2;
+ return (1-al)*race+(al+CAW.l0)*live-hide+mob;
+}
+function caAlpha(s,me){
+ let lk=0;for(let i=0;i<N*N;i++)if(locked(s,i))lk++;
+ let al=Math.max(0,Math.min(1,(lk/(N*N)-CAW.a0)/CAW.a1));
+ const pm=caPlan(s,me,false);
+ if(pm.d1>=CAINF||pm.d1/CAU>CAW.unl*N)al=1; /* the sides are out of reach: live ends first */
+ return al;
+}
+function caPick(me){
+ const s=cur,opp=3-me,st=streak.slice(),mustClaim=clk&&st[me]>=CAPL-1,t0=aiClk();
+ CAN=0;caInit(); /* the lane list is built again for every move, so a move costs the same steps every time */
+ const w0=winSwaps(s,me,1);if(w0.length)return w0[0];
+ let fc=0;for(let i=0;i<N*N;i++)if(!locked(s,i))fc++;
+ if(fc<=CAW.egs){ /* the endgame search: exact near the end, selective (all claims, few non-claiming swaps) before it */
+  HGK=fc<=CAW.egx?0:CAW.egk;
+  const r=hgPick(me,aiAt(t0,2500,CAW.egf));HGK=0;
+  if(r&&r.win.length){const m=r.win[0];return [m.a,m.b]}
+ }
+ const tr=aiClk(); /* the later phases get their shares counted from here */
+ const cm=capMoves(s,me),sw=winSoon(me,cm.caps);if(sw)return sw;
+ /* threats, as Frankie collects them */
+ const Wo=winSwaps(s,opp,16),U=[];
+ {
+  const dl=tr+aiAt(0,700,.35),oc=capMoves(s,opp),L=oc.caps.filter(c=>!c.w).sort((x,y)=>y.k-x.k).slice(0,60);
+  for(const c of L){
+   if(aiClk()>dl)break;
+   const W=winSwaps(c.t,opp,6);if(!W.length)continue;
+   UNS_TO=false;if(unstoppable(c.t,opp,W,dl,st))U.push(c);
+  }
+ }
+ const al=caAlpha(s,me),mp=caPlan(s,me,false),op=caPlan(s,opp,false);
+ /* candidates: every claim, plus the non-claiming swaps that fix a tile of our plan or break a tile of the opponent's */
+ const cand=cm.caps.map(c=>({a:c.a,b:c.b,t:c.t,claim:true}));
+ if(!mustClaim){
+  const seen=new Set(),add=(a,b)=>{if(a===b||locked(s,a)||locked(s,b)||s.v[a]===s.v[b])return;const k=a<b?a*1e3+b:b*1e3+a;if(seen.has(k))return;seen.add(k);if(pf(s,a,b,me).length)return;cand.push({a,b,t:sim(s,a,b,[]),claim:false})};
+  const fr=[];for(let i=0;i<N*N;i++)if(!locked(s,i))fr.push(i);
+  for(const [a,x] of mp.gaps){let n=0;for(const f of shuf(fr.slice())){if(f!==a&&s.v[f]===x){add(a,f);if(++n>=4)break}}}
+  const anc=new Set();
+  {const cost=op.cost;for(let id=0;id<CAL.length;id++)if(cost[id]<CAU*2)for(let k=0;k<CAL[id].cells.length;k++){const x=CAL[id].cells[k];if(!locked(s,x)&&s.v[x]===CAL[id].vals[k])anc.add(x)}}
+  let na=0;for(const a of shuf([...anc])){let n=0;for(const f of shuf(fr.slice())){if(f!==a&&s.v[f]!==s.v[a]&&!anc.has(f)){add(a,f);if(++n>=2)break}}if(++na>=10)break}
+ }
+ if(!cand.length)return (()=>{const pr=pairs(s);return pr.length?pr[0]:null})();
+ /* rank: cheap score for all, full score for the best ones */
+ const dl3=aiAt(t0,4000,.85);
+ for(const c of cand)c.v=aiClk()>dl3&&!c.claim?-1e9:caScore(c.t,me,st,al,false)+Math.random()*.05;
+ cand.sort((x,y)=>y.v-x.v);
+ const top=cand.slice(0,CAW.top);
+ for(const c of top)c.v=aiClk()>dl3?c.v:caScore(c.t,me,st,al,true)+Math.random()*.05;
+ top.sort((x,y)=>y.v-x.v);
+ /* survival filter */
+ const dl2=Math.max(aiAt(t0,2000,.7),Math.min(aiClk()+aiAt(0,600,.2),aiAt(t0,4000,.93))),killed=m=>{
+  const x=st.slice();x[me]=m.claim?0:x[me]+1;
+  for(const c of U){
+   if(locked(m.t,c.a)||locked(m.t,c.b))continue;
+   const f=pf(m.t,c.a,c.b,opp);if(!f.length)continue;
+   const t2=sim(m.t,c.a,c.b,f),W=winSwaps(t2,opp,6);if(!W.length)continue;
+   UNS_TO=false;const u=unstoppable(t2,opp,W,dl2,x);
+   if(u||UNS_TO)return false;
+  }
+  return true;
+ };
+ let fb=null;
+ const check=arr=>{
+  for(const m of arr){
+   if(aiClk()>dl2&&fb)break;
+   if(winSwaps(m.t,opp,1).length)continue;
+   if(!fb)fb=m;
+   if(!U.length||killed(m))return m;
+  }
+  return null;
+ };
+ let pick=check(top);
+ if(!pick&&(Wo.length||U.length)){pick=check(cand.slice(CAW.top,80))}
+ if(!pick)pick=fb||top[0];
+ return [pick.a,pick.b];
+}
 function aiPick(lv,me){
  if(lv==1)return greedyPick(me);
  if(lv==2)return builderPick(me);
@@ -3311,6 +3624,7 @@ function aiPick(lv,me){
  if(lv==4)return masterPick(me);
  if(lv==6)return rsvPick(me);
  if(lv==8)return tutPick(me);
+ if(lv==10)return caPick(me);
  return grandPick(me);
 }
 function openArea(s){
@@ -3533,7 +3847,7 @@ function redo(){if(busy||!fut.length)return;cbAbort();tTurn=performance.now();tP
 function undo(){if(busy||!hist.length)return;cbAbort();tTurn=performance.now();tPend=null;fut.push({s:cur,turn,moves,over,info,le:log.pop(),st:streak.slice()});{const u=fut[fut.length-1].le;if(u)ud[mode>0?1:u.p]++}{const f=fut[fut.length-1];if(f.le&&f.le.r>=3){delete f.le.w;delete f.le.r;delete f.le.ab;f.over=false;f.info=''}}const h=hist.pop();streak=h.st.slice();cur=h.s;turn=h.turn;moves=h.moves;over=false;sel=null;tok++;info='You took back one move.';render();soloEv('u');saveGame()}
 function lockTxt(i){const t=[];if(cur.lv[i])t.push((cur.lv[i]==1?'R':'B')+'v');if(cur.lh[i])t.push((cur.lh[i]==1?'R':'B')+'h');return t.join(',')}
 function exportLog(){
- const L=['12321-LOG v1','N='+N+' M=5'+' mode='+(['two-players','computer-1-novice','computer-2-amateur','computer-3-expert','computer-4-master','computer-5-grandmaster','computer-6-reserve'][mode]||(mode==TUT?'computer-8-tutorial':mode==CBM?'computer-9-custom-bot':'?'))+' rule='+['classic','free-side'][rv]+' free-swap='+(clk?'on':'off')+' road-completion=on rules-version='+RL+' tools='+tmTxt()+' moves='+log.length+' to-move='+name(turn)+(over?' (over)':''),
+ const L=['12321-LOG v1','N='+N+' M=5'+' mode='+(['two-players','computer-1-novice','computer-2-amateur','computer-3-expert','computer-4-master','computer-5-grandmaster','computer-6-reserve'][mode]||(mode==TUT?'computer-8-tutorial':mode==10?'computer-10-hugo':mode==CBM?'computer-9-custom-bot':'?'))+' rule='+['classic','free-side'][rv]+' free-swap='+(clk?'on':'off')+' road-completion=on rules-version='+RL+' tools='+tmTxt()+' moves='+log.length+' to-move='+name(turn)+(over?' (over)':''),
  'Legend: R=red, B=blue, v/h=vertical/horizontal road locked the tile. Coordinates: (row,column) from 0.','START POSITION:'];
  for(let r=0;r<N;r++)L.push(start.slice(r*N,r*N+N).join(' '));
  L.push('MOVES (tile values BEFORE the swap):');
@@ -3611,10 +3925,12 @@ $('rbo').onclick=e=>{if(e.target==$('rbo'))closeRb()};
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('rbo').hidden)closeRb()});
 $('undo').onclick=undo;
 $('redo').onclick=redo;
-const LV=['','Archie','Bruno','Cooper','Dana','Edgar','Frankie','','Tutorial'],TUT=8; /* the computer opponents A-F (levels 1-6, weakest to strongest except Frankie, who plays a different game); Tutorial (8) is the beginner's opponent: always available, listed first (7 is the online-game code in the history) */
+const LV=['','Archie','Bruno','Cooper','Dana','Edgar','Frankie','','Tutorial','','Hugo'],TUT=8; /* the computer opponents: Archie to Frankie (levels 1-6, weakest to strongest except Frankie, who plays a different game) and Hugo (10); Tutorial (8) is the beginner's opponent: always available, listed first (7 is the online-game code in the history, 9 your own bots) */
+const LVO=[1,2,3,4,5,6,10]; /* the unlock chain: beating one without undo unlocks the next */
+const lvRanked=k=>LVO.includes(k),lvNext=k=>LVO[LVO.indexOf(k)+1]||0,lvPrev=k=>LVO.indexOf(k)>0?LVO[LVO.indexOf(k)-1]:0;
 let sz=7,lvl=1,pm=0,cfCb=null;
 try{sz=+localStorage.getItem('12321.size')||7;lvl=+localStorage.getItem('12321.lvl')||1}catch(e){}
-if(![7,8,9].includes(sz))sz=7;if(!((lvl>=1&&lvl<=6)||lvl==TUT||lvl==9))lvl=1;
+if(![7,8,9].includes(sz))sz=7;if(!(lvRanked(lvl)||lvl==TUT||lvl==9))lvl=1;
 const sv=(k,v)=>{try{localStorage.setItem('12321.'+k,v)}catch(e){}};
 function ask(msg,ok,cb,no){$('cft').textContent=msg;$('cfy').textContent=ok;$('cfn').textContent=no||'Stay';cfCb=cb;$('cfo').hidden=false;$('cfy').focus()}
 $('cfn').onclick=()=>{$('cfo').hidden=true;cfCb=null};
@@ -3974,7 +4290,7 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&WS&&$('cfo').hidden&&!$('bwo'
 /* ----- workshop: simulations (a saved bot, always Red, against a built-in opponent or another saved bot) ----- */
 const SIM_N=[1,5,20,50];
 function wsSimHtml(){
- const opts=[TUT,1,2,3,4,5,6].map(k=>'<option value="a'+k+'"'+(WS.simO=='a'+k?' selected':'')+'>'+LV[k]+'</option>').join('')
+ const opts=[TUT,...LVO].map(k=>'<option value="a'+k+'"'+(WS.simO=='a'+k?' selected':'')+'>'+LV[k]+'</option>').join('')
   +CBL.filter(b=>b.id!==WS.id).map(b=>'<option value="b'+esc(b.id)+'"'+(WS.simO=='b'+b.id?' selected':'')+'>'+esc(cbName(b))+' (your bot)</option>').join('');
  return '<h3>Simulate</h3><p class="pfx">Your saved bot plays Red in a series against another opponent. Each board (start position) is played twice, once with each side moving first; a single game, or the last of 5, has your bot moving first. Nothing is stored: closing the workshop discards the games.</p>'
   +'<div class="bws"><label for="bwso">Opponent</label><select id="bwso">'+opts+'</select></div>'
@@ -4058,9 +4374,9 @@ function drawMenu(){
  $('p1').hidden=pm!=1;$('p2').hidden=pm!=2;
 $('cont').hidden=!lastRoom();$('cont').textContent='Continue: online game '+(lastRoom()||'');
  if(lvl==CBM&&!cbGet(cbSel))lvl=1;
- if(lvl!=CBM&&!pfAvail(lvl)){while(lvl>1&&!pfAvail(lvl))lvl--}
- $('lvs').innerHTML=[TUT,1,2,3,4,5,6].map(k=>pfAvail(k)
-  ?`<div class="lvr"><label><input type="radio" name="lv" value="${k}"${k==lvl?' checked':''}>${LV[k]}${k>=1&&k<=6?' '+starsHtml(pfStars(k)):''}</label><a href="#" class="sg" data-k="${k}">${pfWon(k)?'Show strategy':'Reveal strategy'}</a></div>`
+ if(lvl!=CBM&&!pfAvail(lvl)){while(lvl>1&&!pfAvail(lvl))lvl=lvPrev(lvl)}
+ $('lvs').innerHTML=[TUT,...LVO].map(k=>pfAvail(k)
+  ?`<div class="lvr"><label><input type="radio" name="lv" value="${k}"${k==lvl?' checked':''}>${LV[k]}${lvRanked(k)?' '+starsHtml(pfStars(k)):''}</label><a href="#" class="sg" data-k="${k}">${pfWon(k)?'Show strategy':'Reveal strategy'}</a></div>`
   :`<div class="lvr lk"><label><input type="radio" disabled>${LV[k]}</label><span class="sgt">Beat the previous opponent to unlock</span></div>`).join('')+cbRows();
  $('pnote').hidden=!pfNote;$('pnote').textContent=pfNote;
  tmStarsVis();
@@ -4335,7 +4651,7 @@ function saveGame(){
 function resumeSaved(){
  let g=null;try{g=JSON.parse(localStorage.getItem('12321.game')||'null')}catch(e){}
  if(!g)return false;
- if(g.rl!==RL||![7,8,9].includes(g.n)||!Array.isArray(g.v)||g.v.length!=g.n*g.n||!Array.isArray(g.mv)||!((g.m>=0&&g.m<=6)||g.m==TUT||(g.m==CBM&&cbGet(g.bid)))){clearSaved();return false}
+ if(g.rl!==RL||![7,8,9].includes(g.n)||!Array.isArray(g.v)||g.v.length!=g.n*g.n||!Array.isArray(g.mv)||!(g.m==0||lvRanked(g.m)||g.m==TUT||(g.m==CBM&&cbGet(g.bid)))){clearSaved();return false}
  if(g.m==CBM){const b=cbGet(g.bid);CB={id:b.id,name:cbName(b),code:b.code,fp:b.fp||''}}
  try{
   rv=g.rv;clk=g.clk;$('size').value=g.n;$('mode').value=g.m;
@@ -4535,7 +4851,7 @@ function resUpdate(){
 /* ===== PLAYER PROFILE (save code) =====
    Each browser keeps a save code (8 random characters from SAL, upper and lower case) in localStorage. The profile lives on the server at players/<code>:
    nm = automatic player name (see pfEnsureNm), pid = public player number (also written into the anonymous game logs; the save code never is), c = created,
-   w/<1-6>/s = won at least once against that computer opponent (strategy shown), w/<k>/c = won without undo (next opponent unlocked),
+   w/<1-6, 10>/s = won at least once against that computer opponent (strategy shown), w/<k>/c = won without undo (next opponent unlocked),
    h/<game id> = finished games (start board and swaps included, for the history and the download).
    The server record is created at the first finished game (the profile page shows no save code before that).
    Every write goes to separate child paths and only adds or replaces its own keys, so two devices using the same code never overwrite each other.
@@ -4553,6 +4869,7 @@ const STRAT=['',
  'Edgar plays like Dana until the board fills up. When only 18 free tiles are left, he calculates the rest of the game exactly, looking for ways he can make the last claim. When you have a winning swap, he checks every swap and plays only one after which you cannot win at once. Your middle game is crucial.',
  'Defense and preparation from the start. Stops any swap that would let you win, plays the swap that leaves her the most live open road ends: ends whose next tile is free and whose needed number can still be found on the board. Setting up the board for the late game, where the last claim wins.'];
 STRAT[8]='Makes slow progress, just trying to reach the other edge.';
+STRAT[10]='Maps the whole board at the start: where neighbouring numbers already differ by one, and which roads need the fewest swaps. He prefers separate roads that can be joined later to one long chain you can see coming, and he blocks the roads you could still extend or connect. As the board fills up, live road ends and the claims he has left matter more to him than reaching the edges. From 20 free tiles he searches to the end of the game. Before that, he does not look at your replies.';
 function rnd(n,al){let s='';try{const r=crypto.getRandomValues(new Uint32Array(n));for(const x of r)s+=al[x%al.length]}catch(e){for(let i=0;i<n;i++)s+=al[Math.random()*al.length|0]}return s}
 const normCode=s=>(s||'').replace(/[^A-Za-z0-9]/g,''); /* spaces and dashes from pasting are dropped; the case matters */
 const tmo=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({msg:'The server did not answer. Check your internet connection and try again.'}),ms||15000))]);
@@ -4664,7 +4981,7 @@ async function pfLoad(){
  pfIdle();pfRefresh();
 }
 function pfRefresh(){if(!$('menu').hidden)drawMenu();if(!$('pfo').hidden)pfDraw()}
-const pfAvail=k=>k==TUT||k==1||!!(PF.w[k-1]&&PF.w[k-1].c);
+const pfAvail=k=>k==TUT||k==1||!!(lvPrev(k)&&PF.w[lvPrev(k)]&&PF.w[lvPrev(k)].c);
 const pfWon=k=>k==TUT||!!(PF.w[k]&&PF.w[k].s);
 const pfClean=k=>!!(PF.w[k]&&PF.w[k].c);
 function pfHash(s){let h=5381;for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))>>>0;return h.toString(36)}
@@ -4684,10 +5001,10 @@ function pfGameEnd(){
   const u={};
   if(!old||old.mv!==e.mv||old.ud!==e.ud||old.w!==e.w||old.fv!==3||old.tu!==e.tu)u['h/'+gid]=e;
   let note='';
-  if(!net&&mode>=1&&mode<=6&&w==1){
+  if(!net&&lvRanked(mode)&&w==1){
    if(!pfWon(mode)){u['w/'+mode+'/s']=1;note=LV[mode]+'’s strategy is now in the menu.'}
    if(!ud[1]){const st=tmStars(),old=pfStars(mode);STARRES={n:st,prev:old,undo:false};if(st>old)u['w/'+mode+'/st']=st; /* stars */
-    if(!pfClean(mode)){u['w/'+mode+'/c']=1;note+=(note?' ':'')+(mode<6?'New opponent unlocked: '+LV[mode+1]+'.':'Congratulations, you beat the last opponent!')}}
+    if(!pfClean(mode)){u['w/'+mode+'/c']=1;note+=(note?' ':'')+(lvNext(mode)?'New opponent unlocked: '+LV[lvNext(mode)]+'.':'Congratulations, you beat the last opponent!')}}
    else STARRES={undo:true};
   }
   if(Object.keys(u).length)pfQueue(u);
@@ -4698,11 +5015,11 @@ function pfGameEnd(){
 function showStrat(k){
  let h='<h2>'+LV[k]+'</h2>';
  if(k==TUT)h+='<p>'+STRAT[TUT]+'</p>';
- else if(!pfWon(k))h+='<p>Win at least one game against '+LV[k]+' to see the strategy.</p><p>'+(k<6?'If you win without using undo, you also unlock the next opponent, '+LV[k+1]+', and earn stars':'If you win without using undo, you earn stars')+': ★ with all tools, ★★ with one tool, ★★★ with no tools.</p>';
+ else if(!pfWon(k))h+='<p>Win at least one game against '+LV[k]+' to see the strategy.</p><p>'+(lvNext(k)?'If you win without using undo, you also unlock the next opponent, '+LV[lvNext(k)]+', and earn stars':'If you win without using undo, you earn stars')+': ★ with all tools, ★★ with one tool, ★★★ with no tools.</p>';
  else{
   h+='<p>'+STRAT[k]+'</p>';
-  if(k<6)h+='<p class="pfs">'+(pfClean(k)?'You beat '+LV[k]+' without undo, so '+LV[k+1]+' is unlocked.':'Beat '+LV[k]+' without using undo to unlock '+LV[k+1]+'.')+'</p>';
-  else h+='<p class="pfs">'+(pfClean(k)?'You beat Frankie without undo.':'Can you beat Frankie without using undo?')+'</p>';
+  if(lvNext(k))h+='<p class="pfs">'+(pfClean(k)?'You beat '+LV[k]+' without undo, so '+LV[lvNext(k)]+' is unlocked.':'Beat '+LV[k]+' without using undo to unlock '+LV[lvNext(k)]+'.')+'</p>';
+  else h+='<p class="pfs">'+(pfClean(k)?'You beat '+LV[k]+' without undo.':'Can you beat '+LV[k]+' without using undo?')+'</p>';
  }
  $('sgb').innerHTML=h;$('sgo').hidden=false;$('sgx').focus();
  if(k!=TUT&&pfWon(k))stMs('strategyViewed');
@@ -4737,9 +5054,9 @@ function pfDraw(){
  h+='<p class="pfx">This device then continues with that code. The current code is forgotten here, so copy it first if it holds progress you want to keep.</p><p class="pfm" id="pfim">'+(pfMsg.i||'')+'</p>';
  /* statistics */
  h+='<h3>Statistics</h3>';
- const cg=G.filter(g=>(g.m>=1&&g.m<=6)||g.m==TUT),og=G.filter(g=>g.m==7),tg=G.filter(g=>g.m==0);
+ const cg=G.filter(g=>lvRanked(g.m)||g.m==TUT),og=G.filter(g=>g.m==7),tg=G.filter(g=>g.m==0);
  h+='<table class="pft"><tr><th>Opponent</th><th>Games</th><th>Won</th><th></th></tr>';
- for(const k of [TUT,1,2,3,4,5,6]){
+ for(const k of [TUT,...LVO]){
   const a=cg.filter(g=>g.m==k),wn=a.filter(g=>g.w==g.me).length;
   const st=k==TUT?'':!pfAvail(k)?'locked':pfClean(k)?'won without undo':pfWon(k)?'strategy unlocked':'';
   h+='<tr'+(pfAvail(k)?'':' class="lk"')+'><td>'+LV[k]+'</td><td>'+a.length+'</td><td>'+wn+'</td><td>'+st+'</td></tr>';
@@ -5634,7 +5951,7 @@ const BOTS=(()=>{
    have shares of the cap (endgame solve 50 %, the guard 75 %), so a long solve still leaves room for the later checks. */
 const AI_BUDGET=1e8,AI_CAP=9e7,AI_K=40000;
 const SIMS=(()=>{
- const AIF={nm,mk,clone,locked,lineRuns,complete,capture,wins,hasMove,play,lns,find,pf,apply,sim,prog,evFor,progAx,pairs,shuf,capMoves,greedyPick,oppCanWin,builderPick,worstFor,proPick,nega,winSwaps,stillWins,unstoppable,winSoon,masterPick,lockKey,gmoves,gsolve,grandGuard,grandPick,rsvLive,rsvPick,tutDepth,tutNet,tutCands,tutBest,tutSetup,tutPick,aiPick,buildLN,runThru,genBoardRaw,winNext,hasDefence,boardSafe,genBoard,openArea};
+ const AIF={nm,mk,clone,locked,lineRuns,complete,capture,wins,hasMove,play,lns,find,pf,apply,sim,prog,evFor,progAx,pairs,shuf,capMoves,greedyPick,oppCanWin,builderPick,worstFor,proPick,nega,winSwaps,stillWins,unstoppable,winSoon,masterPick,lockKey,gmoves,gsolve,grandGuard,grandPick,rsvLive,rsvPick,tutDepth,tutNet,tutCands,tutBest,tutSetup,tutPick,hgCan,hgRun,hgSim,hgMoves,hgSolve,hgPick,hgNonOrder,caInit,caCosts,caRun,caGaps,caPlan,CAG,caStat,caMob,caScore,caAlpha,caPick,aiPick,buildLN,runThru,genBoardRaw,winNext,hasDefence,boardSafe,genBoard,openArea};
  /* runs inside the worker. The built-in opponents think in steps, counted by the same rule as a custom bot (the instrumented code below, the same
     charged built-ins): aiClk() is the steps used in this move, aiAt(t,ms) turns each of their thinking limits into steps (ms × AIK), and no limit
     reaches past AICAP. A move may use at most AIB steps, the custom bots' budget; if one ever went over, the built-in plays Archie's swap instead. */
@@ -5662,8 +5979,8 @@ const SIMS=(()=>{
  let SRC=null;
  function src(){
   if(SRC)return SRC;
-  const vals={LIMIT,M,rv,clk,CAPL,NBUD,MAXD,MTIME,GFREE,WINSOON};
-  const body='var N=0,LN=[],cur=null,streak=[0,0,0],GID="",bAxis={1:null,2:null},tutEdge=null,tutKey="",NODES=0,TLIM=0,ABORT=false,UNS_TO=false,GN=0,GBUD=0,GT=0,GAB=false,GTT=new Map(),BQ={made:0,rej:0,ms:0};\n'
+  const vals={LIMIT,M,rv,clk,CAPL,NBUD,MAXD,MTIME,GFREE,WINSOON,CAW};
+  const body='var N=0,LN=[],cur=null,streak=[0,0,0],GID="",bAxis={1:null,2:null},tutEdge=null,tutKey="",NODES=0,TLIM=0,ABORT=false,UNS_TO=false,GN=0,GBUD=0,GT=0,GAB=false,GTT=new Map(),HGTT=new Map(),HGN=0,HGB=0,HGT=0,HGA=false,HGK=0,CAN=0,CAL=null,CAB=null,CAINF=1e9,CAU=4,BQ={made:0,rej:0,ms:0};\n'
    +Object.entries(vals).map(([k,v])=>'var '+k+'='+JSON.stringify(v)+';').join('\n')+'\n'
    +Object.entries(AIF).map(([k,f])=>'var '+k+'='+f.toString()+';').join('\n')+'\n';
   const ins=BOTS.instrument(body,'__aiS');
@@ -5767,7 +6084,7 @@ const SIMS=(()=>{
     for(let i=0;i<k;i++){const all=pairs(s),caps=all.filter(([a,b])=>pf(s,a,b,p).length),m=(caps.length?caps:all)[r()*(caps.length?caps:all).length|0];const t=clone(s);const n=play(t,m[0],m[1],p);st[p]=n?0:st[p]+1;if(wins(t,1)||wins(t,2))break;s=t;p=3-p}
     pos.push({s,p,st});
    }
-   for(const lv of [TUT,1,2,3,4,5,6]){
+   for(const lv of [TUT,...LVO]){
     let same=0,tot=0,det='';
     for(const [i,P] of pos.entries()){
      const seed=1000+lv*10+i,gid='st'+lv+'.'+i;
@@ -5787,7 +6104,7 @@ const SIMS=(()=>{
     const v=Array.from({length:81},(_,i)=>i%5+1);for(let i=v.length-1;i>0;i--){const j=r()*(i+1)|0;[v[i],v[j]]=[v[j],v[i]]}
     let s=mk(v),p=1;const st=[0,0,0];
     for(let i=0;i<4;i++){const all=pairs(s),caps=all.filter(([a,b])=>pf(s,a,b,p).length),m=(caps.length?caps:all)[r()*(caps.length?caps:all).length|0];const t=clone(s);const n=play(t,m[0],m[1],p);st[p]=n?0:st[p]+1;if(wins(t,1)||wins(t,2))break;s=t;p=3-p}
-    for(const lv of [4,5,6,TUT]){
+    for(const lv of [4,5,6,10,TUT]){
      const q=()=>W.ask({t:'pick',lv,me:p,n:9,s:{v:s.v,lh:s.lh,lv:s.lv,segs:s.segs},streak:st.slice(),mem:{gid:'sx'+lv,bAxis:{1:null,2:null},tutEdge:null,tutKey:''},seed:4242});
      const x=await q(),y=await q();
      const ok=!x.error&&!y.error&&String(x.move)===String(y.move)&&x.steps===y.steps&&x.steps<=AI_BUDGET&&!x.fallback;

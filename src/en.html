@@ -3439,11 +3439,13 @@ function hgNonOrder(s,p,g){
    Decision tree: 1. an immediate win; 2. the endgame search (above); 3. a claim after which the win cannot be stopped (Edgar);
    4. threats: the opponent's winning swaps and the claims that would give it an unstoppable threat are collected (Frankie); 5. candidates: every claiming swap
    plus the non-claiming swaps that fix a tile of our plan or break a tile of the opponent's; 6. rank them by the map score, look at the best ones in detail;
+   6b. the opponent's likely answers to the best 6 (caReply): from its claims and the non-claiming swaps that fill its plan or break Hugo's, the 10 that look most
+   offensive and the 10 most defensive by the tiles they touch are measured; Hugo assumes one of the best 4 of each kind (or a quiet answer) and takes the worst for him;
    7. the best that leaves the opponent no winning swap and kills the unstoppable threats (the survival filter), else the best that at least stops the immediate wins.
    Thinking limits are shares of the move's step cap, counted from where each phase starts, so a long endgame search still leaves room for the checks. */
 let CAN=0,CAL=null,CAB=null;
 const CAINF=1e9,CAU=4;
-const CAW={opp:1.1,spare:.35,hide:.3,kap:.7,a0:.10,a1:.45,unl:1.35,l0:.2,top:24,mob:1.5,egx:13,egs:20,egk:2,egf:.4}; /* the weights and the endgame limits */
+const CAW={opp:1.1,spare:.35,hide:.3,kap:.7,a0:.10,a1:.45,unl:1.35,l0:.2,top:24,mob:1.5,egx:13,egs:20,egk:2,egf:.4,rp:6,rl:10,rn:4,rpf:.3}; /* the weights and the endgame limits */
 function caInit(){
  if(CAN===N&&CAL)return;
  CAN=N;CAL=[];CAB=Array.from({length:N*N*5},()=>[]);
@@ -3510,10 +3512,11 @@ function caPlan(s,p,full){ /* {d1: price of the plan, d2: price of the best spar
  const cost=caCosts(s,p),axes=rv==1?[0,1]:[p==1?0:1];
  let best=null,bax=0,other=CAINF;
  for(const ax of axes){const r=caRun(s,ax,cost,null);if(!best||r.d<best.d){if(best)other=Math.min(other,best.d);best=r;bax=ax}else other=Math.min(other,r.d)}
- const gaps=best.d<CAINF?caGaps(s,best):new Map();
+ const gaps=best.d<CAINF?caGaps(s,best):new Map(),cells=new Set();
+ if(best.d<CAINF){let t=best.t;while(t>=0&&best.par[t]>=0){for(const x of CAL[best.par[t]].cells)cells.add(x);t=best.parS[t]}}
  let d2=other;
  if(full&&best.d<CAINF&&gaps.size){const r2=caRun(s,bax,cost,new Set(gaps.keys()));if(r2.d<d2)d2=r2.d}
- return {d1:best.d,d2,gaps,cost};
+ return {d1:best.d,d2,gaps,cost,cells};
 }
 const CAG=(d,n)=>d>=CAINF?n:Math.min(d/CAU,n);
 function caStat(s,me,full){ /* the numbers the score is made of */
@@ -3541,6 +3544,66 @@ function caScore(s,me,st,al,full){
  let mob=0;
  if(full&&al>0)mob=CAW.mob*al*Math.log((1+caMob(s,me))/(1+caMob(s,3-me)))/Math.LN2;
  return (1-al)*race+(al+CAW.l0)*live-hide+mob;
+}
+function caLiveSet(s,p){ /* the free tiles where p's live road ends would grow (the same ends rsvLive counts) */
+ const cnt=[0,0,0,0,0,0];for(let i=0;i<N*N;i++)if(!locked(s,i))cnt[s.v[i]]++;
+ const set=new Set();
+ for(const g of s.segs){
+  if(g.o!=p)continue;const c=g.cells,L=c.length;if(L<2)continue;
+  for(const [e,pv] of [[c[0],c[1]],[c[L-1],c[L-2]]]){
+   const need=s.v[e]+(s.v[e]-s.v[pv]);if(need<1||need>5)continue;
+   const q=e+(e-pv);if(q<0||q>=N*N)continue;
+   if(Math.abs(e-pv)==1&&((q/N)|0)!=((e/N)|0))continue;
+   if(locked(s,q))continue;
+   if(s.v[q]==need){if(cnt[need]<2)continue}else if(cnt[need]<1)continue;
+   set.add(q);
+  }
+ }
+ return set;
+}
+function caReply(m,me,st,al,dl){ /* Hugo's value of candidate m, assuming the opponent answers with one of its most likely good swaps:
+   its best few offensive answers (cheaper route to the sides, more live ends) and its best few defensive ones (Hugo's route dearer, his live ends gone) */
+ const t=m.t,opp=3-me,x=st.slice();x[me]=m.claim?0:x[me]+1;
+ if(winSwaps(t,opp,1).length)return -1e9;
+ const pm=caPlan(t,me,false),po=caPlan(t,opp,false),n2=2*N;
+ const b={gm:CAG(pm.d1,n2),go:CAG(po.d1,n2),lm:rsvLive(t,me),lo:rsvLive(t,opp)};
+ const hv=(gm,go,lm,lo)=>(1-al)*(CAW.opp*go-gm)+(al+CAW.l0)*(lm-CAW.kap*lo);
+ const quiet=x[opp]<CAPL-1;
+ let worst=quiet?hv(b.gm,b.go,b.lm,b.lo):1e9;
+ const mLive=caLiveSet(t,me);
+ const near=c=>{const r=(c/N)|0,k=c%N;return (k>0&&(t.lh[c-1]===opp||t.lv[c-1]===opp))||(k<N-1&&(t.lh[c+1]===opp||t.lv[c+1]===opp))||(r>0&&(t.lh[c-N]===opp||t.lv[c-N]===opp))||(r<N-1&&(t.lh[c+N]===opp||t.lv[c+N]===opp))};
+ /* the answers: every claim, and (if it may still pass) non-claiming swaps that fill its plan or break Hugo's */
+ const R=[];
+ for(const c of capMoves(t,opp).caps){
+  const nw=[];for(let i=0;i<N*N;i++)if((c.t.lh[i]===opp||c.t.lv[i]===opp)&&t.lh[i]!==opp&&t.lv[i]!==opp)nw.push(i);
+  R.push({t:c.t,touch:[c.a,c.b].concat(nw),nw,fill:0});
+ }
+ if(quiet){
+  const fr=[];for(let i=0;i<N*N;i++)if(!locked(t,i))fr.push(i);
+  const seen=new Set(),add=(a,f,fill)=>{if(a===f||t.v[a]===t.v[f])return;const k=a<f?a*1e3+f:f*1e3+a;if(seen.has(k))return;seen.add(k);if(pf(t,a,f,opp).length)return;R.push({t:sim(t,a,f,[]),touch:[a,f],nw:[],fill})};
+  for(const [a,w] of po.gaps){let n=0;for(const f of fr){if(t.v[f]===w){add(a,f,1);if(++n>=3)break}}}
+  const hit=[...new Set([...pm.gaps.keys(),...mLive,...[...pm.cells].filter(c=>!locked(t,c))])];
+  for(const a of hit){let n=0;for(const f of shuf(fr.slice())){if(t.v[f]!==t.v[a]){add(a,f,0);if(++n>=2)break}}}
+ }
+ /* a cheap first sort by the tiles each answer touches */
+ for(const r of R){
+  let off=3*r.fill,def=0;
+  for(const c of r.touch){if(po.cells.has(c)||po.gaps.has(c))off+=2;if(pm.cells.has(c)||pm.gaps.has(c))def+=2;if(mLive.has(c))def+=2}
+  for(const c of r.nw)if(near(c))off+=1;
+  r.fo=off+Math.random()*.1;r.fd=def+Math.random()*.1;
+ }
+ const L=new Set(R.slice().sort((a,c)=>c.fo-a.fo).slice(0,CAW.rl).concat(R.slice().sort((a,c)=>c.fd-a.fd).slice(0,CAW.rl)));
+ /* measure the short list: the opponent's gain (offence), Hugo's loss (defence), Hugo's score after it */
+ const M=[];
+ for(const r of L){
+  if(aiClk()>dl)break;
+  const gm=CAG(caPlan(r.t,me,false).d1,n2),go=CAG(caPlan(r.t,opp,false).d1,n2),lm=rsvLive(r.t,me),lo=rsvLive(r.t,opp);
+  M.push({off:(b.go-go)+.5*(lo-b.lo),def:(gm-b.gm)+.5*(b.lm-lm),h:hv(gm,go,lm,lo)});
+ }
+ if(!M.length)return null;
+ const pick=new Set(M.slice().sort((a,c)=>c.off-a.off).slice(0,CAW.rn).concat(M.slice().sort((a,c)=>c.def-a.def).slice(0,CAW.rn)));
+ for(const r of pick)if(r.h<worst)worst=r.h;
+ return worst;
 }
 function caAlpha(s,me){
  let lk=0;for(let i=0;i<N*N;i++)if(locked(s,i))lk++;
@@ -3590,6 +3653,13 @@ function caPick(me){
  const top=cand.slice(0,CAW.top);
  for(const c of top)c.v=aiClk()>dl3?c.v:caScore(c.t,me,st,al,true)+Math.random()*.05;
  top.sort((x,y)=>y.v-x.v);
+ /* the opponent's likely answers to the best few swaps (see caReply) */
+ if(CAW.rp){
+  const dl4=Math.min(aiClk()+aiAt(0,1200,CAW.rpf),aiAt(t0,4000,.8)),K=Math.min(CAW.rp,top.length);
+  for(let i=0;i<K;i++){const m=top[i];if(aiClk()>dl4)break;const v=caReply(m,me,st,al,dl4);if(v!==null)m.v2=v}
+  const done=top.filter(m=>m.v2!==undefined);
+  if(done.length>1){done.sort((x,y)=>y.v2-x.v2);let j=0;for(let i=0;i<top.length;i++)if(top[i].v2!==undefined)top[i]=done[j++]}
+ }
  /* survival filter */
  const dl2=Math.max(aiAt(t0,2000,.7),Math.min(aiClk()+aiAt(0,600,.2),aiAt(t0,4000,.93))),killed=m=>{
   const x=st.slice();x[me]=m.claim?0:x[me]+1;
@@ -4869,7 +4939,7 @@ const STRAT=['',
  'Edgar plays like Dana until the board fills up. When only 18 free tiles are left, he calculates the rest of the game exactly, looking for ways he can make the last claim. When you have a winning swap, he checks every swap and plays only one after which you cannot win at once. Your middle game is crucial.',
  'Defense and preparation from the start. Stops any swap that would let you win, plays the swap that leaves her the most live open road ends: ends whose next tile is free and whose needed number can still be found on the board. Setting up the board for the late game, where the last claim wins.'];
 STRAT[8]='Makes slow progress, just trying to reach the other edge.';
-STRAT[10]='Maps the whole board at the start: where neighbouring numbers already differ by one, and which roads need the fewest swaps. He prefers separate roads that can be joined later to one long chain you can see coming, and he blocks the roads you could still extend or connect. As the board fills up, live road ends and the claims he has left matter more to him than reaching the edges. From 20 free tiles he searches to the end of the game. Before that, he does not look at your replies.';
+STRAT[10]='Maps the whole board at the start: where neighbouring numbers already differ by one, and which roads need the fewest swaps. He prefers separate roads that can be joined later to one long chain you can see coming, and he blocks the roads you could still extend or connect. As the board fills up, live road ends and the claims he has left matter more to him than reaching the edges. Before each swap he checks your most likely answers, both the ones that build your own roads and the ones that block his. From 20 free tiles he searches to the end of the game.';
 function rnd(n,al){let s='';try{const r=crypto.getRandomValues(new Uint32Array(n));for(const x of r)s+=al[x%al.length]}catch(e){for(let i=0;i<n;i++)s+=al[Math.random()*al.length|0]}return s}
 const normCode=s=>(s||'').replace(/[^A-Za-z0-9]/g,''); /* spaces and dashes from pasting are dropped; the case matters */
 const tmo=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({msg:'The server did not answer. Check your internet connection and try again.'}),ms||15000))]);
@@ -5951,7 +6021,7 @@ const BOTS=(()=>{
    have shares of the cap (endgame solve 50 %, the guard 75 %), so a long solve still leaves room for the later checks. */
 const AI_BUDGET=1e8,AI_CAP=9e7,AI_K=40000;
 const SIMS=(()=>{
- const AIF={nm,mk,clone,locked,lineRuns,complete,capture,wins,hasMove,play,lns,find,pf,apply,sim,prog,evFor,progAx,pairs,shuf,capMoves,greedyPick,oppCanWin,builderPick,worstFor,proPick,nega,winSwaps,stillWins,unstoppable,winSoon,masterPick,lockKey,gmoves,gsolve,grandGuard,grandPick,rsvLive,rsvPick,tutDepth,tutNet,tutCands,tutBest,tutSetup,tutPick,hgCan,hgRun,hgSim,hgMoves,hgSolve,hgPick,hgNonOrder,caInit,caCosts,caRun,caGaps,caPlan,CAG,caStat,caMob,caScore,caAlpha,caPick,aiPick,buildLN,runThru,genBoardRaw,winNext,hasDefence,boardSafe,genBoard,openArea};
+ const AIF={nm,mk,clone,locked,lineRuns,complete,capture,wins,hasMove,play,lns,find,pf,apply,sim,prog,evFor,progAx,pairs,shuf,capMoves,greedyPick,oppCanWin,builderPick,worstFor,proPick,nega,winSwaps,stillWins,unstoppable,winSoon,masterPick,lockKey,gmoves,gsolve,grandGuard,grandPick,rsvLive,rsvPick,tutDepth,tutNet,tutCands,tutBest,tutSetup,tutPick,hgCan,hgRun,hgSim,hgMoves,hgSolve,hgPick,hgNonOrder,caInit,caCosts,caRun,caGaps,caPlan,CAG,caStat,caMob,caScore,caLiveSet,caReply,caAlpha,caPick,aiPick,buildLN,runThru,genBoardRaw,winNext,hasDefence,boardSafe,genBoard,openArea};
  /* runs inside the worker. The built-in opponents think in steps, counted by the same rule as a custom bot (the instrumented code below, the same
     charged built-ins): aiClk() is the steps used in this move, aiAt(t,ms) turns each of their thinking limits into steps (ms × AIK), and no limit
     reaches past AICAP. A move may use at most AIB steps, the custom bots' budget; if one ever went over, the built-in plays Archie's swap instead. */
